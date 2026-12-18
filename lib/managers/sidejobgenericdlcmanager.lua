@@ -7,14 +7,14 @@ SideJobGenericDLCManager.save_table_name = "Tango"
 SideJobGenericDLCManager.category = "tango"
 SideJobGenericDLCManager.category_id = "tango"
 
--- Lines 10-17
+-- Lines 12-17
 function SideJobGenericDLCManager:init()
 	self._challenges_tweak_data = tweak_data.tango.challenges
 
 	self:_setup()
 end
 
--- Lines 19-31
+-- Lines 19-30
 function SideJobGenericDLCManager:_setup()
 	if not Global[self.global_table_name] then
 		Global[self.global_table_name] = {}
@@ -27,7 +27,7 @@ function SideJobGenericDLCManager:_setup()
 	managers.generic_side_jobs:register(self)
 end
 
--- Lines 33-46
+-- Lines 32-46
 function SideJobGenericDLCManager:_setup_challenges()
 	if not self._challenges_tweak_data then
 		error("Can't setup a SideJobGenericDLCManager if challenges tweak data is defined!")
@@ -83,15 +83,13 @@ function SideJobGenericDLCManager:save(cache)
 		table.insert(challenges, challenge_data)
 	end
 
-	local save_data = {
+	cache[self.save_table_name] = {
 		version = self.save_version,
 		challenges = challenges
 	}
-
-	cache[self.save_table_name] = save_data
 end
 
--- Lines 98-156
+-- Lines 98-158
 function SideJobGenericDLCManager:load(cache, version)
 	local state = cache[self.save_table_name]
 
@@ -143,22 +141,22 @@ function SideJobGenericDLCManager:load(cache, version)
 	end
 end
 
--- Lines 160-162
+-- Lines 162-164
 function SideJobGenericDLCManager:name()
 	return "Replace name"
 end
 
--- Lines 165-167
+-- Lines 167-169
 function SideJobGenericDLCManager:can_progress()
 	return true
 end
 
--- Lines 171-173
+-- Lines 173-175
 function SideJobGenericDLCManager:challenges()
 	return self._global.challenges
 end
 
--- Lines 175-181
+-- Lines 177-183
 function SideJobGenericDLCManager:get_challenge(id)
 	for idx, challenge in pairs(self._global.challenges) do
 		if challenge.id == id then
@@ -167,7 +165,7 @@ function SideJobGenericDLCManager:get_challenge(id)
 	end
 end
 
--- Lines 183-196
+-- Lines 185-198
 function SideJobGenericDLCManager:is_mission_complete(challenge_id)
 	if not self:can_progress() then
 		return false
@@ -182,7 +180,7 @@ function SideJobGenericDLCManager:is_mission_complete(challenge_id)
 	return false
 end
 
--- Lines 198-217
+-- Lines 200-219
 function SideJobGenericDLCManager:is_objective_complete(challenge_id, objective_id)
 	if not self:can_progress() then
 		return false
@@ -201,7 +199,7 @@ function SideJobGenericDLCManager:is_objective_complete(challenge_id, objective_
 	return false
 end
 
--- Lines 219-229
+-- Lines 221-231
 function SideJobGenericDLCManager:award(id)
 	if not self:can_progress() then
 		return
@@ -212,7 +210,7 @@ function SideJobGenericDLCManager:award(id)
 	end
 end
 
--- Lines 231-268
+-- Lines 233-270
 function SideJobGenericDLCManager:_update_challenge_progress(challenge, key, id, amount, complete_func)
 	for obj_idx, objective in ipairs(challenge.objectives) do
 		if objective[key] == id then
@@ -248,7 +246,7 @@ function SideJobGenericDLCManager:_update_challenge_progress(challenge, key, id,
 	end
 end
 
--- Lines 270-284
+-- Lines 272-285
 function SideJobGenericDLCManager:completed_challenge(challenge_or_id)
 	local challenge = type(challenge_or_id) == "table" and challenge_or_id or self:get_challenge(challenge_or_id)
 
@@ -262,7 +260,7 @@ function SideJobGenericDLCManager:completed_challenge(challenge_or_id)
 	end
 end
 
--- Lines 286-310
+-- Lines 287-316
 function SideJobGenericDLCManager:has_already_claimed_reward(challenge_id, reward_id)
 	local challenge = self:get_challenge(challenge_id)
 
@@ -295,7 +293,7 @@ function SideJobGenericDLCManager:has_already_claimed_reward(challenge_id, rewar
 	return false
 end
 
--- Lines 312-341
+-- Lines 318-345
 function SideJobGenericDLCManager:claim_reward(challenge_id, reward_id)
 	if not self:can_progress() then
 		return
@@ -329,7 +327,7 @@ function SideJobGenericDLCManager:claim_reward(challenge_id, reward_id)
 	end
 end
 
--- Lines 343-359
+-- Lines 347-363
 function SideJobGenericDLCManager:_award_reward(reward)
 	if reward.item_entry then
 		local entry = tweak_data:get_raw_value("blackmarket", reward.type_items, reward.item_entry)
@@ -346,7 +344,7 @@ function SideJobGenericDLCManager:_award_reward(reward)
 	end
 end
 
--- Lines 361-380
+-- Lines 365-386
 function SideJobGenericDLCManager:has_completed_and_claimed_rewards(challenge_id)
 	local challenge = self:get_challenge(challenge_id)
 
@@ -369,7 +367,7 @@ function SideJobGenericDLCManager:has_completed_and_claimed_rewards(challenge_id
 	return true
 end
 
--- Lines 383-385
+-- Lines 389-391
 function SideJobGenericDLCManager:any_challenge_completed()
 	return self._has_completed_mission
 end

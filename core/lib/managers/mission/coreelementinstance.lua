@@ -45,7 +45,7 @@ end
 
 ElementInstanceInputEvent = ElementInstanceInputEvent or class(CoreMissionScriptElement.MissionScriptElement)
 
--- Lines 55-80
+-- Lines 55-84
 function ElementInstanceInputEvent:on_executed(instigator)
 	if not self._values.enabled then
 		return
@@ -61,12 +61,16 @@ function ElementInstanceInputEvent:on_executed(instigator)
 		end
 	elseif self._values.event_list then
 		for _, event_list_data in ipairs(self._values.event_list) do
-			local input_elements = managers.world_instance:get_registered_input_elements(event_list_data.instance, event_list_data.event)
+			if event_list_data.instance and event_list_data.event then
+				local input_elements = managers.world_instance:get_registered_input_elements(event_list_data.instance, event_list_data.event)
 
-			if input_elements then
-				for _, element in ipairs(input_elements) do
-					element:on_executed(instigator)
+				if input_elements then
+					for _, element in ipairs(input_elements) do
+						element:on_executed(instigator)
+					end
 				end
+			elseif Application:editor() then
+				managers.editor:output_error("[ElementInstanceInputEvent:on_executed()] No instance or event defined in [" .. self._editor_name .. "]", false, true)
 			end
 		end
 	end
@@ -76,7 +80,7 @@ end
 
 ElementInstanceOutputEvent = ElementInstanceOutputEvent or class(CoreMissionScriptElement.MissionScriptElement)
 
--- Lines 86-98
+-- Lines 90-106
 function ElementInstanceOutputEvent:init(...)
 	ElementInstanceOutputEvent.super.init(self, ...)
 
@@ -86,12 +90,16 @@ function ElementInstanceOutputEvent:init(...)
 
 	if self._values.event_list then
 		for _, event_list_data in ipairs(self._values.event_list) do
-			managers.world_instance:register_output_event_element(event_list_data.instance, event_list_data.event, self)
+			if event_list_data.instance and event_list_data.event then
+				managers.world_instance:register_output_event_element(event_list_data.instance, event_list_data.event, self)
+			elseif Application:editor() then
+				managers.editor:output_error("[ElementInstanceOutputEvent:init()] No instance or event defined in [" .. self._editor_name .. "]", false, true)
+			end
 		end
 	end
 end
 
--- Lines 101-107
+-- Lines 109-115
 function ElementInstanceOutputEvent:on_executed(instigator)
 	if not self._values.enabled then
 		return
@@ -102,12 +110,12 @@ end
 
 ElementInstancePoint = ElementInstancePoint or class(CoreMissionScriptElement.MissionScriptElement)
 
--- Lines 113-115
+-- Lines 121-123
 function ElementInstancePoint:client_on_executed(...)
 	return
 end
 
--- Lines 118-126
+-- Lines 126-134
 function ElementInstancePoint:on_executed(instigator)
 	if not self._values.enabled then
 		return
@@ -117,7 +125,7 @@ function ElementInstancePoint:on_executed(instigator)
 	ElementInstancePoint.super.on_executed(self, instigator)
 end
 
--- Lines 129-157
+-- Lines 137-165
 function ElementInstancePoint:_create()
 	if self._has_created then
 		if Application:editor() then
@@ -145,14 +153,14 @@ function ElementInstancePoint:_create()
 	end
 end
 
--- Lines 160-164
+-- Lines 168-172
 function ElementInstancePoint:save(data)
 	ElementInstancePoint.super.save(self, data)
 
 	data.has_created = self._has_created
 end
 
--- Lines 167-173
+-- Lines 175-181
 function ElementInstancePoint:load(data)
 	ElementInstancePoint.super.load(self, data)
 
@@ -164,7 +172,7 @@ end
 ElementInstanceParams = ElementInstanceParams or class(CoreMissionScriptElement.MissionScriptElement)
 ElementInstanceSetParams = ElementInstanceSetParams or class(CoreMissionScriptElement.MissionScriptElement)
 
--- Lines 182-188
+-- Lines 190-196
 function ElementInstanceSetParams:init(...)
 	ElementInstanceOutputEvent.super.init(self, ...)
 
@@ -173,12 +181,12 @@ function ElementInstanceSetParams:init(...)
 	end
 end
 
--- Lines 191-193
+-- Lines 199-201
 function ElementInstanceSetParams:client_on_executed(...)
 	self:on_executed(...)
 end
 
--- Lines 196-202
+-- Lines 204-210
 function ElementInstanceSetParams:_apply_instance_params()
 	if self._values.instance then
 		managers.world_instance:set_instance_params(self._values.instance, self._values.params)
@@ -187,7 +195,7 @@ function ElementInstanceSetParams:_apply_instance_params()
 	end
 end
 
--- Lines 205-216
+-- Lines 213-224
 function ElementInstanceSetParams:on_executed(instigator)
 	if not self._values.enabled then
 		return

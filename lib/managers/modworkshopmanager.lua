@@ -4,8 +4,11 @@ ModWorkshopManager.DOWNLOAD_NONE = 1
 ModWorkshopManager.DOWNLOAD_QUEUED = 2
 ModWorkshopManager.DOWNLOAD_DOWNLOADING = 3
 ModWorkshopManager.DOWNLOAD_INSTALLING = 4
+ModWorkshopManager.MOD_STATE_NOT_INSTALLED = 0
+ModWorkshopManager.MOD_STATE_UP_TO_DATE = 1
+ModWorkshopManager.MOD_STATE_UPDATE_AVAILABLE = 2
 
--- Lines 11-31
+-- Lines 15-37
 function ModWorkshopManager:init()
 	ModWorkshop:init("3zXzXRNR91osKci8RoRQYkinyi7969kv")
 	self:reload_installed_mods_map()
@@ -27,14 +30,15 @@ function ModWorkshopManager:init()
 
 		self._categories = categories
 	end)
+	self:check_installed_mods_states()
 end
 
--- Lines 33-35
+-- Lines 39-41
 function ModWorkshopManager:destroy()
 	ModWorkshop:shutdown()
 end
 
--- Lines 37-45
+-- Lines 43-51
 function ModWorkshopManager:get_menu_component()
 	if managers.menu_component then
 		for _, comp in pairs(managers.menu_component._alive_components) do
@@ -45,7 +49,7 @@ function ModWorkshopManager:get_menu_component()
 	end
 end
 
--- Lines 47-58
+-- Lines 53-64
 function ModWorkshopManager:run_on_menu_component(event, ...)
 	local menu_component = self:get_menu_component()
 
@@ -60,22 +64,22 @@ function ModWorkshopManager:run_on_menu_component(event, ...)
 	end
 end
 
--- Lines 60-62
+-- Lines 66-68
 function ModWorkshopManager:installed_mods()
 	return self._installed_mods_map
 end
 
--- Lines 64-66
+-- Lines 70-72
 function ModWorkshopManager:tags()
 	return self._tags
 end
 
--- Lines 68-70
+-- Lines 74-76
 function ModWorkshopManager:categories()
 	return self._categories
 end
 
--- Lines 73-85
+-- Lines 79-91
 function ModWorkshopManager:reload_installed_mods_map()
 	self._installed_mods_map = {}
 
@@ -90,17 +94,17 @@ function ModWorkshopManager:reload_installed_mods_map()
 	end
 end
 
--- Lines 87-89
+-- Lines 93-95
 function ModWorkshopManager:is_mod_installed(mod_id)
 	return self._installed_mods_map[mod_id] ~= nil
 end
 
--- Lines 91-93
+-- Lines 97-99
 function ModWorkshopManager:get_mod_install(mod_id)
 	return self._installed_mods_map[mod_id]
 end
 
--- Lines 95-108
+-- Lines 101-114
 function ModWorkshopManager:remove_mod(mod_id)
 	if ModWorkshop:remove_mod(mod_id) then
 		self:reload_installed_mods_map()
@@ -116,84 +120,87 @@ function ModWorkshopManager:remove_mod(mod_id)
 	return false
 end
 
--- Lines 110-116
-function ModWorkshopManager:queue_download_mod(mod_id)
-	if self:get_download_state(mod_id) == self.DOWNLOAD_NONE then
-		table.insert(self._downloads_queue, mod_id)
+-- Lines 116-118
+function ModWorkshopManager:get_mod_state(mod_id, callback)
+	return ModWorkshop:get_mod_state(mod_id, callback)
+end
+
+-- Lines 120-130
+function ModWorkshopManager:queue_download_mod(mod_id, callback)
+	if self:get_download_state(mod_id) == ModWorkshopManager.DOWNLOAD_NONE then
+		table.insert(self._downloads_queue, {
+			can_cancel = true,
+			mod_id = mod_id,
+			callback = callback
+		})
 		self:_check_start_download()
 	end
 end
 
--- Lines 118-168
+-- Lines 132-148
 function ModWorkshopManager:_check_start_download()
 	if self._downloading or #self._downloads_queue == 0 then
 		return
 	end
 
-	local loc = managers.localization
-	local last_id = table.remove(self._downloads_queue, 1)
+	self._downloading = table.remove(self._downloads_queue, 1)
 
-	self._downloading = {
-		can_cancel = true,
-		mod_id = last_id
-	}
-
-	local res = ModWorkshop:download_mod(last_id, function(now, total)
-		self._downloading.can_cancel = total - now > 0.01
-
-		self:run_on_menu_component("on_mod_download_progress", last_id, now, total, self._downloading.can_cancel)
-	end, function(res, mod_install)
-		if res ~= "success" then
-			self:_on_mod_install_fail(last_id, res)
-
-			return
-		end
-
-		managers.system_menu:show({
-			title = loc:text("dialog_success_title"),
-			text = loc:text("menu_mws_install_success", {
-				MOD = mod_install.name
-			}),
-			button_list = {
-				{
-					cancel_button = true,
-					text = loc:text("dialog_ok")
-				}
-			}
-		})
-		self:reload_installed_mods_map()
-		self:run_on_menu_component("on_mod_installed", last_id, res, mod_install)
-
-		self._downloading = nil
-
-		self:_check_start_download()
-
-		if not self._downloading and #self._downloads_queue == 0 then
-			DB:reload_override_mods()
-		end
-	end)
+	local res = ModWorkshop:download_mod(self._downloading.mod_id, callback(self, self, "_on_mod_install_progress", self._downloading), callback(self, self, "_on_mod_install_done", self._downloading))
 
 	if not res then
-		self:_on_mod_install_fail(last_id, res)
+		self:_on_mod_install_fail(self._downloading.mod_id, res)
 	end
 end
 
--- Lines 170-182
+-- Lines 150-153
+function ModWorkshopManager:_on_mod_install_progress(download, now, total)
+	self._downloading.can_cancel = total - now > 0.01
+
+	self:run_on_menu_component("on_mod_download_progress", download.mod_id, now, total, self._downloading.can_cancel)
+end
+
+-- Lines 155-177
+function ModWorkshopManager:_on_mod_install_done(download, res, mod_install)
+	local mod_id = download.mod_id
+
+	if res ~= "success" then
+		self:_on_mod_install_fail(download, res)
+
+		return
+	end
+
+	self:reload_installed_mods_map()
+	self:run_on_menu_component("on_mod_installed", mod_id, res, mod_install)
+
+	self._downloading = nil
+
+	self:_check_start_download()
+
+	if not self._downloading and #self._downloads_queue == 0 then
+		DB:reload_override_mods()
+	end
+
+	if download.callback then
+		download.callback("success", mod_install)
+	end
+end
+
+-- Lines 179-191
 function ModWorkshopManager:get_download_state(mod_id)
 	if self._downloading and self._downloading.mod_id == mod_id then
-		return self._downloading.can_cancel and self.DOWNLOAD_DOWNLOADING or self.DOWNLOAD_INSTALLING
+		return self._downloading.can_cancel and ModWorkshopManager.DOWNLOAD_DOWNLOADING or ModWorkshopManager.DOWNLOAD_INSTALLING
 	end
 
 	for _, queued_mod_id in pairs(self._downloads_queue) do
 		if queued_mod_id == mod_id then
-			return self.DOWNLOAD_QUEUED
+			return ModWorkshopManager.DOWNLOAD_QUEUED
 		end
 	end
 
-	return self.DOWNLOAD_NONE
+	return ModWorkshopManager.DOWNLOAD_NONE
 end
 
--- Lines 184-193
+-- Lines 193-202
 function ModWorkshopManager:abort_download()
 	if self._downloading then
 		local mod_id = self._downloading.mod_id
@@ -207,22 +214,51 @@ function ModWorkshopManager:abort_download()
 	end
 end
 
--- Lines 195-214
-function ModWorkshopManager:_on_mod_install_fail(mod_id, res)
-	local loc = managers.localization
-
+-- Lines 204-213
+function ModWorkshopManager:_on_mod_install_fail(download, res)
 	self._downloading = nil
 
 	self:_check_start_download()
-	self:run_on_menu_component("on_mod_download_fail", mod_id, res)
-	managers.system_menu:show({
-		title = loc:text("dialog_error_title"),
-		text = loc:text("menu_mws_install_fail_generic"),
-		button_list = {
-			{
-				cancel_button = true,
-				text = loc:text("dialog_ok")
-			}
-		}
-	})
+	self:run_on_menu_component("on_mod_download_fail", download.mod_id, res)
+
+	if download.callback then
+		download.callback("failure")
+	end
+end
+
+-- Lines 215-219
+function ModWorkshopManager:check_installed_mods_states()
+	for _, mod_install in pairs(self:installed_mods()) do
+		self:check_mod_updates(mod_install.id)
+	end
+end
+
+-- Lines 221-236
+function ModWorkshopManager:check_mod_updates(mod_id, clbk)
+	self:get_mod_state(mod_id, function(res, state)
+		if res == "success" then
+			local mod_install = self:get_mod_install(mod_id)
+
+			if mod_install then
+				mod_install.state = state
+
+				self:run_on_menu_component("on_mod_state_received", mod_install.id, state)
+			end
+		end
+
+		if clbk then
+			clbk(res, state)
+		end
+	end)
+end
+
+-- Lines 238-246
+function ModWorkshopManager:got_any_mod_update()
+	for _, mod_install in pairs(self:installed_mods()) do
+		if mod_install.state == ModWorkshopManager.MOD_STATE_UPDATE_AVAILABLE then
+			return true
+		end
+	end
+
+	return false
 end

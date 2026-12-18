@@ -1,4 +1,4 @@
--- Lines 1-444
+-- Lines 1-451
 function TweakData:_init_pd2()
 	print("TweakData:_init_pd2()")
 
@@ -762,13 +762,22 @@ function TweakData:_init_pd2()
 			32
 		}
 	}
+	self.hud_icons.no69 = {
+		texture = "guis/dlcs/xm26/textures/pd2/no69",
+		texture_rect = {
+			0,
+			0,
+			32,
+			32
+		}
+	}
 
 	self:_setup_point_of_no_returns()
 	self:_setup_scene_poses()
 	self:_setup_scene_pose_items()
 end
 
--- Lines 446-555
+-- Lines 453-562
 function TweakData:_setup_point_of_no_returns()
 	self.point_of_no_returns = {}
 	self.point_of_no_returns.noreturn = {}
@@ -888,7 +897,7 @@ function TweakData:_setup_point_of_no_returns()
 	end
 end
 
--- Lines 557-560
+-- Lines 564-567
 function TweakData:get_scene_pose_items(scene_pose)
 	local items = self.scene_pose_items[scene_pose] or {
 		"primary",
@@ -901,7 +910,7 @@ function TweakData:get_scene_pose_items(scene_pose)
 	}
 end
 
--- Lines 562-593
+-- Lines 569-600
 function TweakData:get_scene_pose(scene, pose_category, ...)
 	local poses
 	local scene_poses = self.scene_poses[scene]
@@ -932,7 +941,7 @@ function TweakData:get_scene_pose(scene, pose_category, ...)
 	return pose, required_poses
 end
 
--- Lines 595-645
+-- Lines 602-652
 function TweakData:_setup_scene_pose_items()
 	self.scene_pose_items = {}
 	self.scene_pose_items.husk1 = {}
@@ -1005,7 +1014,7 @@ function TweakData:_setup_scene_pose_items()
 	}
 end
 
--- Lines 647-799
+-- Lines 654-806
 function TweakData:_setup_scene_poses()
 	self.scene_poses = {}
 	self.scene_poses.generic = {

@@ -1,17 +1,18 @@
 GageAssignmentManager = GageAssignmentManager or class()
+GageAssignmentManager.SAVE_DATA_VERSION = 2
 
--- Lines 3-6
+-- Lines 5-9
 function GageAssignmentManager:init()
 	self:_setup()
 	tweak_data:add_reload_callback(self, callback(self, self, "reloaded"))
 end
 
--- Lines 8-10
+-- Lines 11-13
 function GageAssignmentManager:reloaded()
 	self:_setup()
 end
 
--- Lines 12-21
+-- Lines 15-33
 function GageAssignmentManager:_setup()
 	self._tweak_data = tweak_data.gage_assignment
 
@@ -25,7 +26,12 @@ function GageAssignmentManager:_setup()
 	self._global = Global.gage_assignment
 end
 
--- Lines 23-34
+-- Lines 36-38
+function GageAssignmentManager:can_progress()
+	return managers.dlc:is_dlc_unlocked("gage_pack_jobs")
+end
+
+-- Lines 160-171
 function GageAssignmentManager:_setup_assignments()
 	local assignments = {}
 
@@ -39,40 +45,40 @@ function GageAssignmentManager:_setup_assignments()
 	end
 end
 
--- Lines 36-39
+-- Lines 173-176
 function GageAssignmentManager:reset()
 	Global.gage_assignment = nil
 
 	self:_setup()
 end
 
--- Lines 41-44
+-- Lines 178-181
 function GageAssignmentManager:init_finalize()
 	Application:debug("[GageAssignmentManager:init_finalize]")
 	self:activate_assignments()
 end
 
--- Lines 50-52
+-- Lines 183-185
 function GageAssignmentManager:get_latest_completed(assignment)
 	return self._saved_completed_assignments and self._saved_completed_assignments[assignment] or 0
 end
 
--- Lines 54-56
+-- Lines 187-189
 function GageAssignmentManager:get_latest_progress(assignment)
 	return self._saved_progressed_assignments and self._saved_progressed_assignments[assignment] or 0
 end
 
--- Lines 58-60
+-- Lines 191-193
 function GageAssignmentManager:get_latest_data()
 	return self._saved_completed_assignments, self._saved_progressed_assignments
 end
 
--- Lines 62-64
+-- Lines 195-197
 function GageAssignmentManager:get_assignment_progress(assignment)
 	return self._global.active_assignments[assignment] and Application:digest_value(self._global.active_assignments[assignment], false) or 0
 end
 
--- Lines 66-76
+-- Lines 199-212
 function GageAssignmentManager:get_assignment_data(assignment)
 	local active_value = self._global.active_assignments[assignment]
 	local completed_value = self._global.completed_assignments[assignment]
@@ -85,7 +91,7 @@ function GageAssignmentManager:get_assignment_data(assignment)
 	return Application:digest_value(active_value, false), to_aquire, Application:digest_value(completed_value, false)
 end
 
--- Lines 80-102
+-- Lines 216-241
 function GageAssignmentManager:activate_assignments()
 	local is_host = Network:is_server() or Global.game_settings.single_player
 
@@ -112,14 +118,14 @@ function GageAssignmentManager:activate_assignments()
 	self._queued_spawned_units = nil
 end
 
--- Lines 104-109
+-- Lines 243-248
 function GageAssignmentManager:_activate_assignments_client()
 	self._active_assignments = self._active_assignments or {}
 	self._spawned_units = self._spawned_units or {}
 	self._progressed_assignments = {}
 end
 
--- Lines 111-127
+-- Lines 250-267
 function GageAssignmentManager:deactivate_assignments()
 	local is_host = Network:is_server() or Global.game_settings.single_player
 
@@ -140,7 +146,7 @@ function GageAssignmentManager:deactivate_assignments()
 	self._progressed_assignments = nil
 end
 
--- Lines 129-135
+-- Lines 269-275
 function GageAssignmentManager:_deactivate_assignments_client()
 	self._spawned_units = nil
 	self._queued_spawns = nil
@@ -149,7 +155,7 @@ function GageAssignmentManager:_deactivate_assignments_client()
 	self._progressed_assignments = nil
 end
 
--- Lines 138-180
+-- Lines 278-332
 function GageAssignmentManager:on_mission_completed()
 	local total_pickup = 0
 	local completed_assignments = {}
@@ -200,7 +206,7 @@ function GageAssignmentManager:on_mission_completed()
 	return total_pickup > 0
 end
 
--- Lines 183-198
+-- Lines 335-350
 function GageAssignmentManager:debug_test_dialog_params(show_items)
 	self._global.dialog_params = {}
 	self._global.dialog_params.assignments = {}
@@ -219,7 +225,7 @@ function GageAssignmentManager:debug_test_dialog_params(show_items)
 	self:dialog_show_completed_assignments(show_items)
 end
 
--- Lines 200-268
+-- Lines 352-420
 function GageAssignmentManager:dialog_show_completed_assignments(show_items)
 	if not self._global.dialog_params then
 		return
@@ -306,7 +312,7 @@ function GageAssignmentManager:dialog_show_completed_assignments(show_items)
 	self._global.dialog_params = nil
 end
 
--- Lines 272-289
+-- Lines 424-441
 function GageAssignmentManager:is_unit_an_assignment(unit)
 	if self._spawned_units then
 		for i, spawned_unit in ipairs(self._spawned_units) do
@@ -327,17 +333,17 @@ function GageAssignmentManager:is_unit_an_assignment(unit)
 	return false
 end
 
--- Lines 293-295
+-- Lines 445-447
 function GageAssignmentManager:on_simulation_ended()
 	self:deactivate_assignments()
 end
 
--- Lines 297-300
+-- Lines 449-451
 function GageAssignmentManager:on_simulation_started()
 	self:activate_assignments()
 end
 
--- Lines 304-311
+-- Lines 455-462
 function GageAssignmentManager:queue_spawn(position, rotation)
 	if self._active_assignments then
 		self:do_spawn(position, rotation)
@@ -351,7 +357,7 @@ function GageAssignmentManager:queue_spawn(position, rotation)
 	end
 end
 
--- Lines 313-338
+-- Lines 464-489
 function GageAssignmentManager:on_unit_spawned(unit)
 	if not alive(unit) then
 		return
@@ -382,7 +388,7 @@ function GageAssignmentManager:on_unit_spawned(unit)
 	end
 end
 
--- Lines 340-389
+-- Lines 491-531
 function GageAssignmentManager:do_spawn(position, rotation)
 	local is_host = Network:is_server() or Global.game_settings.single_player
 
@@ -431,7 +437,7 @@ function GageAssignmentManager:do_spawn(position, rotation)
 	return nil
 end
 
--- Lines 393-449
+-- Lines 535-597
 function GageAssignmentManager:on_unit_interact(unit, assignment)
 	if not alive(unit) then
 		return false
@@ -489,7 +495,7 @@ function GageAssignmentManager:on_unit_interact(unit, assignment)
 	managers.event_jobs:award("pda10_buff_post_objective")
 end
 
--- Lines 451-455
+-- Lines 599-604
 function GageAssignmentManager:show_chat_message(peer_name)
 	local max_units = self:count_all_units()
 	local remaining = self:count_active_units()
@@ -500,7 +506,7 @@ function GageAssignmentManager:show_chat_message(peer_name)
 	}))
 end
 
--- Lines 457-466
+-- Lines 606-611
 function GageAssignmentManager:present_progress(assignment, peer_name)
 	local max_units = self:count_all_units()
 	local remaining = self:count_active_units()
@@ -512,7 +518,7 @@ function GageAssignmentManager:present_progress(assignment, peer_name)
 	})
 end
 
--- Lines 468-470
+-- Lines 613-615
 function GageAssignmentManager:_present_progress(assignment, collected, to_aquire)
 	managers.hint:show_hint(self._tweak_data:get_value(assignment, "progress_id"), nil, nil, {
 		collected = collected,
@@ -520,7 +526,7 @@ function GageAssignmentManager:_present_progress(assignment, collected, to_aquir
 	})
 end
 
--- Lines 472-480
+-- Lines 617-625
 function GageAssignmentManager:get_stinger_id()
 	local job_tweak = tweak_data.narrative.jobs[managers.job:current_real_job_id()]
 
@@ -531,7 +537,7 @@ function GageAssignmentManager:get_stinger_id()
 	return "stinger_objectivecomplete"
 end
 
--- Lines 482-492
+-- Lines 628-642
 function GageAssignmentManager:_present_completed(assignment, collected, to_aquire)
 	local title_id = self._tweak_data:get_value(assignment, "present_id")
 	local title = managers.localization:text(title_id, {})
@@ -551,7 +557,7 @@ function GageAssignmentManager:_present_completed(assignment, collected, to_aqui
 	})
 end
 
--- Lines 494-520
+-- Lines 644-670
 function GageAssignmentManager:_give_rewards(assignment)
 	local completed = Application:digest_value(self._global.completed_assignments[assignment], false) + 1
 
@@ -580,14 +586,14 @@ function GageAssignmentManager:_give_rewards(assignment)
 	end
 end
 
--- Lines 524-527
+-- Lines 674-677
 function GageAssignmentManager:count_all_units()
 	local max_units = tweak_data.gage_assignment:get_num_assignment_units()
 
 	return max_units
 end
 
--- Lines 529-542
+-- Lines 679-692
 function GageAssignmentManager:count_active_units()
 	if not self._spawned_units then
 		return 0
@@ -604,7 +610,7 @@ function GageAssignmentManager:count_active_units()
 	return count
 end
 
--- Lines 544-554
+-- Lines 694-704
 function GageAssignmentManager:get_current_experience_multiplier()
 	local max_units = self:count_all_units()
 	local active_units = self:count_active_units()
@@ -618,29 +624,29 @@ function GageAssignmentManager:get_current_experience_multiplier()
 	return self._tweak_data:get_experience_multiplier(ratio)
 end
 
--- Lines 558-560
+-- Lines 711-713
 function GageAssignmentManager:visited_gage_crimenet()
 	return self._global.visited_gage_crimenet
 end
 
--- Lines 562-564
+-- Lines 715-717
 function GageAssignmentManager:visit_gage_crimenet()
 	self._global.visited_gage_crimenet = true
 end
 
--- Lines 568-570
-function GageAssignmentManager:sync_save(data)
-	data.GageAssignmentManager = {
+-- Lines 721-726
+function GageAssignmentManager:sync_save(cache)
+	cache.GageAssignmentManager = {
 		active = self._active_assignments,
 		progressed = self._progressed_assignments
 	}
 end
 
--- Lines 572-594
-function GageAssignmentManager:sync_load(data)
-	if data.GageAssignmentManager then
-		self._active_assignments = data.GageAssignmentManager.active
-		self._progressed_assignments = data.GageAssignmentManager.progressed
+-- Lines 728-746
+function GageAssignmentManager:sync_load(cache)
+	if cache.GageAssignmentManager then
+		self._active_assignments = cache.GageAssignmentManager.active
+		self._progressed_assignments = cache.GageAssignmentManager.progressed
 
 		if self._progressed_assignments then
 			local max_units = self._tweak_data:get_num_assignment_units()
@@ -661,21 +667,27 @@ function GageAssignmentManager:sync_load(data)
 	end
 end
 
--- Lines 596-605
-function GageAssignmentManager:save(data)
+-- Lines 748-793
+function GageAssignmentManager:save(cache)
+	Application:debug("[GageAssignmentManager:save] has cache:", not not cache)
+
 	local save_data = {}
 
 	save_data.active_assignments = deep_clone(self._global.active_assignments)
 	save_data.completed_assignments = deep_clone(self._global.completed_assignments)
 	save_data.visited_gage_crimenet = self._global.visited_gage_crimenet or false
 	save_data.dialog_params = self._global.dialog_params
-	data.gage_assignment = save_data
+	cache.gage_assignment = save_data
 end
 
--- Lines 607-648
-function GageAssignmentManager:load(data, version)
-	if data.gage_assignment then
-		Global.gage_assignment = data.gage_assignment
+-- Lines 795-899
+function GageAssignmentManager:load(cache, version)
+	Application:debug("[GageAssignmentManager:load] has cache:", not not cache.gage_assignment, version)
+
+	local state = cache.gage_assignment
+
+	if state then
+		Global.gage_assignment = cache.gage_assignment
 		self._global = Global.gage_assignment
 		Global.gage_assignment.active_assignments = Global.gage_assignment.active_assignments or {}
 		Global.gage_assignment.completed_assignments = Global.gage_assignment.completed_assignments or {}
@@ -716,7 +728,7 @@ function GageAssignmentManager:load(data, version)
 	end
 end
 
--- Lines 652-667
+-- Lines 903-918
 function GageAssignmentManager:debug_show_units(persistance)
 	return
 end

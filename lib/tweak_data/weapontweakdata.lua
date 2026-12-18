@@ -290,6 +290,7 @@ function WeaponTweakData:init(tweak_data)
 	self:_init_data_speen_crew()
 	self:_init_data_flun_crew()
 	self:_init_data_bleckert_crew()
+	self:_init_data_perry_crew()
 	self:_init_ranc_heavy_machine_gun()
 	self:_precalculate_values()
 end
@@ -6034,6 +6035,25 @@ function WeaponTweakData:_init_data_bleckert_crew()
 	self.bleckert_crew.spread = 3
 end
 
+-- Lines 7899-7920
+function WeaponTweakData:_init_data_perry_crew()
+	self.perry_crew.categories = clone(self.perry.categories)
+	self.perry_crew.sounds.prefix = "perry_npc"
+	self.perry_crew.use_data.selection_index = SELECTION.PRIMARY
+	self.perry_crew.DAMAGE = 15
+	self.perry_crew.muzzleflash = "effects/payday2/particles/weapons/big_762_auto"
+	self.perry_crew.shell_ejection = "effects/payday2/particles/weapons/shells/shell_sniper"
+	self.perry_crew.CLIP_AMMO_MAX = 5
+	self.perry_crew.NR_CLIPS_MAX = 6
+	self.perry_crew.pull_magazine_during_reload = "rifle"
+	self.perry_crew.auto.fire_rate = 20
+	self.perry_crew.hold = "rifle"
+	self.perry_crew.reload = "bullpup"
+	self.perry_crew.alert_size = 5000
+	self.perry_crew.suppression = 1
+	self.perry_crew.FIRE_MODE = "single"
+end
+
 -- Lines 7924-8128
 function WeaponTweakData:_init_data_player_weapons(tweak_data)
 	local autohit_rifle_default, autohit_pistol_default, autohit_shotgun_default, autohit_lmg_default, autohit_snp_default, autohit_smg_default, autohit_minigun_default, aim_assist_rifle_default, aim_assist_pistol_default, aim_assist_shotgun_default, aim_assist_lmg_default, aim_assist_snp_default, aim_assist_smg_default, aim_assist_minigun_default
@@ -6765,7 +6785,7 @@ function WeaponTweakData:_pickup_chance(max_ammo, selection_index)
 	}
 end
 
--- Lines 8337-8704
+-- Lines 8337-8707
 function WeaponTweakData:_init_new_weapons(weapon_data)
 	weapon_data.total_damage_primary = 300
 	weapon_data.total_damage_secondary = 150
@@ -6992,9 +7012,10 @@ function WeaponTweakData:_init_new_weapons(weapon_data)
 	self:_init_dart(weapon_data)
 	self:_init_flun(weapon_data)
 	self:_init_bleckert(weapon_data)
+	self:_init_perry(weapon_data)
 end
 
--- Lines 8706-8826
+-- Lines 8709-8829
 function WeaponTweakData:_init_new_m4(weapon_data)
 	self.new_m4 = {}
 	self.new_m4.categories = {
@@ -7094,7 +7115,7 @@ function WeaponTweakData:_init_new_m4(weapon_data)
 	}
 end
 
--- Lines 8828-8948
+-- Lines 8831-8951
 function WeaponTweakData:_init_glock_17(weapon_data)
 	self.glock_17 = {}
 	self.glock_17.categories = {
@@ -7190,7 +7211,7 @@ function WeaponTweakData:_init_glock_17(weapon_data)
 	}
 end
 
--- Lines 8950-9072
+-- Lines 8953-9075
 function WeaponTweakData:_init_mp9(weapon_data)
 	self.mp9 = {}
 	self.mp9.categories = {
@@ -7287,7 +7308,7 @@ function WeaponTweakData:_init_mp9(weapon_data)
 	}
 end
 
--- Lines 9074-9192
+-- Lines 9077-9195
 function WeaponTweakData:_init_r870(weapon_data)
 	self.r870 = {}
 	self.r870.categories = {
@@ -7386,7 +7407,7 @@ function WeaponTweakData:_init_r870(weapon_data)
 	}
 end
 
--- Lines 9194-9325
+-- Lines 9197-9328
 function WeaponTweakData:_init_glock_18c(weapon_data)
 	self.glock_18c = {}
 	self.glock_18c.categories = {
@@ -7492,7 +7513,7 @@ function WeaponTweakData:_init_glock_18c(weapon_data)
 	}
 end
 
--- Lines 9327-9446
+-- Lines 9330-9449
 function WeaponTweakData:_init_amcar(weapon_data)
 	self.amcar = {}
 	self.amcar.categories = {
@@ -7586,7 +7607,7 @@ function WeaponTweakData:_init_amcar(weapon_data)
 	}
 end
 
--- Lines 9448-9567
+-- Lines 9451-9570
 function WeaponTweakData:_init_m16(weapon_data)
 	self.m16 = {}
 	self.m16.categories = {
@@ -7685,7 +7706,7 @@ function WeaponTweakData:_init_m16(weapon_data)
 	}
 end
 
--- Lines 9569-9692
+-- Lines 9572-9695
 function WeaponTweakData:_init_olympic(weapon_data)
 	self.olympic = {}
 	self.olympic.categories = {
@@ -7780,7 +7801,7 @@ function WeaponTweakData:_init_olympic(weapon_data)
 	}
 end
 
--- Lines 9694-9812
+-- Lines 9697-9815
 function WeaponTweakData:_init_ak74(weapon_data)
 	self.ak74 = {}
 	self.ak74.categories = {
@@ -7873,7 +7894,7 @@ function WeaponTweakData:_init_ak74(weapon_data)
 	}
 end
 
--- Lines 9814-9932
+-- Lines 9817-9935
 function WeaponTweakData:_init_akm(weapon_data)
 	self.akm = {}
 	self.akm.categories = {
@@ -7966,7 +7987,7 @@ function WeaponTweakData:_init_akm(weapon_data)
 	}
 end
 
--- Lines 9934-10054
+-- Lines 9937-10057
 function WeaponTweakData:_init_akm_gold(weapon_data)
 	self.akm_gold = {}
 	self.akm_gold.categories = {
@@ -8060,7 +8081,7 @@ function WeaponTweakData:_init_akm_gold(weapon_data)
 	}
 end
 
--- Lines 10056-10178
+-- Lines 10059-10181
 function WeaponTweakData:_init_akmsu(weapon_data)
 	self.akmsu = {}
 	self.akmsu.categories = {
@@ -8154,7 +8175,7 @@ function WeaponTweakData:_init_akmsu(weapon_data)
 	}
 end
 
--- Lines 10180-10304
+-- Lines 10183-10307
 function WeaponTweakData:_init_saiga(weapon_data)
 	self.saiga = {}
 	self.saiga.categories = {
@@ -8249,7 +8270,7 @@ function WeaponTweakData:_init_saiga(weapon_data)
 	}
 end
 
--- Lines 10307-10454
+-- Lines 10310-10457
 function WeaponTweakData:_init_tkb(weapon_data)
 	self.tkb = {}
 	self.tkb.categories = {
@@ -8368,7 +8389,7 @@ function WeaponTweakData:_init_tkb(weapon_data)
 	}
 end
 
--- Lines 10456-10593
+-- Lines 10459-10596
 function WeaponTweakData:_init_contender(weapon_data)
 	self.contender = {}
 	self.contender.categories = {
@@ -8487,7 +8508,7 @@ function WeaponTweakData:_init_contender(weapon_data)
 	self.contender.armor_piercing_chance = 1
 end
 
--- Lines 10595-10724
+-- Lines 10598-10727
 function WeaponTweakData:_init_hcar(weapon_data)
 	self.hcar = {}
 	self.hcar.categories = {
@@ -8590,7 +8611,7 @@ function WeaponTweakData:_init_hcar(weapon_data)
 	}
 end
 
--- Lines 10728-10856
+-- Lines 10731-10859
 function WeaponTweakData:_init_sko12(weapon_data)
 	self.sko12 = {}
 	self.sko12.categories = {
@@ -8689,7 +8710,7 @@ function WeaponTweakData:_init_sko12(weapon_data)
 	}
 end
 
--- Lines 10859-10988
+-- Lines 10862-10991
 function WeaponTweakData:_init_x_sko12(weapon_data)
 	self.x_sko12 = {}
 	self.x_sko12.categories = {
@@ -8796,7 +8817,7 @@ function WeaponTweakData:_init_x_sko12(weapon_data)
 	}
 end
 
--- Lines 10992-11108
+-- Lines 10995-11111
 function WeaponTweakData:_init_ak5(weapon_data)
 	self.ak5 = {}
 	self.ak5.categories = {
@@ -8889,7 +8910,7 @@ function WeaponTweakData:_init_ak5(weapon_data)
 	}
 end
 
--- Lines 11110-11226
+-- Lines 11113-11229
 function WeaponTweakData:_init_aug(weapon_data)
 	self.aug = {}
 	self.aug.categories = {
@@ -8979,7 +9000,7 @@ function WeaponTweakData:_init_aug(weapon_data)
 	}
 end
 
--- Lines 11228-11341
+-- Lines 11231-11344
 function WeaponTweakData:_init_g36(weapon_data)
 	self.g36 = {}
 	self.g36.categories = {
@@ -9069,7 +9090,7 @@ function WeaponTweakData:_init_g36(weapon_data)
 	}
 end
 
--- Lines 11343-11461
+-- Lines 11346-11464
 function WeaponTweakData:_init_p90(weapon_data)
 	self.p90 = {}
 	self.p90.categories = {
@@ -9159,7 +9180,7 @@ function WeaponTweakData:_init_p90(weapon_data)
 	}
 end
 
--- Lines 11465-11579
+-- Lines 11468-11582
 function WeaponTweakData:_init_new_m14(weapon_data)
 	self.new_m14 = {}
 	self.new_m14.categories = {
@@ -9249,7 +9270,7 @@ function WeaponTweakData:_init_new_m14(weapon_data)
 	}
 end
 
--- Lines 11581-11698
+-- Lines 11584-11701
 function WeaponTweakData:_init_deagle(weapon_data)
 	self.deagle = {}
 	self.deagle.categories = {
@@ -9337,7 +9358,7 @@ function WeaponTweakData:_init_deagle(weapon_data)
 	}
 end
 
--- Lines 11700-11819
+-- Lines 11703-11822
 function WeaponTweakData:_init_new_mp5(weapon_data)
 	self.new_mp5 = {}
 	self.new_mp5.categories = {
@@ -9429,7 +9450,7 @@ function WeaponTweakData:_init_new_mp5(weapon_data)
 	}
 end
 
--- Lines 11821-11940
+-- Lines 11824-11943
 function WeaponTweakData:_init_colt_1911(weapon_data)
 	self.colt_1911 = {}
 	self.colt_1911.categories = {
@@ -9519,7 +9540,7 @@ function WeaponTweakData:_init_colt_1911(weapon_data)
 	}
 end
 
--- Lines 11942-12063
+-- Lines 11945-12066
 function WeaponTweakData:_init_mac10(weapon_data)
 	self.mac10 = {}
 	self.mac10.categories = {
@@ -9616,7 +9637,7 @@ function WeaponTweakData:_init_mac10(weapon_data)
 	}
 end
 
--- Lines 12065-12183
+-- Lines 12068-12186
 function WeaponTweakData:_init_serbu(weapon_data)
 	self.serbu = {}
 	self.serbu.categories = {
@@ -9705,7 +9726,7 @@ function WeaponTweakData:_init_serbu(weapon_data)
 	}
 end
 
--- Lines 12185-12307
+-- Lines 12188-12310
 function WeaponTweakData:_init_huntsman(weapon_data)
 	self.huntsman = {}
 	self.huntsman.categories = {
@@ -9810,7 +9831,7 @@ function WeaponTweakData:_init_huntsman(weapon_data)
 	}
 end
 
--- Lines 12309-12428
+-- Lines 12312-12431
 function WeaponTweakData:_init_b92fs(weapon_data)
 	self.b92fs = {}
 	self.b92fs.categories = {
@@ -9900,7 +9921,7 @@ function WeaponTweakData:_init_b92fs(weapon_data)
 	}
 end
 
--- Lines 12430-12545
+-- Lines 12433-12548
 function WeaponTweakData:_init_new_raging_bull(weapon_data)
 	self.new_raging_bull = {}
 	self.new_raging_bull.categories = {
@@ -9993,7 +10014,7 @@ function WeaponTweakData:_init_new_raging_bull(weapon_data)
 	}
 end
 
--- Lines 12547-12668
+-- Lines 12550-12671
 function WeaponTweakData:_init_korth(weapon_data)
 	self.korth = {}
 	self.korth.categories = {
@@ -10091,7 +10112,7 @@ function WeaponTweakData:_init_korth(weapon_data)
 	}
 end
 
--- Lines 12671-12792
+-- Lines 12674-12795
 function WeaponTweakData:_init_x_korth(weapon_data)
 	self.x_korth = {}
 	self.x_korth.categories = {
@@ -10197,7 +10218,7 @@ function WeaponTweakData:_init_x_korth(weapon_data)
 	}
 end
 
--- Lines 12795-12946
+-- Lines 12798-12949
 function WeaponTweakData:_init_saw(weapon_data)
 	self.saw = {}
 	self.saw.categories = {
@@ -10323,7 +10344,7 @@ function WeaponTweakData:_init_saw(weapon_data)
 	self.saw_secondary.weapon_hold = "saw"
 end
 
--- Lines 12948-13068
+-- Lines 12951-13071
 function WeaponTweakData:_init_usp(weapon_data)
 	self.usp = {}
 	self.usp.categories = {
@@ -10419,7 +10440,7 @@ function WeaponTweakData:_init_usp(weapon_data)
 	}
 end
 
--- Lines 13070-13191
+-- Lines 13073-13194
 function WeaponTweakData:_init_g22c(weapon_data)
 	self.g22c = {}
 	self.g22c.categories = {
@@ -10515,7 +10536,7 @@ function WeaponTweakData:_init_g22c(weapon_data)
 	}
 end
 
--- Lines 13193-13315
+-- Lines 13196-13318
 function WeaponTweakData:_init_judge(weapon_data)
 	self.judge = {}
 	self.judge.categories = {
@@ -10618,7 +10639,7 @@ function WeaponTweakData:_init_judge(weapon_data)
 	}
 end
 
--- Lines 13317-13437
+-- Lines 13320-13440
 function WeaponTweakData:_init_m45(weapon_data)
 	self.m45 = {}
 	self.m45.categories = {
@@ -10711,7 +10732,7 @@ function WeaponTweakData:_init_m45(weapon_data)
 	}
 end
 
--- Lines 13439-13557
+-- Lines 13442-13560
 function WeaponTweakData:_init_s552(weapon_data)
 	self.s552 = {}
 	self.s552.categories = {
@@ -10803,7 +10824,7 @@ function WeaponTweakData:_init_s552(weapon_data)
 	}
 end
 
--- Lines 13559-13679
+-- Lines 13562-13682
 function WeaponTweakData:_init_ppk(weapon_data)
 	self.ppk = {}
 	self.ppk.categories = {
@@ -10895,7 +10916,7 @@ function WeaponTweakData:_init_ppk(weapon_data)
 	}
 end
 
--- Lines 13681-13805
+-- Lines 13684-13808
 function WeaponTweakData:_init_mp7(weapon_data)
 	self.mp7 = {}
 	self.mp7.categories = {
@@ -10990,7 +11011,7 @@ function WeaponTweakData:_init_mp7(weapon_data)
 	}
 end
 
--- Lines 13807-13925
+-- Lines 13810-13928
 function WeaponTweakData:_init_scar(weapon_data)
 	self.scar = {}
 	self.scar.categories = {
@@ -11082,7 +11103,7 @@ function WeaponTweakData:_init_scar(weapon_data)
 	}
 end
 
--- Lines 13927-14047
+-- Lines 13930-14050
 function WeaponTweakData:_init_p226(weapon_data)
 	self.p226 = {}
 	self.p226.categories = {
@@ -11174,7 +11195,7 @@ function WeaponTweakData:_init_p226(weapon_data)
 	}
 end
 
--- Lines 14049-14183
+-- Lines 14052-14186
 function WeaponTweakData:_init_hk21(weapon_data)
 	self.hk21 = {}
 	self.hk21.categories = {
@@ -11284,7 +11305,7 @@ function WeaponTweakData:_init_hk21(weapon_data)
 	}
 end
 
--- Lines 14186-14320
+-- Lines 14189-14323
 function WeaponTweakData:_init_hk51b(weapon_data)
 	self.hk51b = {}
 	self.hk51b.categories = {
@@ -11399,7 +11420,7 @@ function WeaponTweakData:_init_hk51b(weapon_data)
 	}
 end
 
--- Lines 14323-14457
+-- Lines 14326-14460
 function WeaponTweakData:_init_m249(weapon_data)
 	self.m249 = {}
 	self.m249.categories = {
@@ -11509,7 +11530,7 @@ function WeaponTweakData:_init_m249(weapon_data)
 	}
 end
 
--- Lines 14459-14594
+-- Lines 14462-14597
 function WeaponTweakData:_init_rpk(weapon_data)
 	self.rpk = {}
 	self.rpk.categories = {
@@ -11619,7 +11640,7 @@ function WeaponTweakData:_init_rpk(weapon_data)
 	}
 end
 
--- Lines 14596-14720
+-- Lines 14599-14723
 function WeaponTweakData:_init_m95(weapon_data)
 	self.m95 = {}
 	self.m95.categories = {
@@ -11729,7 +11750,7 @@ function WeaponTweakData:_init_m95(weapon_data)
 	}
 end
 
--- Lines 14723-14853
+-- Lines 14726-14856
 function WeaponTweakData:_init_awp(weapon_data)
 	self.awp = {}
 	self.awp.categories = {
@@ -11843,7 +11864,7 @@ function WeaponTweakData:_init_awp(weapon_data)
 	}
 end
 
--- Lines 14857-15000
+-- Lines 14860-15003
 function WeaponTweakData:_init_supernova(weapon_data)
 	self.supernova = {}
 	self.supernova.categories = {
@@ -11967,7 +11988,7 @@ function WeaponTweakData:_init_supernova(weapon_data)
 	}
 end
 
--- Lines 15003-15266
+-- Lines 15006-15269
 function WeaponTweakData:_init_kacchainsaw(weapon_data)
 	self.kacchainsaw = {}
 	self.kacchainsaw.categories = {
@@ -12181,7 +12202,7 @@ function WeaponTweakData:_init_kacchainsaw(weapon_data)
 	}
 end
 
--- Lines 15269-15397
+-- Lines 15272-15400
 function WeaponTweakData:_init_msr(weapon_data)
 	self.msr = {}
 	self.msr.categories = {
@@ -12290,7 +12311,7 @@ function WeaponTweakData:_init_msr(weapon_data)
 	}
 end
 
--- Lines 15399-15526
+-- Lines 15402-15529
 function WeaponTweakData:_init_r93(weapon_data)
 	self.r93 = {}
 	self.r93.categories = {
@@ -12402,7 +12423,7 @@ function WeaponTweakData:_init_r93(weapon_data)
 	}
 end
 
--- Lines 15528-15645
+-- Lines 15531-15648
 function WeaponTweakData:_init_fal(weapon_data)
 	self.fal = {}
 	self.fal.categories = {
@@ -12493,7 +12514,7 @@ function WeaponTweakData:_init_fal(weapon_data)
 	}
 end
 
--- Lines 15647-15767
+-- Lines 15650-15770
 function WeaponTweakData:_init_benelli(weapon_data)
 	self.benelli = {}
 	self.benelli.categories = {
@@ -12585,7 +12606,7 @@ function WeaponTweakData:_init_benelli(weapon_data)
 	}
 end
 
--- Lines 15769-15895
+-- Lines 15772-15898
 function WeaponTweakData:_init_striker(weapon_data)
 	self.striker = {}
 	self.striker.categories = {
@@ -12685,7 +12706,7 @@ function WeaponTweakData:_init_striker(weapon_data)
 	}
 end
 
--- Lines 15897-16017
+-- Lines 15900-16020
 function WeaponTweakData:_init_ksg(weapon_data)
 	self.ksg = {}
 	self.ksg.categories = {
@@ -12786,7 +12807,7 @@ function WeaponTweakData:_init_ksg(weapon_data)
 	}
 end
 
--- Lines 16019-16147
+-- Lines 16022-16150
 function WeaponTweakData:_init_gre_m79(weapon_data)
 	self.gre_m79 = {}
 	self.gre_m79.categories = {
@@ -12899,7 +12920,7 @@ function WeaponTweakData:_init_gre_m79(weapon_data)
 	}
 end
 
--- Lines 16149-16266
+-- Lines 16152-16269
 function WeaponTweakData:_init_g3(weapon_data)
 	self.g3 = {}
 	self.g3.categories = {
@@ -12990,7 +13011,7 @@ function WeaponTweakData:_init_g3(weapon_data)
 	}
 end
 
--- Lines 16268-16387
+-- Lines 16271-16390
 function WeaponTweakData:_init_galil(weapon_data)
 	self.galil = {}
 	self.galil.categories = {
@@ -13083,7 +13104,7 @@ function WeaponTweakData:_init_galil(weapon_data)
 	}
 end
 
--- Lines 16389-16505
+-- Lines 16392-16508
 function WeaponTweakData:_init_famas(weapon_data)
 	self.famas = {}
 	self.famas.categories = {
@@ -13174,7 +13195,7 @@ function WeaponTweakData:_init_famas(weapon_data)
 	}
 end
 
--- Lines 16507-16628
+-- Lines 16510-16631
 function WeaponTweakData:_init_scorpion(weapon_data)
 	self.scorpion = {}
 	self.scorpion.categories = {
@@ -13268,7 +13289,7 @@ function WeaponTweakData:_init_scorpion(weapon_data)
 	}
 end
 
--- Lines 16630-16751
+-- Lines 16633-16754
 function WeaponTweakData:_init_tec9(weapon_data)
 	self.tec9 = {}
 	self.tec9.categories = {
@@ -13362,7 +13383,7 @@ function WeaponTweakData:_init_tec9(weapon_data)
 	}
 end
 
--- Lines 16753-16875
+-- Lines 16756-16878
 function WeaponTweakData:_init_uzi(weapon_data)
 	self.uzi = {}
 	self.uzi.categories = {
@@ -13456,7 +13477,7 @@ function WeaponTweakData:_init_uzi(weapon_data)
 	}
 end
 
--- Lines 16877-16996
+-- Lines 16880-16999
 function WeaponTweakData:_init_jowi(weapon_data)
 	self.jowi = {}
 	self.jowi.categories = {
@@ -13556,7 +13577,7 @@ function WeaponTweakData:_init_jowi(weapon_data)
 	}
 end
 
--- Lines 16998-17117
+-- Lines 17001-17120
 function WeaponTweakData:_init_x_1911(weapon_data)
 	self.x_1911 = {}
 	self.x_1911.categories = {
@@ -13656,7 +13677,7 @@ function WeaponTweakData:_init_x_1911(weapon_data)
 	}
 end
 
--- Lines 17119-17238
+-- Lines 17122-17241
 function WeaponTweakData:_init_x_b92fs(weapon_data)
 	self.x_b92fs = {}
 	self.x_b92fs.categories = {
@@ -13756,7 +13777,7 @@ function WeaponTweakData:_init_x_b92fs(weapon_data)
 	}
 end
 
--- Lines 17240-17359
+-- Lines 17243-17362
 function WeaponTweakData:_init_x_deagle(weapon_data)
 	self.x_deagle = {}
 	self.x_deagle.categories = {
@@ -13855,7 +13876,7 @@ function WeaponTweakData:_init_x_deagle(weapon_data)
 	}
 end
 
--- Lines 17361-17481
+-- Lines 17364-17484
 function WeaponTweakData:_init_g26(weapon_data)
 	self.g26 = {}
 	self.g26.categories = {
@@ -13947,7 +13968,7 @@ function WeaponTweakData:_init_g26(weapon_data)
 	}
 end
 
--- Lines 17483-17602
+-- Lines 17486-17605
 function WeaponTweakData:_init_spas12(weapon_data)
 	self.spas12 = {}
 	self.spas12.categories = {
@@ -14043,7 +14064,7 @@ function WeaponTweakData:_init_spas12(weapon_data)
 	}
 end
 
--- Lines 17604-17739
+-- Lines 17607-17742
 function WeaponTweakData:_init_mg42(weapon_data)
 	self.mg42 = {}
 	self.mg42.categories = {
@@ -14153,7 +14174,7 @@ function WeaponTweakData:_init_mg42(weapon_data)
 	}
 end
 
--- Lines 17741-17861
+-- Lines 17744-17864
 function WeaponTweakData:_init_c96(weapon_data)
 	self.c96 = {}
 	self.c96.categories = {
@@ -14245,7 +14266,7 @@ function WeaponTweakData:_init_c96(weapon_data)
 	}
 end
 
--- Lines 17863-17987
+-- Lines 17866-17990
 function WeaponTweakData:_init_sterling(weapon_data)
 	self.sterling = {}
 	self.sterling.categories = {
@@ -14340,7 +14361,7 @@ function WeaponTweakData:_init_sterling(weapon_data)
 	}
 end
 
--- Lines 17989-18116
+-- Lines 17992-18119
 function WeaponTweakData:_init_mosin(weapon_data)
 	self.mosin = {}
 	self.mosin.categories = {
@@ -14452,7 +14473,7 @@ function WeaponTweakData:_init_mosin(weapon_data)
 	}
 end
 
--- Lines 18119-18246
+-- Lines 18122-18249
 function WeaponTweakData:_init_bessy(weapon_data)
 	self.bessy = {}
 	self.bessy.categories = {
@@ -14566,7 +14587,7 @@ function WeaponTweakData:_init_bessy(weapon_data)
 	}
 end
 
--- Lines 18250-18373
+-- Lines 18253-18376
 function WeaponTweakData:_init_m1928(weapon_data)
 	self.m1928 = {}
 	self.m1928.categories = {
@@ -14665,7 +14686,7 @@ function WeaponTweakData:_init_m1928(weapon_data)
 	}
 end
 
--- Lines 18375-18494
+-- Lines 18378-18497
 function WeaponTweakData:_init_l85a2(weapon_data)
 	self.l85a2 = {}
 	self.l85a2.categories = {
@@ -14762,7 +14783,7 @@ function WeaponTweakData:_init_l85a2(weapon_data)
 	}
 end
 
--- Lines 18496-18613
+-- Lines 18499-18616
 function WeaponTweakData:_init_vhs(weapon_data)
 	self.vhs = {}
 	self.vhs.categories = {
@@ -14859,7 +14880,7 @@ function WeaponTweakData:_init_vhs(weapon_data)
 	}
 end
 
--- Lines 18615-18735
+-- Lines 18618-18738
 function WeaponTweakData:_init_hs2000(weapon_data)
 	self.hs2000 = {}
 	self.hs2000.categories = {
@@ -14951,7 +14972,7 @@ function WeaponTweakData:_init_hs2000(weapon_data)
 	}
 end
 
--- Lines 18737-18858
+-- Lines 18740-18861
 function WeaponTweakData:_init_m134(weapon_data)
 	self.m134 = {}
 	self.m134.categories = {
@@ -15051,7 +15072,7 @@ function WeaponTweakData:_init_m134(weapon_data)
 	}
 end
 
--- Lines 18860-18984
+-- Lines 18863-18987
 function WeaponTweakData:_init_rpg7(weapon_data)
 	self.rpg7 = {}
 	self.rpg7.categories = {
@@ -15160,7 +15181,7 @@ function WeaponTweakData:_init_rpg7(weapon_data)
 	}
 end
 
--- Lines 18986-19110
+-- Lines 18989-19113
 function WeaponTweakData:_init_cobray(weapon_data)
 	self.cobray = {}
 	self.cobray.categories = {
@@ -15260,7 +15281,7 @@ function WeaponTweakData:_init_cobray(weapon_data)
 	}
 end
 
--- Lines 19112-19236
+-- Lines 19115-19239
 function WeaponTweakData:_init_b682(weapon_data)
 	self.b682 = {}
 	self.b682.categories = {
@@ -15367,7 +15388,7 @@ function WeaponTweakData:_init_b682(weapon_data)
 	}
 end
 
--- Lines 19238-19358
+-- Lines 19241-19361
 function WeaponTweakData:_init_x_g22c(weapon_data)
 	self.x_g22c = {}
 	self.x_g22c.categories = {
@@ -15468,7 +15489,7 @@ function WeaponTweakData:_init_x_g22c(weapon_data)
 	}
 end
 
--- Lines 19360-19480
+-- Lines 19363-19483
 function WeaponTweakData:_init_x_g17(weapon_data)
 	self.x_g17 = {}
 	self.x_g17.categories = {
@@ -15569,7 +15590,7 @@ function WeaponTweakData:_init_x_g17(weapon_data)
 	}
 end
 
--- Lines 19482-19602
+-- Lines 19485-19605
 function WeaponTweakData:_init_x_usp(weapon_data)
 	self.x_usp = {}
 	self.x_usp.categories = {
@@ -15670,7 +15691,7 @@ function WeaponTweakData:_init_x_usp(weapon_data)
 	}
 end
 
--- Lines 19604-19726
+-- Lines 19607-19729
 function WeaponTweakData:_init_flamethrower_mk2(weapon_data)
 	self.flamethrower_mk2 = {}
 	self.flamethrower_mk2.categories = {
@@ -15772,7 +15793,7 @@ function WeaponTweakData:_init_flamethrower_mk2(weapon_data)
 	}
 end
 
--- Lines 19728-19859
+-- Lines 19731-19862
 function WeaponTweakData:_init_m32(weapon_data)
 	self.m32 = {}
 	self.m32.categories = {
@@ -15892,7 +15913,7 @@ function WeaponTweakData:_init_m32(weapon_data)
 	}
 end
 
--- Lines 19861-19987
+-- Lines 19864-19990
 function WeaponTweakData:_init_aa12(weapon_data)
 	self.aa12 = {}
 	self.aa12.categories = {
@@ -15990,7 +16011,7 @@ function WeaponTweakData:_init_aa12(weapon_data)
 	}
 end
 
--- Lines 19989-20116
+-- Lines 19992-20119
 function WeaponTweakData:_init_peacemaker(weapon_data)
 	self.peacemaker = {}
 	self.peacemaker.categories = {
@@ -16099,7 +16120,7 @@ function WeaponTweakData:_init_peacemaker(weapon_data)
 	}
 end
 
--- Lines 20118-20248
+-- Lines 20121-20251
 function WeaponTweakData:_init_winchester1874(weapon_data)
 	self.winchester1874 = {}
 	self.winchester1874.categories = {
@@ -16211,7 +16232,7 @@ function WeaponTweakData:_init_winchester1874(weapon_data)
 	}
 end
 
--- Lines 20250-20380
+-- Lines 20253-20383
 function WeaponTweakData:_init_sbl(weapon_data)
 	self.sbl = {}
 	self.sbl.categories = {
@@ -16323,7 +16344,7 @@ function WeaponTweakData:_init_sbl(weapon_data)
 	}
 end
 
--- Lines 20382-20507
+-- Lines 20385-20510
 function WeaponTweakData:_init_plainsider(weapon_data)
 	self.plainsrider = {}
 	self.plainsrider.categories = {
@@ -16432,7 +16453,7 @@ function WeaponTweakData:_init_plainsider(weapon_data)
 	}
 end
 
--- Lines 20509-20628
+-- Lines 20512-20631
 function WeaponTweakData:_init_mateba(weapon_data)
 	self.mateba = {}
 	self.mateba.categories = {
@@ -16527,7 +16548,7 @@ function WeaponTweakData:_init_mateba(weapon_data)
 	}
 end
 
--- Lines 20630-20752
+-- Lines 20633-20755
 function WeaponTweakData:_init_asval(weapon_data)
 	self.asval = {}
 	self.asval.categories = {
@@ -16623,7 +16644,7 @@ function WeaponTweakData:_init_asval(weapon_data)
 	}
 end
 
--- Lines 20754-20867
+-- Lines 20757-20870
 function WeaponTweakData:_init_sub2000(weapon_data)
 	self.sub2000 = {}
 	self.sub2000.categories = {
@@ -16713,7 +16734,7 @@ function WeaponTweakData:_init_sub2000(weapon_data)
 	}
 end
 
--- Lines 20869-20994
+-- Lines 20872-20997
 function WeaponTweakData:_init_wa2000(weapon_data)
 	self.wa2000 = {}
 	self.wa2000.categories = {
@@ -16821,7 +16842,7 @@ function WeaponTweakData:_init_wa2000(weapon_data)
 	}
 end
 
--- Lines 20996-21118
+-- Lines 20999-21121
 function WeaponTweakData:_init_polymer(weapon_data)
 	self.polymer = {}
 	self.polymer.categories = {
@@ -16920,7 +16941,7 @@ function WeaponTweakData:_init_polymer(weapon_data)
 	}
 end
 
--- Lines 21120-21241
+-- Lines 21123-21244
 function WeaponTweakData:_init_hunter(weapon_data)
 	self.hunter = {}
 	self.hunter.categories = {
@@ -17027,7 +17048,7 @@ function WeaponTweakData:_init_hunter(weapon_data)
 	}
 end
 
--- Lines 21243-21364
+-- Lines 21246-21367
 function WeaponTweakData:_init_baka(weapon_data)
 	self.baka = {}
 	self.baka.categories = {
@@ -17126,7 +17147,7 @@ function WeaponTweakData:_init_baka(weapon_data)
 	}
 end
 
--- Lines 21367-21489
+-- Lines 21370-21492
 function WeaponTweakData:_init_x_pm9(weapon_data)
 	self.x_pm9 = {}
 	self.x_pm9.categories = {
@@ -17227,7 +17248,7 @@ function WeaponTweakData:_init_x_pm9(weapon_data)
 	}
 end
 
--- Lines 21492-21613
+-- Lines 21495-21616
 function WeaponTweakData:_init_pm9(weapon_data)
 	self.pm9 = {}
 	self.pm9.categories = {
@@ -17326,7 +17347,7 @@ function WeaponTweakData:_init_pm9(weapon_data)
 	}
 end
 
--- Lines 21616-21864
+-- Lines 21619-21867
 function WeaponTweakData:_init_groza(weapon_data)
 	self.groza = {}
 	self.groza.categories = {
@@ -17538,7 +17559,7 @@ function WeaponTweakData:_init_groza(weapon_data)
 	}
 end
 
--- Lines 21867-22030
+-- Lines 21870-22033
 function WeaponTweakData:_init_hailstorm(weapon_data)
 	self.hailstorm = {}
 	self.hailstorm.categories = {
@@ -17681,7 +17702,7 @@ function WeaponTweakData:_init_hailstorm(weapon_data)
 	}
 end
 
--- Lines 22033-22161
+-- Lines 22036-22164
 function WeaponTweakData:_init_qbu88(weapon_data)
 	self.qbu88 = {}
 	self.qbu88.categories = {
@@ -17789,7 +17810,7 @@ function WeaponTweakData:_init_qbu88(weapon_data)
 	}
 end
 
--- Lines 22165-22285
+-- Lines 22168-22288
 function WeaponTweakData:_init_shak12(weapon_data)
 	self.shak12 = {}
 	self.shak12.categories = {
@@ -17891,7 +17912,7 @@ function WeaponTweakData:_init_shak12(weapon_data)
 	}
 end
 
--- Lines 22288-22408
+-- Lines 22291-22411
 function WeaponTweakData:_init_arblast(weapon_data)
 	self.arblast = {}
 	self.arblast.categories = {
@@ -17998,7 +18019,7 @@ function WeaponTweakData:_init_arblast(weapon_data)
 	}
 end
 
--- Lines 22410-22531
+-- Lines 22413-22534
 function WeaponTweakData:_init_frankish(weapon_data)
 	self.frankish = {}
 	self.frankish.categories = {
@@ -18105,7 +18126,7 @@ function WeaponTweakData:_init_frankish(weapon_data)
 	}
 end
 
--- Lines 22533-22655
+-- Lines 22536-22658
 function WeaponTweakData:_init_long(weapon_data)
 	self.long = {}
 	self.long.categories = {
@@ -18213,7 +18234,7 @@ function WeaponTweakData:_init_long(weapon_data)
 	}
 end
 
--- Lines 22657-22790
+-- Lines 22660-22793
 function WeaponTweakData:_init_par(weapon_data)
 	self.par = {}
 	self.par.categories = {
@@ -18322,7 +18343,7 @@ function WeaponTweakData:_init_par(weapon_data)
 	}
 end
 
--- Lines 22792-22912
+-- Lines 22795-22915
 function WeaponTweakData:_init_sparrow(weapon_data)
 	self.sparrow = {}
 	self.sparrow.categories = {
@@ -18414,7 +18435,7 @@ function WeaponTweakData:_init_sparrow(weapon_data)
 	}
 end
 
--- Lines 22914-23041
+-- Lines 22917-23044
 function WeaponTweakData:_init_model70(weapon_data)
 	self.model70 = {}
 	self.model70.categories = {
@@ -18526,7 +18547,7 @@ function WeaponTweakData:_init_model70(weapon_data)
 	}
 end
 
--- Lines 23044-23171
+-- Lines 23047-23174
 function WeaponTweakData:_init_scout(weapon_data)
 	self.scout = {}
 	self.scout.categories = {
@@ -18638,7 +18659,7 @@ function WeaponTweakData:_init_scout(weapon_data)
 	}
 end
 
--- Lines 23297-23422
+-- Lines 23300-23425
 function WeaponTweakData:_init_m37(weapon_data)
 	self.m37 = {}
 	self.m37.categories = {
@@ -18744,7 +18765,7 @@ function WeaponTweakData:_init_m37(weapon_data)
 	}
 end
 
--- Lines 23426-23556
+-- Lines 23429-23559
 function WeaponTweakData:_init_china(weapon_data)
 	self.china = {}
 	self.china.categories = {
@@ -18864,7 +18885,7 @@ function WeaponTweakData:_init_china(weapon_data)
 	}
 end
 
--- Lines 23560-23680
+-- Lines 23563-23683
 function WeaponTweakData:_init_sr2(weapon_data)
 	self.sr2 = {}
 	self.sr2.categories = {
@@ -18962,7 +18983,7 @@ function WeaponTweakData:_init_sr2(weapon_data)
 	}
 end
 
--- Lines 23682-23804
+-- Lines 23685-23807
 function WeaponTweakData:_init_x_sr2(weapon_data)
 	self.x_sr2 = {}
 	self.x_sr2.categories = {
@@ -19067,7 +19088,7 @@ function WeaponTweakData:_init_x_sr2(weapon_data)
 	}
 end
 
--- Lines 23809-23929
+-- Lines 23812-23932
 function WeaponTweakData:_init_pl14(weapon_data)
 	self.pl14 = {}
 	self.pl14.categories = {
@@ -19159,7 +19180,7 @@ function WeaponTweakData:_init_pl14(weapon_data)
 	}
 end
 
--- Lines 23936-24056
+-- Lines 23939-24059
 function WeaponTweakData:_init_m1911(weapon_data)
 	self.m1911 = {}
 	self.m1911.categories = {
@@ -19261,7 +19282,7 @@ function WeaponTweakData:_init_m1911(weapon_data)
 	}
 end
 
--- Lines 24059-24180
+-- Lines 24062-24183
 function WeaponTweakData:_init_x_m1911(weapon_data)
 	self.x_m1911 = {}
 	self.x_m1911.categories = {
@@ -19363,7 +19384,7 @@ function WeaponTweakData:_init_x_m1911(weapon_data)
 	}
 end
 
--- Lines 24182-24305
+-- Lines 24185-24308
 function WeaponTweakData:_init_vityaz(weapon_data)
 	self.vityaz = {}
 	self.vityaz.categories = {
@@ -19470,7 +19491,7 @@ function WeaponTweakData:_init_vityaz(weapon_data)
 	}
 end
 
--- Lines 24308-24429
+-- Lines 24311-24432
 function WeaponTweakData:_init_x_vityaz(weapon_data)
 	self.x_vityaz = {}
 	self.x_vityaz.categories = {
@@ -19571,7 +19592,7 @@ function WeaponTweakData:_init_x_vityaz(weapon_data)
 	}
 end
 
--- Lines 24433-24558
+-- Lines 24436-24561
 function WeaponTweakData:_init_m590(weapon_data)
 	self.m590 = {}
 	self.m590.categories = {
@@ -19672,7 +19693,7 @@ function WeaponTweakData:_init_m590(weapon_data)
 	}
 end
 
--- Lines 24564-24684
+-- Lines 24567-24687
 function WeaponTweakData:_init_x_mp5(weapon_data)
 	self.x_mp5 = {}
 	self.x_mp5.categories = {
@@ -19772,7 +19793,7 @@ function WeaponTweakData:_init_x_mp5(weapon_data)
 	}
 end
 
--- Lines 24686-24806
+-- Lines 24689-24809
 function WeaponTweakData:_init_x_akmsu(weapon_data)
 	self.x_akmsu = {}
 	self.x_akmsu.categories = {
@@ -19872,7 +19893,7 @@ function WeaponTweakData:_init_x_akmsu(weapon_data)
 	}
 end
 
--- Lines 24811-24928
+-- Lines 24814-24931
 function WeaponTweakData:_init_tecci(weapon_data)
 	self.tecci = {}
 	self.tecci.categories = {
@@ -19971,7 +19992,7 @@ function WeaponTweakData:_init_tecci(weapon_data)
 	}
 end
 
--- Lines 24933-25056
+-- Lines 24936-25059
 function WeaponTweakData:_init_hajk(weapon_data)
 	self.hajk = {}
 	self.hajk.categories = {
@@ -20070,7 +20091,7 @@ function WeaponTweakData:_init_hajk(weapon_data)
 	}
 end
 
--- Lines 25061-25186
+-- Lines 25064-25189
 function WeaponTweakData:_init_boot(weapon_data)
 	self.boot = {}
 	self.boot.categories = {
@@ -20176,7 +20197,7 @@ function WeaponTweakData:_init_boot(weapon_data)
 	}
 end
 
--- Lines 25192-25312
+-- Lines 25195-25315
 function WeaponTweakData:_init_packrat(weapon_data)
 	self.packrat = {}
 	self.packrat.categories = {
@@ -20268,7 +20289,7 @@ function WeaponTweakData:_init_packrat(weapon_data)
 	}
 end
 
--- Lines 25314-25439
+-- Lines 25317-25442
 function WeaponTweakData:_init_schakal(weapon_data)
 	self.schakal = {}
 	self.schakal.categories = {
@@ -20368,7 +20389,7 @@ function WeaponTweakData:_init_schakal(weapon_data)
 	}
 end
 
--- Lines 25441-25568
+-- Lines 25444-25571
 function WeaponTweakData:_init_desertfox(weapon_data)
 	self.desertfox = {}
 	self.desertfox.categories = {
@@ -20480,7 +20501,7 @@ function WeaponTweakData:_init_desertfox(weapon_data)
 	}
 end
 
--- Lines 25570-25691
+-- Lines 25573-25694
 function WeaponTweakData:_init_x_packrat(weapon_data)
 	self.x_packrat = {}
 	self.x_packrat.categories = {
@@ -20582,7 +20603,7 @@ function WeaponTweakData:_init_x_packrat(weapon_data)
 	}
 end
 
--- Lines 25696-25819
+-- Lines 25699-25822
 function WeaponTweakData:_init_rota(weapon_data)
 	self.rota = {}
 	self.rota.categories = {
@@ -20677,7 +20698,7 @@ function WeaponTweakData:_init_rota(weapon_data)
 	}
 end
 
--- Lines 25823-25951
+-- Lines 25826-25954
 function WeaponTweakData:_init_arbiter(weapon_data)
 	self.arbiter = {}
 	self.arbiter.categories = {
@@ -20790,7 +20811,7 @@ function WeaponTweakData:_init_arbiter(weapon_data)
 	self.arbiter.unlock_func = "has_unlocked_arbiter"
 end
 
--- Lines 25954-26085
+-- Lines 25957-26088
 function WeaponTweakData:_init_ms3gl(weapon_data)
 	self.ms3gl = {}
 	self.ms3gl.categories = {
@@ -20911,7 +20932,7 @@ function WeaponTweakData:_init_ms3gl(weapon_data)
 	}
 end
 
--- Lines 26089-26336
+-- Lines 26092-26339
 function WeaponTweakData:_init_contraband(weapon_data)
 	self.contraband = {}
 	self.contraband.categories = {
@@ -21117,7 +21138,7 @@ function WeaponTweakData:_init_contraband(weapon_data)
 	}
 end
 
--- Lines 26340-26466
+-- Lines 26343-26469
 function WeaponTweakData:_init_ray(weapon_data)
 	self.ray = {}
 	self.ray.categories = {
@@ -21229,7 +21250,7 @@ function WeaponTweakData:_init_ray(weapon_data)
 	}
 end
 
--- Lines 26470-26595
+-- Lines 26473-26598
 function WeaponTweakData:_init_tti(weapon_data)
 	self.tti = {}
 	self.tti.categories = {
@@ -21337,7 +21358,7 @@ function WeaponTweakData:_init_tti(weapon_data)
 	}
 end
 
--- Lines 26599-26727
+-- Lines 26602-26730
 function WeaponTweakData:_init_victor(weapon_data)
 	self.victor = {}
 	self.victor.categories = {
@@ -21448,7 +21469,7 @@ function WeaponTweakData:_init_victor(weapon_data)
 	}
 end
 
--- Lines 26731-26856
+-- Lines 26734-26859
 function WeaponTweakData:_init_grv(weapon_data)
 	self.siltstone = {}
 	self.siltstone.categories = {
@@ -21556,7 +21577,7 @@ function WeaponTweakData:_init_grv(weapon_data)
 	}
 end
 
--- Lines 26858-26974
+-- Lines 26861-26977
 function WeaponTweakData:_init_flint(weapon_data)
 	self.flint = {}
 	self.flint.categories = {
@@ -21649,7 +21670,7 @@ function WeaponTweakData:_init_flint(weapon_data)
 	}
 end
 
--- Lines 26976-27097
+-- Lines 26979-27100
 function WeaponTweakData:_init_coal(weapon_data)
 	self.coal = {}
 	self.coal.categories = {
@@ -21748,7 +21769,7 @@ function WeaponTweakData:_init_coal(weapon_data)
 	}
 end
 
--- Lines 27101-27227
+-- Lines 27104-27230
 function WeaponTweakData:_init_lemming(weapon_data)
 	self.lemming = {}
 	self.lemming.categories = {
@@ -21845,7 +21866,7 @@ function WeaponTweakData:_init_lemming(weapon_data)
 	self.lemming.armor_piercing_chance = 1
 end
 
--- Lines 27231-27495
+-- Lines 27234-27498
 function WeaponTweakData:_init_type54(weapon_data)
 	self.type54 = {}
 	self.type54.categories = {
@@ -22050,7 +22071,7 @@ function WeaponTweakData:_init_type54(weapon_data)
 	}
 end
 
--- Lines 27497-27710
+-- Lines 27500-27713
 function WeaponTweakData:_init_x_type54(weapon_data)
 	self.x_type54 = {}
 	self.x_type54.categories = {
@@ -22233,7 +22254,7 @@ function WeaponTweakData:_init_x_type54(weapon_data)
 	}
 end
 
--- Lines 27712-27831
+-- Lines 27715-27834
 function WeaponTweakData:_init_rsh12(weapon_data)
 	self.rsh12 = {}
 	self.rsh12.categories = {
@@ -22340,7 +22361,7 @@ function WeaponTweakData:_init_rsh12(weapon_data)
 	}
 end
 
--- Lines 27835-27951
+-- Lines 27838-27954
 function WeaponTweakData:_init_chinchilla(weapon_data)
 	self.chinchilla = {}
 	self.chinchilla.categories = {
@@ -22434,7 +22455,7 @@ function WeaponTweakData:_init_chinchilla(weapon_data)
 	}
 end
 
--- Lines 27953-28069
+-- Lines 27956-28072
 function WeaponTweakData:_init_x_chinchilla(weapon_data)
 	self.x_chinchilla = {}
 	self.x_chinchilla.categories = {
@@ -22538,7 +22559,7 @@ function WeaponTweakData:_init_x_chinchilla(weapon_data)
 	}
 end
 
--- Lines 28073-28190
+-- Lines 28076-28193
 function WeaponTweakData:_init_model3(weapon_data)
 	self.model3 = {}
 	self.model3.categories = {
@@ -22638,7 +22659,7 @@ function WeaponTweakData:_init_model3(weapon_data)
 	}
 end
 
--- Lines 28192-28313
+-- Lines 28195-28316
 function WeaponTweakData:_init_x_model3(weapon_data)
 	self.x_model3 = {}
 	self.x_model3.categories = {
@@ -22743,7 +22764,7 @@ function WeaponTweakData:_init_x_model3(weapon_data)
 	}
 end
 
--- Lines 28314-28439
+-- Lines 28317-28442
 function WeaponTweakData:_init_m1897(weapon_data)
 	self.m1897 = {}
 	self.m1897.categories = {
@@ -22849,7 +22870,7 @@ function WeaponTweakData:_init_m1897(weapon_data)
 	}
 end
 
--- Lines 28443-28570
+-- Lines 28446-28573
 function WeaponTweakData:_init_shepheard(weapon_data)
 	self.shepheard = {}
 	self.shepheard.categories = {
@@ -22952,7 +22973,7 @@ function WeaponTweakData:_init_shepheard(weapon_data)
 	}
 end
 
--- Lines 28572-28692
+-- Lines 28575-28695
 function WeaponTweakData:_init_x_shepheard(weapon_data)
 	self.x_shepheard = {}
 	self.x_shepheard.categories = {
@@ -23052,7 +23073,7 @@ function WeaponTweakData:_init_x_shepheard(weapon_data)
 	}
 end
 
--- Lines 28697-28816
+-- Lines 28700-28819
 function WeaponTweakData:_init_breech(weapon_data)
 	self.breech = {}
 	self.breech.categories = {
@@ -23144,7 +23165,7 @@ function WeaponTweakData:_init_breech(weapon_data)
 	self.breech.unlock_func = "has_unlocked_breech"
 end
 
--- Lines 28818-28939
+-- Lines 28821-28942
 function WeaponTweakData:_init_ching(weapon_data)
 	self.ching = {}
 	self.ching.categories = {
@@ -23241,7 +23262,7 @@ function WeaponTweakData:_init_ching(weapon_data)
 	self.ching.unlock_func = "has_unlocked_ching"
 end
 
--- Lines 28941-29063
+-- Lines 28944-29066
 function WeaponTweakData:_init_erma(weapon_data)
 	self.erma = {}
 	self.erma.categories = {
@@ -23336,7 +23357,7 @@ function WeaponTweakData:_init_erma(weapon_data)
 	self.erma.unlock_func = "has_unlocked_erma"
 end
 
--- Lines 29067-29188
+-- Lines 29070-29191
 function WeaponTweakData:_init_ecp(weapon_data)
 	self.ecp = {}
 	self.ecp.categories = {
@@ -23443,7 +23464,7 @@ function WeaponTweakData:_init_ecp(weapon_data)
 	}
 end
 
--- Lines 29192-29315
+-- Lines 29195-29318
 function WeaponTweakData:_init_shrew(weapon_data)
 	self.shrew = {}
 	self.shrew.categories = {
@@ -23540,7 +23561,7 @@ function WeaponTweakData:_init_shrew(weapon_data)
 	}
 end
 
--- Lines 29317-29436
+-- Lines 29320-29439
 function WeaponTweakData:_init_x_shrew(weapon_data)
 	self.x_shrew = {}
 	self.x_shrew.categories = {
@@ -23641,7 +23662,7 @@ function WeaponTweakData:_init_x_shrew(weapon_data)
 	}
 end
 
--- Lines 29440-29565
+-- Lines 29443-29568
 function WeaponTweakData:_init_basset(weapon_data)
 	self.basset = {}
 	self.basset.categories = {
@@ -23737,7 +23758,7 @@ function WeaponTweakData:_init_basset(weapon_data)
 	}
 end
 
--- Lines 29567-29702
+-- Lines 29570-29705
 function WeaponTweakData:_init_x_basset(weapon_data)
 	self.x_basset = {}
 	self.x_basset.categories = {
@@ -23842,7 +23863,7 @@ function WeaponTweakData:_init_x_basset(weapon_data)
 	}
 end
 
--- Lines 29707-29827
+-- Lines 29710-29830
 function WeaponTweakData:_init_corgi(weapon_data)
 	self.corgi = {}
 	self.corgi.categories = {
@@ -23934,7 +23955,7 @@ function WeaponTweakData:_init_corgi(weapon_data)
 	}
 end
 
--- Lines 29832-29960
+-- Lines 29835-29963
 function WeaponTweakData:_init_slap(weapon_data)
 	self.slap = {}
 	self.slap.categories = {
@@ -24050,7 +24071,7 @@ function WeaponTweakData:_init_slap(weapon_data)
 	}
 end
 
--- Lines 29967-30087
+-- Lines 29970-30090
 function WeaponTweakData:_init_x_coal(weapon_data)
 	self.x_coal = {}
 	self.x_coal.categories = {
@@ -24150,7 +24171,7 @@ function WeaponTweakData:_init_x_coal(weapon_data)
 	}
 end
 
--- Lines 30090-30211
+-- Lines 30093-30214
 function WeaponTweakData:_init_x_baka(weapon_data)
 	self.x_baka = {}
 	self.x_baka.categories = {
@@ -24250,7 +24271,7 @@ function WeaponTweakData:_init_x_baka(weapon_data)
 	}
 end
 
--- Lines 30215-30338
+-- Lines 30218-30341
 function WeaponTweakData:_init_x_cobray(weapon_data)
 	self.x_cobray = {}
 	self.x_cobray.categories = {
@@ -24351,7 +24372,7 @@ function WeaponTweakData:_init_x_cobray(weapon_data)
 	}
 end
 
--- Lines 30342-30464
+-- Lines 30345-30467
 function WeaponTweakData:_init_x_erma(weapon_data)
 	self.x_erma = {}
 	self.x_erma.categories = {
@@ -24452,7 +24473,7 @@ function WeaponTweakData:_init_x_erma(weapon_data)
 	self.x_erma.unlock_func = "has_unlocked_erma"
 end
 
--- Lines 30468-30591
+-- Lines 30471-30594
 function WeaponTweakData:_init_x_hajk(weapon_data)
 	self.x_hajk = {}
 	self.x_hajk.categories = {
@@ -24553,7 +24574,7 @@ function WeaponTweakData:_init_x_hajk(weapon_data)
 	}
 end
 
--- Lines 30594-30713
+-- Lines 30597-30716
 function WeaponTweakData:_init_x_m45(weapon_data)
 	self.x_m45 = {}
 	self.x_m45.categories = {
@@ -24652,7 +24673,7 @@ function WeaponTweakData:_init_x_m45(weapon_data)
 	}
 end
 
--- Lines 30716-30836
+-- Lines 30719-30839
 function WeaponTweakData:_init_x_m1928(weapon_data)
 	self.x_m1928 = {}
 	self.x_m1928.categories = {
@@ -24752,7 +24773,7 @@ function WeaponTweakData:_init_x_m1928(weapon_data)
 	}
 end
 
--- Lines 30839-30959
+-- Lines 30842-30962
 function WeaponTweakData:_init_x_mac10(weapon_data)
 	self.x_mac10 = {}
 	self.x_mac10.categories = {
@@ -24852,7 +24873,7 @@ function WeaponTweakData:_init_x_mac10(weapon_data)
 	}
 end
 
--- Lines 30962-31085
+-- Lines 30965-31088
 function WeaponTweakData:_init_x_mp7(weapon_data)
 	self.x_mp7 = {}
 	self.x_mp7.categories = {
@@ -24953,7 +24974,7 @@ function WeaponTweakData:_init_x_mp7(weapon_data)
 	}
 end
 
--- Lines 31088-31211
+-- Lines 31091-31214
 function WeaponTweakData:_init_x_mp9(weapon_data)
 	self.x_mp9 = {}
 	self.x_mp9.categories = {
@@ -25054,7 +25075,7 @@ function WeaponTweakData:_init_x_mp9(weapon_data)
 	}
 end
 
--- Lines 31214-31337
+-- Lines 31217-31340
 function WeaponTweakData:_init_x_olympic(weapon_data)
 	self.x_olympic = {}
 	self.x_olympic.categories = {
@@ -25155,7 +25176,7 @@ function WeaponTweakData:_init_x_olympic(weapon_data)
 	}
 end
 
--- Lines 31340-31461
+-- Lines 31343-31464
 function WeaponTweakData:_init_x_p90(weapon_data)
 	self.x_p90 = {}
 	self.x_p90.categories = {
@@ -25255,7 +25276,7 @@ function WeaponTweakData:_init_x_p90(weapon_data)
 	}
 end
 
--- Lines 31464-31584
+-- Lines 31467-31587
 function WeaponTweakData:_init_x_polymer(weapon_data)
 	self.x_polymer = {}
 	self.x_polymer.categories = {
@@ -25355,7 +25376,7 @@ function WeaponTweakData:_init_x_polymer(weapon_data)
 	}
 end
 
--- Lines 31587-31710
+-- Lines 31590-31713
 function WeaponTweakData:_init_x_schakal(weapon_data)
 	self.x_schakal = {}
 	self.x_schakal.categories = {
@@ -25456,7 +25477,7 @@ function WeaponTweakData:_init_x_schakal(weapon_data)
 	}
 end
 
--- Lines 31713-31833
+-- Lines 31716-31836
 function WeaponTweakData:_init_x_scorpion(weapon_data)
 	self.x_scorpion = {}
 	self.x_scorpion.categories = {
@@ -25556,7 +25577,7 @@ function WeaponTweakData:_init_x_scorpion(weapon_data)
 	}
 end
 
--- Lines 31836-31959
+-- Lines 31839-31962
 function WeaponTweakData:_init_x_sterling(weapon_data)
 	self.x_sterling = {}
 	self.x_sterling.categories = {
@@ -25657,7 +25678,7 @@ function WeaponTweakData:_init_x_sterling(weapon_data)
 	}
 end
 
--- Lines 31962-32082
+-- Lines 31965-32085
 function WeaponTweakData:_init_x_tec9(weapon_data)
 	self.x_tec9 = {}
 	self.x_tec9.categories = {
@@ -25757,7 +25778,7 @@ function WeaponTweakData:_init_x_tec9(weapon_data)
 	}
 end
 
--- Lines 32085-32205
+-- Lines 32088-32208
 function WeaponTweakData:_init_x_uzi(weapon_data)
 	self.x_uzi = {}
 	self.x_uzi.categories = {
@@ -25857,7 +25878,7 @@ function WeaponTweakData:_init_x_uzi(weapon_data)
 	}
 end
 
--- Lines 32211-32326
+-- Lines 32214-32329
 function WeaponTweakData:_init_x_2006m(weapon_data)
 	self.x_2006m = {}
 	self.x_2006m.categories = {
@@ -25954,7 +25975,7 @@ function WeaponTweakData:_init_x_2006m(weapon_data)
 	}
 end
 
--- Lines 32330-32451
+-- Lines 32333-32454
 function WeaponTweakData:_init_x_breech(weapon_data)
 	self.x_breech = {}
 	self.x_breech.categories = {
@@ -26056,7 +26077,7 @@ function WeaponTweakData:_init_x_breech(weapon_data)
 	self.x_breech.unlock_func = "has_unlocked_breech"
 end
 
--- Lines 32455-32575
+-- Lines 32458-32578
 function WeaponTweakData:_init_x_c96(weapon_data)
 	self.x_c96 = {}
 	self.x_c96.categories = {
@@ -26157,7 +26178,7 @@ function WeaponTweakData:_init_x_c96(weapon_data)
 	}
 end
 
--- Lines 32577-32703
+-- Lines 32580-32706
 function WeaponTweakData:_init_x_g18c(weapon_data)
 	self.x_g18c = {}
 	self.x_g18c.categories = {
@@ -26263,7 +26284,7 @@ function WeaponTweakData:_init_x_g18c(weapon_data)
 	}
 end
 
--- Lines 32705-32825
+-- Lines 32708-32828
 function WeaponTweakData:_init_x_hs2000(weapon_data)
 	self.x_hs2000 = {}
 	self.x_hs2000.categories = {
@@ -26364,7 +26385,7 @@ function WeaponTweakData:_init_x_hs2000(weapon_data)
 	}
 end
 
--- Lines 32829-32949
+-- Lines 32832-32952
 function WeaponTweakData:_init_x_p226(weapon_data)
 	self.x_p226 = {}
 	self.x_p226.categories = {
@@ -26465,7 +26486,7 @@ function WeaponTweakData:_init_x_p226(weapon_data)
 	}
 end
 
--- Lines 32952-33072
+-- Lines 32955-33075
 function WeaponTweakData:_init_x_pl14(weapon_data)
 	self.x_pl14 = {}
 	self.x_pl14.categories = {
@@ -26566,7 +26587,7 @@ function WeaponTweakData:_init_x_pl14(weapon_data)
 	}
 end
 
--- Lines 33075-33195
+-- Lines 33078-33198
 function WeaponTweakData:_init_x_ppk(weapon_data)
 	self.x_ppk = {}
 	self.x_ppk.categories = {
@@ -26667,7 +26688,7 @@ function WeaponTweakData:_init_x_ppk(weapon_data)
 	}
 end
 
--- Lines 33197-33317
+-- Lines 33200-33320
 function WeaponTweakData:_init_x_rage(weapon_data)
 	self.x_rage = {}
 	self.x_rage.categories = {
@@ -26769,7 +26790,7 @@ function WeaponTweakData:_init_x_rage(weapon_data)
 	}
 end
 
--- Lines 33319-33439
+-- Lines 33322-33442
 function WeaponTweakData:_init_x_sparrow(weapon_data)
 	self.x_sparrow = {}
 	self.x_sparrow.categories = {
@@ -26870,7 +26891,7 @@ function WeaponTweakData:_init_x_sparrow(weapon_data)
 	}
 end
 
--- Lines 33441-33564
+-- Lines 33444-33567
 function WeaponTweakData:_init_x_judge(weapon_data)
 	self.x_judge = {}
 	self.x_judge.categories = {
@@ -26971,7 +26992,7 @@ function WeaponTweakData:_init_x_judge(weapon_data)
 	}
 end
 
--- Lines 33567-33691
+-- Lines 33570-33694
 function WeaponTweakData:_init_x_rota(weapon_data)
 	self.x_rota = {}
 	self.x_rota.categories = {
@@ -27073,7 +27094,7 @@ function WeaponTweakData:_init_x_rota(weapon_data)
 	}
 end
 
--- Lines 33939-34059
+-- Lines 33942-34062
 function WeaponTweakData:_init_shuno(weapon_data)
 	self.shuno = {}
 	self.shuno.categories = {
@@ -27172,7 +27193,7 @@ function WeaponTweakData:_init_shuno(weapon_data)
 	}
 end
 
--- Lines 34064-34188
+-- Lines 34067-34191
 function WeaponTweakData:_init_money(weapon_data)
 	self.money = {}
 	self.money.categories = {
@@ -27277,7 +27298,7 @@ function WeaponTweakData:_init_money(weapon_data)
 	}
 end
 
--- Lines 34192-34316
+-- Lines 34195-34319
 function WeaponTweakData:_init_system(weapon_data)
 	self.system = {}
 	self.system.categories = {
@@ -27379,7 +27400,7 @@ function WeaponTweakData:_init_system(weapon_data)
 	}
 end
 
--- Lines 34320-34445
+-- Lines 34323-34448
 function WeaponTweakData:_init_komodo(weapon_data)
 	self.komodo = {}
 	self.komodo.categories = {
@@ -27481,7 +27502,7 @@ function WeaponTweakData:_init_komodo(weapon_data)
 	}
 end
 
--- Lines 34450-34573
+-- Lines 34453-34576
 function WeaponTweakData:_init_elastic(weapon_data)
 	self.elastic = {}
 	self.elastic.categories = {
@@ -27590,7 +27611,7 @@ function WeaponTweakData:_init_elastic(weapon_data)
 	}
 end
 
--- Lines 34578-34698
+-- Lines 34581-34701
 function WeaponTweakData:_init_legacy(weapon_data)
 	self.legacy = {}
 	self.legacy.categories = {
@@ -27682,7 +27703,7 @@ function WeaponTweakData:_init_legacy(weapon_data)
 	}
 end
 
--- Lines 34701-34822
+-- Lines 34704-34825
 function WeaponTweakData:_init_x_legacy(weapon_data)
 	self.x_legacy = {}
 	self.x_legacy.categories = {
@@ -27784,7 +27805,7 @@ function WeaponTweakData:_init_x_legacy(weapon_data)
 	}
 end
 
--- Lines 34826-34958
+-- Lines 34829-34961
 function WeaponTweakData:_init_coach(weapon_data)
 	self.coach = {}
 	self.coach.categories = {
@@ -27894,7 +27915,7 @@ function WeaponTweakData:_init_coach(weapon_data)
 	}
 end
 
--- Lines 34964-35093
+-- Lines 34967-35096
 function WeaponTweakData:_init_beer(weapon_data)
 	self.beer = {}
 	self.beer.categories = {
@@ -27999,7 +28020,7 @@ function WeaponTweakData:_init_beer(weapon_data)
 	}
 end
 
--- Lines 35096-35222
+-- Lines 35099-35225
 function WeaponTweakData:_init_x_beer(weapon_data)
 	self.x_beer = {}
 	self.x_beer.categories = {
@@ -28106,7 +28127,7 @@ function WeaponTweakData:_init_x_beer(weapon_data)
 	}
 end
 
--- Lines 35225-35353
+-- Lines 35228-35356
 function WeaponTweakData:_init_czech(weapon_data)
 	self.czech = {}
 	self.czech.categories = {
@@ -28211,7 +28232,7 @@ function WeaponTweakData:_init_czech(weapon_data)
 	}
 end
 
--- Lines 35356-35482
+-- Lines 35359-35485
 function WeaponTweakData:_init_x_czech(weapon_data)
 	self.x_czech = {}
 	self.x_czech.categories = {
@@ -28318,7 +28339,7 @@ function WeaponTweakData:_init_x_czech(weapon_data)
 	}
 end
 
--- Lines 35485-35612
+-- Lines 35488-35615
 function WeaponTweakData:_init_stech(weapon_data)
 	self.stech = {}
 	self.stech.categories = {
@@ -28423,7 +28444,7 @@ function WeaponTweakData:_init_stech(weapon_data)
 	}
 end
 
--- Lines 35615-35741
+-- Lines 35618-35744
 function WeaponTweakData:_init_x_stech(weapon_data)
 	self.x_stech = {}
 	self.x_stech.categories = {
@@ -28530,7 +28551,7 @@ function WeaponTweakData:_init_x_stech(weapon_data)
 	}
 end
 
--- Lines 35745-35867
+-- Lines 35748-35870
 function WeaponTweakData:_init_maxim9(weapon_data)
 	self.maxim9 = {}
 	self.maxim9.categories = {
@@ -28624,7 +28645,7 @@ function WeaponTweakData:_init_maxim9(weapon_data)
 	}
 end
 
--- Lines 35870-35993
+-- Lines 35873-35996
 function WeaponTweakData:_init_x_maxim9(weapon_data)
 	self.x_maxim9 = {}
 	self.x_maxim9.categories = {
@@ -28728,7 +28749,7 @@ function WeaponTweakData:_init_x_maxim9(weapon_data)
 	}
 end
 
--- Lines 35994-36138
+-- Lines 35997-36141
 function WeaponTweakData:_init_ultima(weapon_data)
 	self.ultima = {}
 	self.ultima.categories = {
@@ -28882,7 +28903,7 @@ function WeaponTweakData:_init_ultima(weapon_data)
 	}
 end
 
--- Lines 36139-36264
+-- Lines 36142-36267
 function WeaponTweakData:_init_fmg9(weapon_data)
 	self.fmg9 = {}
 	self.fmg9.categories = {
@@ -28982,7 +29003,7 @@ function WeaponTweakData:_init_fmg9(weapon_data)
 	}
 end
 
--- Lines 36268-36388
+-- Lines 36271-36391
 function WeaponTweakData:_init_holt(weapon_data)
 	self.holt = {}
 	self.holt.categories = {
@@ -29074,7 +29095,7 @@ function WeaponTweakData:_init_holt(weapon_data)
 	}
 end
 
--- Lines 36391-36512
+-- Lines 36394-36515
 function WeaponTweakData:_init_x_holt(weapon_data)
 	self.x_holt = {}
 	self.x_holt.categories = {
@@ -29176,7 +29197,7 @@ function WeaponTweakData:_init_x_holt(weapon_data)
 	}
 end
 
--- Lines 36514-36651
+-- Lines 36517-36654
 function WeaponTweakData:_init_m60(weapon_data)
 	self.m60 = {}
 	self.m60.categories = {
@@ -29289,7 +29310,7 @@ function WeaponTweakData:_init_m60(weapon_data)
 	}
 end
 
--- Lines 36653-36780
+-- Lines 36656-36783
 function WeaponTweakData:_init_r700(weapon_data)
 	self.r700 = {}
 	self.r700.categories = {
@@ -29398,7 +29419,7 @@ function WeaponTweakData:_init_r700(weapon_data)
 	}
 end
 
--- Lines 36785-36910
+-- Lines 36788-36913
 function WeaponTweakData:_init_welrod(weapon_data)
 	self.welrod = {}
 	self.welrod.categories = {
@@ -29501,7 +29522,7 @@ function WeaponTweakData:_init_welrod(weapon_data)
 	}
 end
 
--- Lines 36915-37077
+-- Lines 36918-37080
 function WeaponTweakData:_init_pmm(weapon_data)
 	self.pmm = {}
 	self.pmm.categories = {
@@ -29634,7 +29655,7 @@ function WeaponTweakData:_init_pmm(weapon_data)
 	}
 end
 
--- Lines 37080-37205
+-- Lines 37083-37208
 function WeaponTweakData:_init_speen(weapon_data)
 	self.speen = {}
 	self.speen.categories = {
@@ -29749,7 +29770,7 @@ function WeaponTweakData:_init_speen(weapon_data)
 	}
 end
 
--- Lines 37208-37340
+-- Lines 37211-37343
 function WeaponTweakData:_init_dart(weapon_data)
 	local data = {}
 
@@ -29859,7 +29880,7 @@ function WeaponTweakData:_init_dart(weapon_data)
 	}
 end
 
--- Lines 37346-37484
+-- Lines 37349-37487
 function WeaponTweakData:_init_flun(weapon_data)
 	local data = {}
 
@@ -29976,7 +29997,7 @@ function WeaponTweakData:_init_flun(weapon_data)
 	}
 end
 
--- Lines 37489-37632
+-- Lines 37492-37635
 function WeaponTweakData:_init_bleckert(weapon_data)
 	self.bleckert = {}
 	self.bleckert.categories = {
@@ -30115,7 +30136,119 @@ function WeaponTweakData:_init_bleckert(weapon_data)
 	}
 end
 
--- Lines 37767-38282
+-- Lines 37639-37759
+function WeaponTweakData:_init_perry(weapon_data)
+	self.perry = {}
+	self.perry.categories = {
+		"snp"
+	}
+	self.perry.upgrade_blocks = {
+		weapon = {
+			"clip_ammo_increase"
+		}
+	}
+	self.perry.has_description = true
+	self.perry.damage_melee = weapon_data.damage_melee_default
+	self.perry.damage_melee_effect_mul = weapon_data.damage_melee_effect_multiplier_default
+	self.perry.sounds = {}
+	self.perry.sounds.fire = "perry_fire"
+	self.perry.sounds.dryfire = "primary_dryfire"
+	self.perry.sounds.enter_steelsight = "lmg_steelsight_enter"
+	self.perry.sounds.leave_steelsight = "lmg_steelsight_exit"
+	self.perry.timers = {}
+	self.perry.timers.reload_not_empty = 3.349
+	self.perry.timers.reload_empty = 4.49
+	self.perry.timers.unequip = 0.45
+	self.perry.timers.equip = 0.75
+	self.perry.name_id = "bm_w_perry"
+	self.perry.desc_id = "bm_w_perry_desc"
+	self.perry.description_id = "des_perry"
+	self.perry.texture_bundle_folder = "xm26"
+	self.perry.global_value = "xm26"
+	self.perry.muzzleflash = "effects/payday2/particles/weapons/big_762_auto_fps"
+	self.perry.shell_ejection = "effects/payday2/particles/weapons/shells/shell_sniper"
+	self.perry.use_data = {}
+	self.perry.use_data.selection_index = SELECTION.PRIMARY
+	self.perry.use_data.align_place = "right_hand"
+	self.perry.DAMAGE = 1
+	self.perry.damage_falloff = FALLOFF_TEMPLATE.SNIPER_FALL_HIGH
+	self.perry.CLIP_AMMO_MAX = 5
+	self.perry.NR_CLIPS_MAX = 6
+	self.perry.AMMO_MAX = self.perry.CLIP_AMMO_MAX * self.perry.NR_CLIPS_MAX
+	self.perry.AMMO_PICKUP = {
+		0.7,
+		1
+	}
+	self.perry.FIRE_MODE = "single"
+	self.perry.fire_mode_data = {}
+	self.perry.fire_mode_data.fire_rate = 1
+	self.perry.CAN_TOGGLE_FIREMODE = false
+	self.perry.single = {}
+	self.perry.single.fire_rate = 20
+	self.perry.spread = {}
+	self.perry.spread.standing = self.new_m4.spread.standing
+	self.perry.spread.crouching = self.new_m4.spread.crouching
+	self.perry.spread.steelsight = self.new_m4.spread.steelsight
+	self.perry.spread.moving_standing = self.new_m4.spread.moving_standing
+	self.perry.spread.moving_crouching = self.new_m4.spread.moving_crouching
+	self.perry.spread.moving_steelsight = self.new_m4.spread.moving_steelsight
+	self.perry.kick = {}
+	self.perry.kick.standing = {
+		3,
+		4.8,
+		-0.3,
+		0.3
+	}
+	self.perry.kick.crouching = self.perry.kick.standing
+	self.perry.kick.steelsight = self.perry.kick.standing
+	self.perry.crosshair = {}
+	self.perry.crosshair.standing = {}
+	self.perry.crosshair.crouching = {}
+	self.perry.crosshair.steelsight = {}
+	self.perry.crosshair.standing.offset = 1.14
+	self.perry.crosshair.standing.moving_offset = 1.8
+	self.perry.crosshair.standing.kick_offset = 1.6
+	self.perry.crosshair.crouching.offset = 1.1
+	self.perry.crosshair.crouching.moving_offset = 1.6
+	self.perry.crosshair.crouching.kick_offset = 1.4
+	self.perry.crosshair.steelsight.hidden = true
+	self.perry.crosshair.steelsight.offset = 1
+	self.perry.crosshair.steelsight.moving_offset = 1
+	self.perry.crosshair.steelsight.kick_offset = 1.14
+	self.perry.shake = {}
+	self.perry.shake.fire_multiplier = 3.5
+	self.perry.shake.fire_steelsight_multiplier = -3.5
+	self.perry.autohit = weapon_data.autohit_snp_default
+	self.perry.aim_assist = weapon_data.aim_assist_snp_default
+	self.perry.weapon_hold = "perry"
+	self.perry.animations = {}
+	self.perry.animations.equip_id = "equip_perry"
+	self.perry.animations.recoil_steelsight = true
+	self.perry.can_shoot_through_enemy = true
+	self.perry.can_shoot_through_shield = true
+	self.perry.can_shoot_through_wall = true
+	self.perry.panic_suppression_chance = 0.2
+	self.perry.stats = {
+		alert_size = 7,
+		concealment = 6,
+		damage = 120,
+		extra_ammo = 51,
+		recoil = 4,
+		reload = 11,
+		spread = 24,
+		spread_moving = 24,
+		suppression = 5,
+		total_ammo_mod = 21,
+		value = 9,
+		zoom = 1
+	}
+	self.perry.armor_piercing_chance = 1
+	self.perry.stats_modifiers = {
+		damage = 4
+	}
+end
+
+-- Lines 37896-38411
 function WeaponTweakData:_create_table_structure()
 	self.c45_npc = {
 		usage = "is_pistol",
@@ -31769,9 +31902,16 @@ function WeaponTweakData:_create_table_structure()
 		use_data = {},
 		auto = {}
 	}
+	self.perry_crew = {
+		anim_usage = "is_rifle",
+		usage = "is_sniper",
+		sounds = {},
+		use_data = {},
+		auto = {}
+	}
 end
 
--- Lines 38285-38373
+-- Lines 38414-38502
 function WeaponTweakData:_init_ranc_heavy_machine_gun()
 	self.ranc_heavy_machine_gun.categories = clone(self.new_m4.categories)
 	self.ranc_heavy_machine_gun.sounds = {}
@@ -31850,12 +31990,12 @@ function WeaponTweakData:_init_ranc_heavy_machine_gun()
 	self.ranc_heavy_machine_gun.armor_piercing_chance = 1
 end
 
--- Lines 38378-38379
+-- Lines 38507-38508
 function WeaponTweakData:_precalculate_values_wip()
 	return
 end
 
--- Lines 38381-38397
+-- Lines 38510-38526
 function WeaponTweakData:_precalculate_values()
 	for k, v in pairs(self) do
 		if v.CLIP_AMMO_MAX and v.NR_CLIPS_MAX and not v.AMMO_MAX then
@@ -31864,7 +32004,7 @@ function WeaponTweakData:_precalculate_values()
 	end
 end
 
--- Lines 38400-38506
+-- Lines 38529-38635
 function WeaponTweakData:get_akimbo_mappings()
 	return {
 		akmsu = "x_akmsu",
@@ -31929,7 +32069,7 @@ function WeaponTweakData:get_akimbo_mappings()
 	}
 end
 
--- Lines 38509-38530
+-- Lines 38638-38659
 function WeaponTweakData:get_npc_mappings()
 	local npc_mappings = {
 		b92fs = "beretta92_crew",

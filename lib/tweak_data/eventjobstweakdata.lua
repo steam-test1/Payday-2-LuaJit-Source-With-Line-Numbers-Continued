@@ -1,6 +1,6 @@
 EventJobsTweakData = EventJobsTweakData or class()
 
--- Lines 4-80
+-- Lines 4-83
 function EventJobsTweakData:init(tweak_data)
 	self.challenges = {}
 
@@ -8,6 +8,7 @@ function EventJobsTweakData:init(tweak_data)
 	self:_init_pda9_challenges(tweak_data)
 	self:_init_cg22_challenges(tweak_data)
 	self:_init_pda10_challenges(tweak_data)
+	self:_init_xm26_challenges(tweak_data)
 	self:_init_community_challenges(tweak_data)
 
 	self.event_info = {
@@ -72,7 +73,7 @@ function EventJobsTweakData:init(tweak_data)
 	self.pda_base = 0
 end
 
--- Lines 82-172
+-- Lines 85-175
 function EventJobsTweakData:_init_pda8_challenges(tweak_data)
 	table.insert(self.challenges, {
 		desc_id = "menu_pda8_2_desc",
@@ -195,7 +196,7 @@ function EventJobsTweakData:_init_pda8_challenges(tweak_data)
 	})
 end
 
--- Lines 174-442
+-- Lines 177-445
 function EventJobsTweakData:_init_pda9_challenges(tweak_data)
 	table.insert(self.challenges, {
 		desc_id = "menu_pda9_1_desc",
@@ -511,7 +512,7 @@ function EventJobsTweakData:_init_pda9_challenges(tweak_data)
 	})
 end
 
--- Lines 444-764
+-- Lines 447-767
 function EventJobsTweakData:_init_cg22_challenges(tweak_data)
 	table.insert(self.challenges, {
 		desc_id = "menu_cg22_1_desc",
@@ -888,7 +889,7 @@ function EventJobsTweakData:_init_cg22_challenges(tweak_data)
 	})
 end
 
--- Lines 766-969
+-- Lines 769-972
 function EventJobsTweakData:_init_pda10_challenges(tweak_data)
 	table.insert(self.challenges, {
 		desc_id = "menu_pda10_3_desc",
@@ -1167,7 +1168,31 @@ function EventJobsTweakData:_init_pda10_challenges(tweak_data)
 	})
 end
 
--- Lines 971-1000
+-- Lines 975-1012
+function EventJobsTweakData:_init_xm26_challenges(tweak_data)
+	table.insert(self.challenges, {
+		desc_id = "menu_xm26_1_desc",
+		id = "xm26_1",
+		locked_id = "bm_menu_locked_xm_26_1",
+		name_id = "menu_xm26_1",
+		reward_id = "menu_xm26_1_reward",
+		show_progress = true,
+		objectives = {
+			tweak_data.safehouse:_progress("xm26_personal_1", 104, {
+				desc_id = "menu_xm26_personal_1_desc",
+				name_id = "menu_xm26_personal_1"
+			})
+		},
+		rewards = {
+			{
+				item_entry = "wpn_fps_upg_charm_agent",
+				type_items = "weapon_mods"
+			}
+		}
+	})
+end
+
+-- Lines 1016-1045
 function EventJobsTweakData:_init_community_challenges(tweak_data)
 	self.community_challenges = {}
 	self.community_challenges.pda9 = {
@@ -1205,7 +1230,7 @@ function EventJobsTweakData:_init_community_challenges(tweak_data)
 	}
 end
 
--- Lines 1002-1027
+-- Lines 1047-1072
 function EventJobsTweakData:_collective(collective_id, max_progress, data)
 	data.collective_id = collective_id
 
@@ -1239,7 +1264,7 @@ function EventJobsTweakData:_collective(collective_id, max_progress, data)
 	return obj
 end
 
--- Lines 1029-1066
+-- Lines 1074-1111
 function EventJobsTweakData:_choice(challenge_choices, max_progress, data)
 	local save_values = {
 		"choice_id",
@@ -1286,7 +1311,7 @@ function EventJobsTweakData:_choice(challenge_choices, max_progress, data)
 	return obj
 end
 
--- Lines 1068-1102
+-- Lines 1113-1147
 function EventJobsTweakData:_stage(stage_id, max_progress, data)
 	data.stage_id = stage_id
 

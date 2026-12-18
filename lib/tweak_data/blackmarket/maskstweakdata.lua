@@ -3,7 +3,7 @@ local allow_halloween_lootdrop = is_nextgen_console
 
 allow_halloween_lootdrop = true
 
--- Lines 10-10756
+-- Lines 10-10778
 function BlackMarketTweakData:_init_masks(tweak_data)
 	self.masks = {}
 	self.masks.character_locked = {}

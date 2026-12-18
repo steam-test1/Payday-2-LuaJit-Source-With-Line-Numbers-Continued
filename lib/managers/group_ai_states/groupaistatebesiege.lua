@@ -1,10 +1,29 @@
+local mvec3_set = mvector3.set
+local mvec3_set_z = mvector3.set_z
+local mvec3_set_stat = mvector3.set_static
+local mvec3_set_zero = mvector3.set_zero
+local mvec3_add = mvector3.add
+local mvec3_mul = mvector3.multiply
+local mvec3_div = mvector3.divide
+local mvec3_dist = mvector3.distance
+local mvec3_dist_sq = mvector3.distance_sq
+local mvec3_step = mvector3.step
+local mvec3_lerp = mvector3.lerp
+local mvec3_copy = mvector3.copy
+local tmp_vec1 = Vector3()
+local tmp_vec2 = Vector3()
+local tmp_vec3 = Vector3()
+local PlayerDebugDrawOffset = Vector3(0, 0, -20)
+local SpawnGroupDebugDrawOffset = Vector3(0, 0, 2500)
+local SpawnPointDebugDrawOffset = Vector3(0, 0, 200)
+
 GroupAIStateBesiege = GroupAIStateBesiege or class(GroupAIStateBase)
 GroupAIStateBesiege._MAX_SIMULTANEOUS_SPAWNS = 3
 GroupAIStateBesiege._POLICE_ACTIVITY_DELAY = 2
 GroupAIStateBesiege._POLICE_ACTIVITY_DELAY_FAST = 0.4
 GroupAIStateBesiege._HOSTAGE_TASK_DELAY = 0.125
 
--- Lines 10-20
+-- Lines 42-52
 function GroupAIStateBesiege:init(group_ai_state)
 	GroupAIStateBesiege.super.init(self)
 
@@ -16,7 +35,7 @@ function GroupAIStateBesiege:init(group_ai_state)
 	end
 end
 
--- Lines 34-72
+-- Lines 66-104
 function GroupAIStateBesiege:_init_misc_data()
 	GroupAIStateBesiege.super._init_misc_data(self)
 
@@ -55,7 +74,7 @@ function GroupAIStateBesiege:_init_misc_data()
 	end
 end
 
--- Lines 76-137
+-- Lines 108-129
 function GroupAIStateBesiege:update(t, dt)
 	GroupAIStateBesiege.super.update(self, t, dt)
 
@@ -69,7 +88,7 @@ function GroupAIStateBesiege:update(t, dt)
 	end
 end
 
--- Lines 141-148
+-- Lines 133-143
 function GroupAIStateBesiege:paused_update(t, dt)
 	GroupAIStateBesiege.super.paused_update(self, t, dt)
 
@@ -79,7 +98,7 @@ function GroupAIStateBesiege:paused_update(t, dt)
 	end
 end
 
--- Lines 153-164
+-- Lines 148-159
 function GroupAIStateBesiege:_queue_police_upd_task()
 	if self._police_upd_task_queued then
 		if self._t < self._police_upd_task_queued then
@@ -94,7 +113,7 @@ function GroupAIStateBesiege:_queue_police_upd_task()
 	self._police_upd_task_queued = self._t + next_upd_t
 end
 
--- Lines 168-204
+-- Lines 163-199
 function GroupAIStateBesiege:assign_enemy_to_group_ai(unit, team_id)
 	local u_tracker = unit:movement():nav_tracker()
 	local seg = u_tracker:nav_segment()
@@ -132,13 +151,13 @@ function GroupAIStateBesiege:assign_enemy_to_group_ai(unit, team_id)
 	self:set_enemy_assigned(area, unit:key())
 end
 
--- Lines 207-210
+-- Lines 202-205
 function GroupAIStateBesiege:assign_enemy_to_existing_group(unit, group)
 	self:_add_group_member(group, unit:key())
 	self:set_enemy_assigned(group.objective.area, unit:key())
 end
 
--- Lines 217-228
+-- Lines 212-223
 function GroupAIStateBesiege:on_enemy_unregistered(unit)
 	GroupAIStateBesiege.super.on_enemy_unregistered(self, unit)
 
@@ -157,7 +176,7 @@ function GroupAIStateBesiege:on_enemy_unregistered(unit)
 	end
 end
 
--- Lines 233-264
+-- Lines 228-259
 function GroupAIStateBesiege:_upd_police_activity()
 	if not self._ai_enabled or self._police_activity_blocked then
 		return
@@ -181,7 +200,7 @@ function GroupAIStateBesiege:_upd_police_activity()
 	end
 end
 
--- Lines 269-315
+-- Lines 264-310
 function GroupAIStateBesiege:_upd_SO()
 	local t = self._t
 	local trash
@@ -239,7 +258,7 @@ function GroupAIStateBesiege:_upd_SO()
 	end
 end
 
--- Lines 319-538
+-- Lines 314-533
 function GroupAIStateBesiege:_begin_new_tasks()
 	local all_areas = self._area_data
 	local all_nav_segs = managers.navigation:get_all_nav_segments()
@@ -420,7 +439,7 @@ function GroupAIStateBesiege:_begin_new_tasks()
 	end
 end
 
--- Lines 542-583
+-- Lines 537-578
 function GroupAIStateBesiege:_begin_assault_task(assault_areas)
 	local assault_task = self._task_data.assault
 
@@ -467,7 +486,7 @@ function GroupAIStateBesiege:_begin_assault_task(assault_areas)
 	self._task_data.recon.tasks = {}
 end
 
--- Lines 594-603
+-- Lines 589-598
 function GroupAIStateBesiege:assault_phase_end_time()
 	local task_data = self._task_data.assault
 	local end_t = task_data and task_data.phase_end_t
@@ -479,7 +498,7 @@ function GroupAIStateBesiege:assault_phase_end_time()
 	return end_t
 end
 
--- Lines 605-842
+-- Lines 600-837
 function GroupAIStateBesiege:_upd_assault_task()
 	local task_data = self._task_data.assault
 
@@ -641,7 +660,7 @@ function GroupAIStateBesiege:_upd_assault_task()
 
 		for criminal_key, criminal_data in pairs(self._player_criminals) do
 			if not criminal_data.status then
-				local dis = mvector3.distance_sq(target_pos, criminal_data.m_pos)
+				local dis = mvec3_dist_sq(target_pos, criminal_data.m_pos)
 
 				if not nearest_dis or dis < nearest_dis then
 					nearest_dis = dis
@@ -711,7 +730,7 @@ function GroupAIStateBesiege:_upd_assault_task()
 	self:_assign_enemy_groups_to_assault(task_data.phase)
 end
 
--- Lines 846-861
+-- Lines 841-856
 function GroupAIStateBesiege:_verify_anticipation_spawn_point(sp_data)
 	local sp_nav_seg = sp_data.nav_seg
 	local area = self:get_area_from_nav_seg_id(sp_nav_seg)
@@ -720,7 +739,7 @@ function GroupAIStateBesiege:_verify_anticipation_spawn_point(sp_data)
 		return true
 	else
 		for criminal_key, c_data in pairs(self._criminals) do
-			if not c_data.status and not c_data.is_deployable and mvector3.distance(sp_data.pos, c_data.m_pos) < 2500 and math.abs(sp_data.pos.z - c_data.m_pos.z) < 300 then
+			if not c_data.status and not c_data.is_deployable and mvec3_dist(sp_data.pos, c_data.m_pos) < 2500 and math.abs(sp_data.pos.z - c_data.m_pos.z) < 300 then
 				return
 			end
 		end
@@ -729,7 +748,7 @@ function GroupAIStateBesiege:_verify_anticipation_spawn_point(sp_data)
 	return true
 end
 
--- Lines 865-874
+-- Lines 860-869
 function GroupAIStateBesiege:_begin_reenforce_task(reenforce_area)
 	local new_task = {
 		use_spawn_event = true,
@@ -743,7 +762,7 @@ function GroupAIStateBesiege:_begin_reenforce_task(reenforce_area)
 	self._task_data.reenforce.next_dispatch_t = self._t + self:_get_difficulty_dependent_value(self._tweak_data.reenforce.interval)
 end
 
--- Lines 878-887
+-- Lines 873-882
 function GroupAIStateBesiege:_begin_recon_task(recon_area)
 	local new_task = {
 		use_smoke = true,
@@ -757,7 +776,7 @@ function GroupAIStateBesiege:_begin_recon_task(recon_area)
 	self._task_data.recon.next_dispatch_t = nil
 end
 
--- Lines 891-901
+-- Lines 886-896
 function GroupAIStateBesiege:_begin_regroup_task(force_regroup)
 	self._task_data.regroup.start_t = self._t
 	self._task_data.regroup.end_t = self._t + (force_regroup and 0.1 or self:_get_difficulty_dependent_value(self._tweak_data.regroup.duration))
@@ -772,7 +791,7 @@ function GroupAIStateBesiege:_begin_regroup_task(force_regroup)
 	self:_assign_assault_groups_to_retire()
 end
 
--- Lines 905-937
+-- Lines 900-932
 function GroupAIStateBesiege:_end_regroup_task()
 	if self._task_data.regroup.active then
 		self._task_data.regroup.active = nil
@@ -809,7 +828,7 @@ function GroupAIStateBesiege:_end_regroup_task()
 	end
 end
 
--- Lines 941-951
+-- Lines 936-946
 function GroupAIStateBesiege:_upd_regroup_task()
 	local regroup_task = self._task_data.regroup
 
@@ -822,7 +841,7 @@ function GroupAIStateBesiege:_upd_regroup_task()
 	end
 end
 
--- Lines 955-1014
+-- Lines 950-1009
 function GroupAIStateBesiege:_upd_recon_tasks()
 	local task_data = self._task_data.recon.tasks[1]
 
@@ -885,16 +904,16 @@ function GroupAIStateBesiege:_upd_recon_tasks()
 	end
 end
 
--- Lines 1018-1083
+-- Lines 1014-1082
 function GroupAIStateBesiege:_find_spawn_points_near_area(target_area, nr_wanted, target_pos, max_dis, verify_clbk)
 	local all_areas = self._area_data
 	local all_nav_segs = managers.navigation:get_all_nav_segments()
-	local mvec3_dis = mvector3.distance
 	local t = self._t
 	local distances = {}
 	local s_points = {}
 
 	target_pos = target_pos or target_area.pos
+	max_dis = max_dis and max_dis * max_dis
 
 	local to_search_areas = {
 		target_area
@@ -910,7 +929,7 @@ function GroupAIStateBesiege:_find_spawn_points_near_area(target_area, nr_wanted
 		if spawn_points then
 			for _, sp_data in ipairs(spawn_points) do
 				if t >= sp_data.delay_t and (not verify_clbk or verify_clbk(sp_data)) then
-					local my_dis = mvec3_dis(target_pos, sp_data.pos)
+					local my_dis = mvec3_dist_sq(target_pos, sp_data.pos)
 
 					if not max_dis or my_dis < max_dis then
 						local i = #distances
@@ -958,29 +977,24 @@ function GroupAIStateBesiege:_find_spawn_points_near_area(target_area, nr_wanted
 	return #s_points > 0 and s_points
 end
 
--- Lines 1087-1090
+-- Lines 1086-1089
 local function make_dis_id(from, to)
 	local f, t = from < to and from or to, to < from and from or to
 
 	return tostring(f) .. "-" .. tostring(t)
 end
 
--- Lines 1092-1094
+-- Lines 1091-1093
 local function spawn_group_id(spawn_group)
 	return spawn_group.mission_element:id()
 end
 
--- Lines 1096-1216
+-- Lines 1095-1206
 function GroupAIStateBesiege:_find_spawn_group_near_area(target_area, allowed_groups, target_pos, max_dis, verify_clbk)
 	local all_areas = self._area_data
-	local mvec3_dis = mvector3.distance_sq
-
-	max_dis = max_dis and max_dis * max_dis
-
 	local t = self._t
 	local valid_spawn_groups = {}
 	local valid_spawn_group_distances = {}
-	local total_dis = 0
 
 	target_pos = target_pos or target_area.pos
 
@@ -1017,7 +1031,7 @@ function GroupAIStateBesiege:_find_spawn_group_near_area(target_area, allowed_gr
 								local nxt = path[i][2]
 
 								if current and nxt then
-									dis = dis + mvector3.distance(current, nxt)
+									dis = dis + mvec3_dist(current, nxt)
 								end
 
 								current = nxt
@@ -1031,7 +1045,6 @@ function GroupAIStateBesiege:_find_spawn_group_near_area(target_area, allowed_gr
 						local my_dis = self._graph_distance_cache[dis_id]
 
 						if not max_dis or my_dis < max_dis then
-							total_dis = total_dis + my_dis
 							valid_spawn_groups[spawn_group_id(spawn_group)] = spawn_group
 							valid_spawn_group_distances[spawn_group_id(spawn_group)] = my_dis
 						end
@@ -1064,15 +1077,8 @@ function GroupAIStateBesiege:_find_spawn_group_near_area(target_area, allowed_gr
 		end
 	end
 
-	if total_dis == 0 then
-		total_dis = 1
-	end
-
 	local total_weight = 0
 	local candidate_groups = {}
-
-	self._debug_weights = {}
-
 	local dis_limit = self._groupai_tweak_data.ai_spawn_distance_limit
 
 	for i, dis in pairs(valid_spawn_group_distances) do
@@ -1085,8 +1091,12 @@ function GroupAIStateBesiege:_find_spawn_group_near_area(target_area, allowed_gr
 	end
 
 	if total_weight == 0 then
+		self._debug_weights = nil
+
 		return
 	end
+
+	self._debug_weights = {}
 
 	for _, group in ipairs(candidate_groups) do
 		table.insert(self._debug_weights, clone(group))
@@ -1095,7 +1105,7 @@ function GroupAIStateBesiege:_find_spawn_group_near_area(target_area, allowed_gr
 	return self:_choose_best_group(candidate_groups, total_weight)
 end
 
--- Lines 1218-1246
+-- Lines 1208-1236
 function GroupAIStateBesiege:_choose_best_groups(best_groups, group, group_types, allowed_groups, weight)
 	local total_weight = 0
 	local enemy_spawn_groups = self._groupai_tweak_data.enemy_spawn_groups
@@ -1126,7 +1136,7 @@ function GroupAIStateBesiege:_choose_best_groups(best_groups, group, group_types
 	return total_weight
 end
 
--- Lines 1248-1281
+-- Lines 1238-1271
 function GroupAIStateBesiege:_choose_best_group(best_groups, total_weight)
 	local rand_wgt = total_weight * math.random()
 	local best_grp, best_grp_type
@@ -1157,7 +1167,7 @@ function GroupAIStateBesiege:_choose_best_group(best_groups, total_weight)
 	return best_grp, best_grp_type
 end
 
--- Lines 1283-1304
+-- Lines 1273-1294
 function GroupAIStateBesiege:force_spawn_group(group, group_types, guarantee)
 	local best_groups = {}
 	local total_weight = self:_choose_best_groups(best_groups, group, group_types, self._tweak_data[self._task_data.assault.active and "assault" or "recon"].groups, 1)
@@ -1186,7 +1196,7 @@ function GroupAIStateBesiege:force_spawn_group(group, group_types, guarantee)
 	end
 end
 
--- Lines 1306-1316
+-- Lines 1296-1306
 function GroupAIStateBesiege:get_force_spawn_group(group, group_types)
 	local best_groups = {}
 	local total_weight = self:_choose_best_groups(best_groups, group, group_types, self._tweak_data[self._task_data.assault.active and "assault" or "recon"].groups, 1)
@@ -1202,7 +1212,7 @@ function GroupAIStateBesiege:get_force_spawn_group(group, group_types)
 	return nil
 end
 
--- Lines 1321-1344
+-- Lines 1311-1334
 function GroupAIStateBesiege:_spawn_in_individual_groups(grp_objective, spawn_points, task)
 	for i_sp, spawn_point in ipairs(spawn_points) do
 		local group_desc = {
@@ -1231,7 +1241,7 @@ function GroupAIStateBesiege:_spawn_in_individual_groups(grp_objective, spawn_po
 	end
 end
 
--- Lines 1348-1376
+-- Lines 1338-1366
 function GroupAIStateBesiege._extract_group_desc_structure(spawn_entry_outer, valid_unit_entries)
 	for spawn_entry_key, spawn_entry in ipairs(spawn_entry_outer) do
 		if spawn_entry.unit then
@@ -1255,7 +1265,7 @@ function GroupAIStateBesiege._extract_group_desc_structure(spawn_entry_outer, va
 	end
 end
 
--- Lines 1380-1385
+-- Lines 1370-1375
 function GroupAIStateBesiege:_get_special_unit_type_count(special_type)
 	if not self._special_units[special_type] then
 		return 0
@@ -1264,7 +1274,7 @@ function GroupAIStateBesiege:_get_special_unit_type_count(special_type)
 	return table.size(self._special_units[special_type])
 end
 
--- Lines 1387-1516
+-- Lines 1377-1506
 function GroupAIStateBesiege:_spawn_in_group(spawn_group, spawn_group_type, grp_objective, ai_task)
 	local spawn_group_desc = self._groupai_tweak_data.enemy_spawn_groups[spawn_group_type]
 	local wanted_nr_units
@@ -1319,7 +1329,7 @@ function GroupAIStateBesiege:_spawn_in_group(spawn_group, spawn_group_type, grp_
 
 	table.insert(self._spawning_groups, spawn_task)
 
-	-- Lines 1442-1457
+	-- Lines 1432-1447
 	local function _add_unit_type_to_spawn_task(i, spawn_entry)
 		local spawn_amount_mine = 1 + (spawn_task.units_remaining[spawn_entry.unit] and spawn_task.units_remaining[spawn_entry.unit].amount or 0)
 
@@ -1407,7 +1417,7 @@ function GroupAIStateBesiege:_spawn_in_group(spawn_group, spawn_group_type, grp_
 	return group
 end
 
--- Lines 1520-1537
+-- Lines 1510-1527
 function GroupAIStateBesiege:_upd_group_spawning(use_last)
 	local spawn_task = self._spawning_groups[use_last and #self._spawning_groups or 1]
 
@@ -1418,7 +1428,7 @@ function GroupAIStateBesiege:_upd_group_spawning(use_last)
 	self:_perform_group_spawning(spawn_task, nil, use_last)
 end
 
--- Lines 1539-1699
+-- Lines 1529-1689
 function GroupAIStateBesiege:_perform_group_spawning(spawn_task, force, use_last)
 	local nr_units_spawned = 0
 	local produce_data = {
@@ -1428,7 +1438,7 @@ function GroupAIStateBesiege:_perform_group_spawning(spawn_task, force, use_last
 	local group_ai_tweak = self._groupai_tweak_data
 	local spawn_points = spawn_task.spawn_group.spawn_pts
 
-	-- Lines 1551-1653
+	-- Lines 1541-1643
 	local function _try_spawn_unit(u_type_name, spawn_entry)
 		if nr_units_spawned >= GroupAIStateBesiege._MAX_SIMULTANEOUS_SPAWNS and not force then
 			return
@@ -1480,27 +1490,30 @@ function GroupAIStateBesiege:_perform_group_spawning(spawn_task, force, use_last
 						end
 					end
 
-					spawned_unit:brain():set_spawn_entry(spawn_entry, u_data.tactics_map)
+					local brain_ext = spawned_unit:brain()
+
+					brain_ext:set_spawn_entry(spawn_entry, u_data.tactics_map)
 
 					u_data.rank = spawn_entry.rank
 
 					self:_add_group_member(spawn_task.group, u_key)
 
-					if spawned_unit:brain():is_available_for_assignment(objective) then
+					if brain_ext:is_available_for_assignment(objective) then
 						if objective.element then
 							objective.element:clbk_objective_administered(spawned_unit)
 						end
 
-						spawned_unit:brain():set_objective(objective)
+						brain_ext:set_objective(objective)
 					else
-						spawned_unit:brain():set_followup_objective(objective)
+						brain_ext:set_followup_objective(objective)
 					end
 
 					nr_units_spawned = nr_units_spawned + 1
 
 					if spawn_task.ai_task then
 						spawn_task.ai_task.force_spawned = spawn_task.ai_task.force_spawned + 1
-						spawned_unit:brain()._logic_data.spawned_in_phase = spawn_task.ai_task.phase
+
+						brain_ext:set_spawned_in_phase(spawn_task.ai_task.phase)
 					end
 
 					sp_data.delay_t = self._t + sp_data.interval
@@ -1566,7 +1579,7 @@ function GroupAIStateBesiege:_perform_group_spawning(spawn_task, force, use_last
 	end
 end
 
--- Lines 1703-1802
+-- Lines 1693-1792
 function GroupAIStateBesiege:_upd_reenforce_tasks()
 	local reenforce_tasks = self._task_data.reenforce.tasks
 	local t = self._t
@@ -1672,7 +1685,7 @@ function GroupAIStateBesiege:_upd_reenforce_tasks()
 	self:_assign_enemy_groups_to_reenforce()
 end
 
--- Lines 1807-1816
+-- Lines 1797-1806
 function GroupAIStateBesiege:register_criminal(unit)
 	GroupAIStateBesiege.super.register_criminal(self, unit)
 
@@ -1687,7 +1700,7 @@ function GroupAIStateBesiege:register_criminal(unit)
 	area_data.criminal.units[u_key] = record
 end
 
--- Lines 1820-1831
+-- Lines 1810-1821
 function GroupAIStateBesiege:unregister_criminal(unit)
 	if self._is_server then
 		local u_key = unit:key()
@@ -1703,7 +1716,7 @@ function GroupAIStateBesiege:unregister_criminal(unit)
 	GroupAIStateBesiege.super.unregister_criminal(self, unit)
 end
 
--- Lines 1835-1914
+-- Lines 1825-1904
 function GroupAIStateBesiege:on_objective_complete(unit, objective)
 	local new_objective, so_element
 
@@ -1793,7 +1806,7 @@ function GroupAIStateBesiege:on_objective_complete(unit, objective)
 	end
 end
 
--- Lines 1919-1926
+-- Lines 1909-1916
 function GroupAIStateBesiege:on_defend_travel_end(unit, objective)
 	local seg = objective.nav_seg
 	local area = self:get_area_from_nav_seg_id(seg)
@@ -1808,7 +1821,7 @@ function GroupAIStateBesiege:on_defend_travel_end(unit, objective)
 	end
 end
 
--- Lines 1930-1968
+-- Lines 1920-1958
 function GroupAIStateBesiege:on_cop_jobless(unit)
 	local u_key = unit:key()
 
@@ -1860,7 +1873,7 @@ function GroupAIStateBesiege:on_cop_jobless(unit)
 	end
 end
 
--- Lines 1972-2210
+-- Lines 1962-2187
 function GroupAIStateBesiege:_draw_enemy_activity(t)
 	local draw_data = self._AI_draw_data
 	local brush_area = draw_data.brush_area
@@ -1875,10 +1888,9 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 	end
 
 	local ws = draw_data.workspace
-	local mid_pos1 = Vector3()
-	local mid_pos2 = Vector3()
+	local mid_pos1 = tmp_vec1
+	local mid_pos2 = tmp_vec2
 	local focus_enemy_pen = draw_data.pen_focus_enemy
-	local focus_player_brush = draw_data.brush_focus_player
 	local suppr_period = 0.4
 	local suppr_t = t % suppr_period
 
@@ -1894,51 +1906,21 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 		end
 	end
 
-	-- Lines 2004-2078
+	-- Lines 1997-2050
 	local function _f_draw_logic_name(u_key, l_data, draw_color)
 		local logic_name_text = logic_name_texts[u_key]
-		local text_str = l_data.name
+		local text_str = " logic( " .. l_data.name .. " )"
 
-		if l_data.objective then
-			text_str = text_str .. ":" .. l_data.objective.type
-		end
-
-		if not l_data.group and l_data.team then
-			text_str = l_data.team.id .. ":" .. text_str
-		end
-
-		if l_data.spawned_in_phase then
-			text_str = text_str .. ":" .. l_data.spawned_in_phase
-		end
+		text_str = text_str .. "\n objective( " .. (l_data.objective and l_data.objective.type or "nil") .. " )"
+		text_str = text_str .. "\n team( " .. (l_data.team and l_data.team.id or "nil") .. " )"
+		text_str = text_str .. "\n spawned_in_phase( " .. (l_data.spawned_in_phase or "nil") .. " )"
 
 		local ext_mov = l_data.unit:movement()
 		local active_actions = ext_mov._active_actions
 
 		if active_actions then
-			local full_body = active_actions[1]
-
-			if full_body then
-				local variant = full_body.variant
-
-				text_str = text_str .. ":action[1]( " .. full_body:type() .. " )"
-			end
-
-			local lower_body = active_actions[2]
-
-			if lower_body then
-				text_str = text_str .. ":action[2]( " .. lower_body:type() .. " )"
-			end
-
-			local upper_body = active_actions[3]
-
-			if upper_body then
-				text_str = text_str .. ":action[3]( " .. upper_body:type() .. " )"
-			end
-
-			local superficial = active_actions[4]
-
-			if superficial then
-				text_str = text_str .. ":action[4]( " .. superficial:type() .. " )"
+			for body_part, action in ipairs(active_actions) do
+				text_str = text_str .. "\n action[" .. body_part .. "]( " .. (action and action:type() or "nil") .. " )"
 			end
 		end
 
@@ -1958,8 +1940,15 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 
 		local my_head_pos = mid_pos1
 
-		mvector3.set(my_head_pos, l_data.unit:movement():m_head_pos())
-		mvector3.set_z(my_head_pos, my_head_pos.z + 30)
+		mvec3_set(my_head_pos, ext_mov:m_head_pos())
+
+		local logic_brush = draw_data["brush_logic_" .. l_data.name]
+
+		if logic_brush then
+			logic_brush:sphere(my_head_pos, 20)
+		end
+
+		mvec3_set_z(my_head_pos, my_head_pos.z + 50)
 
 		local my_head_pos_screen = camera:world_to_screen(my_head_pos)
 
@@ -1980,11 +1969,12 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 
 	local all_nav_segs = managers.navigation:get_all_nav_segments()
 
-	-- Lines 2081-2124
+	-- Lines 2053-2099
 	local function _f_draw_obj_pos(unit)
-		local brush
-		local objective = unit:brain():objective()
+		local brain_ext = unit:brain()
+		local objective = brain_ext:objective()
 		local objective_type = objective and objective.type
+		local brush
 
 		if objective_type == "guard" then
 			brush = draw_data.brush_guard
@@ -2016,33 +2006,38 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 			end
 		end
 
+		local mov_ext = unit:movement()
+
 		if obj_pos then
-			local u_pos = unit:movement():m_com()
+			local u_pos = mov_ext:m_com()
 
 			brush:cylinder(u_pos, obj_pos, 4, 3)
 			brush:sphere(u_pos, 24)
 		end
 
-		if unit:brain()._logic_data.is_suppressed then
-			mvector3.set(mid_pos1, unit:movement():m_pos())
-			mvector3.set_z(mid_pos1, mid_pos1.z + 220)
-			draw_data.brush_suppressed:cylinder(unit:movement():m_pos(), mid_pos1, 35)
+		if brain_ext:is_suppressed() then
+			mvec3_set(mid_pos1, mov_ext:m_pos())
+			mvec3_set_z(mid_pos1, mid_pos1.z + 220)
+			draw_data.brush_suppressed:cylinder(mov_ext:m_pos(), mid_pos1, 35)
 		end
 	end
 
-	local group_center = Vector3()
+	local group_center = tmp_vec1
 
 	for group_id, group in pairs(self._groups) do
+		mvec3_set_zero(group_center)
+
 		local nr_units = 0
 
 		for u_key, u_data in pairs(group.units) do
 			nr_units = nr_units + 1
 
-			mvector3.add(group_center, u_data.unit:movement():m_com())
+			mvec3_add(group_center, u_data.unit:movement():m_com())
 		end
 
 		if nr_units > 0 then
-			mvector3.divide(group_center, nr_units)
+			mvec3_div(group_center, nr_units)
+			mvec3_set_z(group_center, group_center.z + 200)
 
 			local gui_text = group_id_texts[group_id]
 			local group_pos_screen = camera:world_to_screen(group_center)
@@ -2077,25 +2072,28 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 				draw_data.pen_group:line(group_center, u_data.unit:movement():m_com())
 			end
 		end
-
-		mvector3.set_zero(group_center)
 	end
 
-	-- Lines 2162-2175
+	-- Lines 2138-2154
 	local function _f_draw_attention_on_player(l_data)
 		if l_data.attention_obj then
 			local my_head_pos = l_data.unit:movement():m_head_pos()
 			local e_pos = l_data.attention_obj.m_head_pos
-			local dis = mvector3.distance(my_head_pos, e_pos)
+			local base_ext = l_data.attention_obj.unit:base()
 
-			mvector3.step(mid_pos2, my_head_pos, e_pos, 300)
-			mvector3.lerp(mid_pos1, my_head_pos, mid_pos2, t % 0.5)
-			mvector3.step(mid_pos2, mid_pos1, e_pos, 50)
-			focus_enemy_pen:line(mid_pos1, mid_pos2)
+			if base_ext and base_ext.is_local_player then
+				e_pos = tmp_vec3
 
-			if l_data.attention_obj.unit:base() and l_data.attention_obj.unit:base().is_local_player then
-				focus_player_brush:sphere(my_head_pos, 20)
+				mvec3_set(e_pos, l_data.attention_obj.m_head_pos)
+				mvec3_add(e_pos, PlayerDebugDrawOffset)
 			end
+
+			local dis = mvec3_dist(my_head_pos, e_pos)
+
+			mvec3_step(mid_pos2, my_head_pos, e_pos, 300)
+			mvec3_lerp(mid_pos1, my_head_pos, mid_pos2, t % 0.5)
+			mvec3_step(mid_pos2, mid_pos1, e_pos, 50)
+			focus_enemy_pen:line(mid_pos1, mid_pos2)
 		end
 	end
 
@@ -2118,12 +2116,10 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 		for u_key, u_data in pairs(group_data.group) do
 			_f_draw_obj_pos(u_data.unit)
 
-			if camera then
-				local l_data = u_data.unit:brain()._logic_data
+			local l_data = u_data.unit:brain():logic_data()
 
-				_f_draw_logic_name(u_key, l_data, group_data.color)
-				_f_draw_attention_on_player(l_data)
-			end
+			_f_draw_logic_name(u_key, l_data, group_data.color)
+			_f_draw_attention_on_player(l_data)
 		end
 	end
 
@@ -2154,26 +2150,86 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 	end
 end
 
--- Lines 2215-2218
+-- Lines 2191-2245
+function GroupAIStateBesiege:_draw_spawn_points()
+	local Application = Application
+
+	for area_id, area_data in pairs(self._area_data) do
+		local area_spawn_points = area_data.spawn_points
+
+		if area_spawn_points then
+			for _, sp_data in ipairs(area_spawn_points) do
+				Application:draw_sphere(sp_data.pos, 220, 0.1, 0.4, 0.6)
+			end
+		end
+
+		local area_spawn_groups = area_data.spawn_groups
+
+		if area_spawn_groups then
+			for _, spawn_group in ipairs(area_spawn_groups) do
+				mvec3_set(tmp_vec1, spawn_group.pos)
+				mvec3_add(tmp_vec1, SpawnGroupDebugDrawOffset)
+				Application:draw_cylinder(spawn_group.pos, tmp_vec1, 220, 0.2, 0.1, 0.75)
+
+				for _, sp_data in ipairs(spawn_group.spawn_pts) do
+					mvec3_set(tmp_vec1, sp_data.pos)
+					mvec3_add(tmp_vec1, SpawnPointDebugDrawOffset)
+					Application:draw_cylinder(sp_data.pos, tmp_vec1, 63, 0.1, 0.4, 0.6)
+					Application:draw_cylinder(spawn_group.pos, sp_data.pos, 20, 0.2, 0.1, 0.75)
+				end
+			end
+		end
+	end
+
+	if not self._debug_weights then
+		return
+	end
+
+	local offsets = {}
+
+	for _, data in ipairs(self._debug_weights) do
+		offsets[data.group.id] = offsets[data.group.id] or 0
+
+		mvec3_set(tmp_vec1, math.UP)
+		mvec3_mul(tmp_vec1, 2500)
+		mvec3_add(tmp_vec1, data.group.pos)
+		mvec3_set_stat(tmp_vec2, 0, 0, offsets[data.group.id])
+		mvec3_add(tmp_vec1, tmp_vec2)
+
+		local text = ""
+
+		text = text .. data.group_type
+		text = text .. " weight:" .. string.format("%.3f", data.wght)
+		text = text .. " cat weight:" .. string.format("%.3f", data.cat_weight)
+		text = text .. " dis weight:" .. string.format("%.3f", data.dis_weight)
+		text = text .. " distance:" .. string.format("%.3f", (data.group.distance or 0) / 100)
+
+		self._AI_draw_data.brush_spawn_group_weights:center_text(tmp_vec1, text)
+
+		offsets[data.group.id] = offsets[data.group.id] + 30
+	end
+end
+
+-- Lines 2317-2320
 function GroupAIStateBesiege:verify_occupation_in_area(objective)
 	local nav_seg = objective.nav_seg
 
 	return self:find_occupation_in_area(nav_seg)
 end
 
--- Lines 2222-2224
+-- Lines 2324-2326
 function GroupAIStateBesiege:filter_nav_seg_unsafe(nav_seg)
 	return not self:is_nav_seg_safe(nav_seg)
 end
 
--- Lines 2228-2231
+-- Lines 2330-2333
 function GroupAIStateBesiege:_on_nav_seg_safety_status(seg, event)
 	local area = self:get_area_from_nav_seg_id(seg)
 
 	self:_on_area_safety_status(area, event)
 end
 
--- Lines 2235-2247
+-- Lines 2337-2349
 function GroupAIStateBesiege:add_flee_point(id, pos)
 	local nav_seg = managers.navigation:get_nav_seg_from_pos(pos, true)
 	local area = self:get_area_from_nav_seg_id(nav_seg)
@@ -2188,7 +2244,7 @@ function GroupAIStateBesiege:add_flee_point(id, pos)
 	area.flee_points[id] = flee_point
 end
 
--- Lines 2251-2264
+-- Lines 2353-2366
 function GroupAIStateBesiege:remove_flee_point(id)
 	local flee_point = self._flee_points[id]
 
@@ -2207,7 +2263,7 @@ function GroupAIStateBesiege:remove_flee_point(id)
 	end
 end
 
--- Lines 2268-2289
+-- Lines 2370-2391
 function GroupAIStateBesiege:flee_point(start_nav_seg, ignore_segs)
 	local start_area = self:get_area_from_nav_seg_id(start_nav_seg)
 	local to_search_areas = {
@@ -2238,7 +2294,7 @@ function GroupAIStateBesiege:flee_point(start_nav_seg, ignore_segs)
 	until #to_search_areas == 0
 end
 
--- Lines 2293-2321
+-- Lines 2395-2423
 function GroupAIStateBesiege:safe_flee_point(start_nav_seg, ignore_segs)
 	local start_area = self:get_area_from_nav_seg_id(start_nav_seg)
 
@@ -2274,7 +2330,7 @@ function GroupAIStateBesiege:safe_flee_point(start_nav_seg, ignore_segs)
 	until #to_search_areas == 0
 end
 
--- Lines 2325-2337
+-- Lines 2427-2439
 function GroupAIStateBesiege:add_enemy_loot_drop_point(id, pos)
 	local nav_seg = managers.navigation:get_nav_seg_from_pos(pos, true)
 	local area = self:get_area_from_nav_seg_id(nav_seg)
@@ -2289,7 +2345,7 @@ function GroupAIStateBesiege:add_enemy_loot_drop_point(id, pos)
 	area.enemy_loot_drop_points[id] = drop_point
 end
 
--- Lines 2341-2354
+-- Lines 2443-2456
 function GroupAIStateBesiege:remove_enemy_loot_drop_point(id)
 	local drop_point = self._enemy_loot_drop_points[id]
 
@@ -2308,7 +2364,7 @@ function GroupAIStateBesiege:remove_enemy_loot_drop_point(id)
 	end
 end
 
--- Lines 2358-2393
+-- Lines 2460-2495
 function GroupAIStateBesiege:get_safe_enemy_loot_drop_point(start_nav_seg)
 	local start_area = self:get_area_from_nav_seg_id(start_nav_seg)
 
@@ -2349,87 +2405,22 @@ function GroupAIStateBesiege:get_safe_enemy_loot_drop_point(start_nav_seg)
 	until #to_search_areas == 0
 end
 
--- Lines 2397-2450
-function GroupAIStateBesiege:_draw_spawn_points()
-	local all_areas = self._area_data
-	local tmp_vec3 = Vector3()
-
-	for area_id, area_data in pairs(all_areas) do
-		local area_spawn_points = area_data.spawn_points
-
-		if area_spawn_points then
-			for _, sp_data in ipairs(area_spawn_points) do
-				Application:draw_sphere(sp_data.pos, 220, 0.1, 0.4, 0.6)
-			end
-		end
-
-		local area_spawn_groups = area_data.spawn_groups
-
-		if area_spawn_groups then
-			for _, spawn_group in ipairs(area_spawn_groups) do
-				mvector3.set(tmp_vec3, math.UP)
-				mvector3.multiply(tmp_vec3, 2500)
-				mvector3.add(tmp_vec3, spawn_group.pos)
-				Application:draw_cylinder(spawn_group.pos, tmp_vec3, 220, 0.2, 0.1, 0.75)
-
-				for _, sp_data in ipairs(spawn_group.spawn_pts) do
-					mvector3.set(tmp_vec3, math.UP)
-					mvector3.multiply(tmp_vec3, 200)
-					mvector3.add(tmp_vec3, sp_data.pos)
-					Application:draw_cylinder(sp_data.pos, tmp_vec3, 63, 0.1, 0.4, 0.6)
-					Application:draw_cylinder(spawn_group.pos, sp_data.pos, 20, 0.2, 0.1, 0.75)
-				end
-			end
-		end
-	end
-
-	if self._debug_weights then
-		local camera = managers.viewport:get_current_camera()
-		local offsets = {}
-
-		if camera then
-			for _, data in ipairs(self._debug_weights) do
-				mvector3.set(tmp_vec3, math.UP)
-				mvector3.multiply(tmp_vec3, 2500)
-				mvector3.add(tmp_vec3, data.group.pos)
-
-				local text = ""
-
-				offsets[data.group.id] = offsets[data.group.id] or 0
-
-				local pos = tmp_vec3 + Vector3(0, 0, offsets[data.group.id])
-
-				text = text .. data.group_type
-				text = text .. " weight:" .. string.format("%.3f", data.wght)
-				text = text .. " snubb:" .. string.format("%.3f", data.cat_weight)
-				text = text .. " dis weight:" .. string.format("%.3f", data.dis_weight)
-				text = text .. " distance:" .. string.format("%.3f", (data.group.distance or 0) / 100)
-
-				self._AI_draw_data.brush_misc:set_font(Idstring("fonts/font_medium"), 16)
-				self._AI_draw_data.brush_misc:center_text(pos, text)
-
-				offsets[data.group.id] = offsets[data.group.id] + 30
-			end
-		end
-	end
-end
-
--- Lines 2454-2456
+-- Lines 2499-2501
 function GroupAIStateBesiege:on_hostage_fleeing(unit)
 	self._hostage_fleeing = unit
 end
 
--- Lines 2460-2462
+-- Lines 2505-2507
 function GroupAIStateBesiege:on_hostage_flee_end()
 	self._hostage_fleeing = nil
 end
 
--- Lines 2466-2468
+-- Lines 2511-2513
 function GroupAIStateBesiege:can_hostage_flee()
 	return not self._hostage_fleeing
 end
 
--- Lines 2472-2490
+-- Lines 2517-2535
 function GroupAIStateBesiege:add_to_surrendered(unit, update)
 	table.insert(self._hostage_data, {
 		u_key = unit:key(),
@@ -2443,7 +2434,7 @@ function GroupAIStateBesiege:add_to_surrendered(unit, update)
 	end
 end
 
--- Lines 2494-2512
+-- Lines 2539-2557
 function GroupAIStateBesiege:remove_from_surrendered(unit)
 	local hostage_data = self._hostage_data
 	local u_key = unit:key()
@@ -2463,7 +2454,7 @@ function GroupAIStateBesiege:remove_from_surrendered(unit)
 	end
 end
 
--- Lines 2516-2540
+-- Lines 2561-2585
 function GroupAIStateBesiege:_upd_hostage_task()
 	self._hostage_upd_key = nil
 
@@ -2480,7 +2471,7 @@ function GroupAIStateBesiege:_upd_hostage_task()
 	end
 end
 
--- Lines 2548-2563
+-- Lines 2593-2608
 function GroupAIStateBesiege:set_area_min_police_force(id, force, pos)
 	if force then
 		local nav_seg_id = managers.navigation:get_nav_seg_from_pos(pos, true)
@@ -2504,7 +2495,7 @@ function GroupAIStateBesiege:set_area_min_police_force(id, force, pos)
 	end
 end
 
--- Lines 2569-2605
+-- Lines 2614-2650
 function GroupAIStateBesiege:set_wave_mode(flag)
 	local old_wave_mode = self._wave_mode
 
@@ -2543,7 +2534,7 @@ function GroupAIStateBesiege:set_wave_mode(flag)
 	end
 end
 
--- Lines 2609-2622
+-- Lines 2654-2667
 function GroupAIStateBesiege:on_simulation_ended()
 	GroupAIStateBesiege.super.on_simulation_ended(self)
 
@@ -2567,7 +2558,7 @@ function GroupAIStateBesiege:on_simulation_ended()
 	end
 end
 
--- Lines 2627-2638
+-- Lines 2672-2683
 function GroupAIStateBesiege:on_simulation_started()
 	GroupAIStateBesiege.super.on_simulation_started(self)
 
@@ -2591,26 +2582,22 @@ function GroupAIStateBesiege:on_simulation_started()
 	end
 end
 
--- Lines 2642-2651
-function GroupAIStateBesiege:on_enemy_weapons_hot(is_delayed_callback)
-	if not self._ai_enabled then
-		return
-	end
-
-	if not self._enemy_weapons_hot then
+-- Lines 2687-2693
+function GroupAIStateBesiege:on_enemy_weapons_hot(...)
+	if not self._ai_enabled and not self._enemy_weapons_hot then
 		self._task_data.assault.disabled = nil
 		self._task_data.assault.next_dispatch_t = self._t
 	end
 
-	GroupAIStateBesiege.super.on_enemy_weapons_hot(self, is_delayed_callback)
+	GroupAIStateBesiege.super.on_enemy_weapons_hot(self, ...)
 end
 
--- Lines 2655-2657
+-- Lines 2697-2699
 function GroupAIStateBesiege:is_detection_persistent()
 	return self._task_data.assault.active
 end
 
--- Lines 2661-2694
+-- Lines 2703-2736
 function GroupAIStateBesiege:_assign_enemy_groups_to_assault(phase)
 	for group_id, group in pairs(self._groups) do
 		if group.has_spawned and group.objective.type == "assault_area" then
@@ -2645,7 +2632,7 @@ function GroupAIStateBesiege:_assign_enemy_groups_to_assault(phase)
 	end
 end
 
--- Lines 2698-2735
+-- Lines 2740-2777
 function GroupAIStateBesiege:_assign_enemy_groups_to_recon()
 	for group_id, group in pairs(self._groups) do
 		if group.has_spawned and group.objective.type == "recon_area" then
@@ -2685,7 +2672,7 @@ function GroupAIStateBesiege:_assign_enemy_groups_to_recon()
 	end
 end
 
--- Lines 2739-2924
+-- Lines 2781-2966
 function GroupAIStateBesiege:_set_recon_objective_to_group(group)
 	local current_objective = group.objective
 	local target_area = current_objective.target_area or current_objective.area
@@ -2863,7 +2850,7 @@ function GroupAIStateBesiege:_set_recon_objective_to_group(group)
 	end
 end
 
--- Lines 2928-2946
+-- Lines 2970-2988
 function GroupAIStateBesiege:_set_objective_to_enemy_group(group, grp_objective)
 	group.objective = grp_objective
 
@@ -2884,7 +2871,7 @@ function GroupAIStateBesiege:_set_objective_to_enemy_group(group, grp_objective)
 	end
 end
 
--- Lines 2950-2971
+-- Lines 2992-3013
 function GroupAIStateBesiege:_upd_groups()
 	for group_id, group in pairs(self._groups) do
 		self:_verify_group_objective(group)
@@ -2910,7 +2897,7 @@ function GroupAIStateBesiege:_upd_groups()
 	end
 end
 
--- Lines 2975-3326
+-- Lines 3017-3368
 function GroupAIStateBesiege:_set_assault_objective_to_group(group, phase)
 	if not group.has_spawned then
 		return
@@ -3055,7 +3042,7 @@ function GroupAIStateBesiege:_set_assault_objective_to_group(group, phase)
 			coarse_path = {
 				{
 					objective_area.pos_nav_seg,
-					mvector3.copy(current_objective.area.pos)
+					mvec3_copy(current_objective.area.pos)
 				}
 			}
 		}
@@ -3176,7 +3163,7 @@ function GroupAIStateBesiege:_set_assault_objective_to_group(group, phase)
 				if charge then
 					for c_key, c_data in pairs(assault_area.criminal.units) do
 						if not self._criminals[c_key].is_deployable then
-							detonate_pos = mvector3.copy(c_data.unit:movement():m_pos())
+							detonate_pos = mvec3_copy(c_data.unit:movement():m_pos())
 
 							break
 						end
@@ -3249,7 +3236,7 @@ function GroupAIStateBesiege:_set_assault_objective_to_group(group, phase)
 				coarse_path = {
 					{
 						retreat_area.pos_nav_seg,
-						mvector3.copy(retreat_area.pos)
+						mvec3_copy(retreat_area.pos)
 					}
 				}
 			}
@@ -3263,7 +3250,7 @@ function GroupAIStateBesiege:_set_assault_objective_to_group(group, phase)
 	end
 end
 
--- Lines 3330-3403
+-- Lines 3372-3445
 function GroupAIStateBesiege._create_objective_from_group_objective(grp_objective, receiving_unit)
 	local objective = {
 		grp_objective = grp_objective
@@ -3342,7 +3329,7 @@ function GroupAIStateBesiege._create_objective_from_group_objective(grp_objectiv
 	return objective
 end
 
--- Lines 3407-3415
+-- Lines 3449-3457
 function GroupAIStateBesiege:_assign_groups_to_retire(allowed_groups, suitable_grp_func)
 	for group_id, group in pairs(self._groups) do
 		if not allowed_groups[group.type] and group.objective.type ~= "reenforce_area" and group.objective.type ~= "retire" then
@@ -3353,7 +3340,7 @@ function GroupAIStateBesiege:_assign_groups_to_retire(allowed_groups, suitable_g
 	end
 end
 
--- Lines 3419-3454
+-- Lines 3461-3496
 function GroupAIStateBesiege:_assign_group_to_retire(group)
 	local retire_area, retire_pos
 	local to_search_areas = {
@@ -3406,7 +3393,7 @@ function GroupAIStateBesiege:_assign_group_to_retire(group)
 	self:_set_objective_to_enemy_group(group, grp_objective)
 end
 
--- Lines 3458-3469
+-- Lines 3500-3511
 function GroupAIStateBesiege._determine_group_leader(units)
 	local highest_rank, highest_ranking_u_key, highest_ranking_u_data
 
@@ -3421,12 +3408,12 @@ function GroupAIStateBesiege._determine_group_leader(units)
 	return highest_ranking_u_key, highest_ranking_u_data
 end
 
--- Lines 3473-3485
+-- Lines 3515-3527
 function GroupAIStateBesiege._get_closest_group_unit_to_pos(pos, units)
 	local closest_dis_sq, closest_u_key, closest_u_data
 
 	for u_key, u_data in pairs(units) do
-		local my_dis = mvector3.distance_sq(pos, u_data.m_pos)
+		local my_dis = mvec3_dist_sq(pos, u_data.m_pos)
 
 		if not closest_dis_sq or my_dis < closest_dis_sq then
 			closest_dis_sq = my_dis
@@ -3438,7 +3425,7 @@ function GroupAIStateBesiege._get_closest_group_unit_to_pos(pos, units)
 	return closest_u_key, closest_u_data, closest_dis_sq
 end
 
--- Lines 3630-3674
+-- Lines 3672-3716
 function GroupAIStateBesiege:_chk_group_use_smoke_grenade(group, task_data, detonate_pos)
 	if task_data.use_smoke and not self:is_smoke_grenade_active() then
 		local shooter_pos, shooter_u_data
@@ -3462,7 +3449,7 @@ function GroupAIStateBesiege:_chk_group_use_smoke_grenade(group, task_data, deto
 								detonate_pos = door:script_data().element:nav_link_end_pos()
 							end
 
-							shooter_pos = mvector3.copy(u_data.m_pos)
+							shooter_pos = mvec3_copy(u_data.m_pos)
 							shooter_u_data = u_data
 
 							break
@@ -3487,7 +3474,7 @@ function GroupAIStateBesiege:_chk_group_use_smoke_grenade(group, task_data, deto
 	end
 end
 
--- Lines 3678-3720
+-- Lines 3720-3762
 function GroupAIStateBesiege:_chk_group_use_flash_grenade(group, task_data, detonate_pos)
 	if task_data.use_smoke and not self:is_smoke_grenade_active() then
 		local shooter_pos, shooter_u_data
@@ -3509,7 +3496,7 @@ function GroupAIStateBesiege:_chk_group_use_flash_grenade(group, task_data, deto
 								detonate_pos = door:script_data().element:nav_link_end_pos()
 							end
 
-							shooter_pos = mvector3.copy(u_data.m_pos)
+							shooter_pos = mvec3_copy(u_data.m_pos)
 							shooter_u_data = u_data
 
 							break
@@ -3534,9 +3521,9 @@ function GroupAIStateBesiege:_chk_group_use_flash_grenade(group, task_data, deto
 	end
 end
 
--- Lines 3725-3751
+-- Lines 3767-3793
 function GroupAIStateBesiege:_assign_assault_groups_to_retire()
-	-- Lines 3726-3749
+	-- Lines 3768-3791
 	local function suitable_grp_func(group)
 		if group.objective.type == "assault_area" then
 			local regroup_area
@@ -3568,9 +3555,9 @@ function GroupAIStateBesiege:_assign_assault_groups_to_retire()
 	self:_assign_groups_to_retire(self._tweak_data.recon.groups, suitable_grp_func)
 end
 
--- Lines 3755-3769
+-- Lines 3797-3811
 function GroupAIStateBesiege:_assign_recon_groups_to_retire()
-	-- Lines 3756-3767
+	-- Lines 3798-3809
 	local function suitable_grp_func(group)
 		if group.objective.type == "recon_area" then
 			local grp_objective = {
@@ -3588,7 +3575,7 @@ function GroupAIStateBesiege:_assign_recon_groups_to_retire()
 	self:_assign_groups_to_retire(self._tweak_data.assault.groups, suitable_grp_func)
 end
 
--- Lines 3773-3816
+-- Lines 3815-3858
 function GroupAIStateBesiege:_assign_enemy_groups_to_reenforce()
 	for group_id, group in pairs(self._groups) do
 		if group.has_spawned and group.objective.type == "reenforce_area" then
@@ -3635,7 +3622,7 @@ function GroupAIStateBesiege:_assign_enemy_groups_to_reenforce()
 	end
 end
 
--- Lines 3820-3948
+-- Lines 3862-3990
 function GroupAIStateBesiege:_set_reenforce_objective_to_group(group)
 	if not group.has_spawned then
 		return
@@ -3720,7 +3707,7 @@ function GroupAIStateBesiege:_set_reenforce_objective_to_group(group)
 	end
 end
 
--- Lines 3952-3966
+-- Lines 3994-4008
 function GroupAIStateBesiege:_get_group_forwardmost_coarse_path_index(group)
 	local coarse_path = group.objective.coarse_path
 	local forwardmost_i_nav_point = #coarse_path
@@ -3739,7 +3726,7 @@ function GroupAIStateBesiege:_get_group_forwardmost_coarse_path_index(group)
 	end
 end
 
--- Lines 3970-3977
+-- Lines 4012-4019
 function GroupAIStateBesiege:_voice_deathguard_start(group)
 	local time = self._t
 
@@ -3750,7 +3737,7 @@ function GroupAIStateBesiege:_voice_deathguard_start(group)
 	end
 end
 
--- Lines 3981-3987
+-- Lines 4023-4029
 function GroupAIStateBesiege:_voice_open_fire_start(group)
 	for u_key, unit_data in pairs(group.units) do
 		if unit_data.char_tweak.chatter.aggressive and self:chk_say_enemy_chatter(unit_data.unit, unit_data.m_pos, "aggressive") then
@@ -3759,7 +3746,7 @@ function GroupAIStateBesiege:_voice_open_fire_start(group)
 	end
 end
 
--- Lines 3991-3997
+-- Lines 4033-4039
 function GroupAIStateBesiege:_voice_move_in_start(group)
 	for u_key, unit_data in pairs(group.units) do
 		if unit_data.char_tweak.chatter.go_go and self:chk_say_enemy_chatter(unit_data.unit, unit_data.m_pos, "go_go") then
@@ -3768,7 +3755,7 @@ function GroupAIStateBesiege:_voice_move_in_start(group)
 	end
 end
 
--- Lines 4001-4007
+-- Lines 4043-4049
 function GroupAIStateBesiege:_voice_move_complete(group)
 	for u_key, unit_data in pairs(group.units) do
 		if unit_data.char_tweak.chatter.ready and self:chk_say_enemy_chatter(unit_data.unit, unit_data.m_pos, "ready") then
@@ -3777,7 +3764,7 @@ function GroupAIStateBesiege:_voice_move_complete(group)
 	end
 end
 
--- Lines 4011-4021
+-- Lines 4053-4063
 function GroupAIStateBesiege:_voice_delay_assault(group)
 	local time = self._t
 
@@ -3792,7 +3779,7 @@ function GroupAIStateBesiege:_voice_delay_assault(group)
 	return false
 end
 
--- Lines 4025-4042
+-- Lines 4067-4084
 function GroupAIStateBesiege:_chk_group_areas_tresspassed(group)
 	local objective = group.objective
 	local occupied_areas = {}
@@ -3814,7 +3801,7 @@ function GroupAIStateBesiege:_chk_group_areas_tresspassed(group)
 	end
 end
 
--- Lines 4046-4064
+-- Lines 4088-4106
 function GroupAIStateBesiege:_chk_coarse_path_obstructed(group)
 	local current_objective = group.objective
 
@@ -3835,7 +3822,7 @@ function GroupAIStateBesiege:_chk_coarse_path_obstructed(group)
 	end
 end
 
--- Lines 4068-4102
+-- Lines 4110-4144
 function GroupAIStateBesiege:_count_criminals_engaged_force(max_count)
 	local count = 0
 	local all_enemies = self._police
@@ -3877,7 +3864,7 @@ function GroupAIStateBesiege:_count_criminals_engaged_force(max_count)
 	return count
 end
 
--- Lines 4106-4165
+-- Lines 4148-4207
 function GroupAIStateBesiege:_verify_group_objective(group)
 	local is_objective_broken
 	local grp_objective = group.objective
@@ -3946,12 +3933,12 @@ function GroupAIStateBesiege:_verify_group_objective(group)
 	}
 end
 
--- Lines 4169-4171
+-- Lines 4211-4213
 function GroupAIStateBesiege:team_data(team_id)
 	return self._teams[team_id]
 end
 
--- Lines 4175-4190
+-- Lines 4217-4232
 function GroupAIStateBesiege:set_char_team(unit, team_id)
 	local u_key = unit:key()
 	local team = self._teams[team_id]
@@ -3970,7 +3957,7 @@ function GroupAIStateBesiege:set_char_team(unit, team_id)
 	unit:movement():set_team(team)
 end
 
--- Lines 4194-4213
+-- Lines 4236-4255
 function GroupAIStateBesiege:set_team_relation(team1_id, team2_id, relation, mutual)
 	if mutual then
 		self:set_team_relation(team1_id, team2_id, relation, nil)
@@ -3994,7 +3981,7 @@ function GroupAIStateBesiege:set_team_relation(team1_id, team2_id, relation, mut
 	end
 end
 
--- Lines 4217-4263
+-- Lines 4259-4305
 function GroupAIStateBesiege:_check_spawn_phalanx()
 	if not self._phalanx_center_pos or self._phalanx_spawn_group or Global.game_settings.single_player then
 		return
@@ -4039,7 +4026,7 @@ function GroupAIStateBesiege:_check_spawn_phalanx()
 	end
 end
 
--- Lines 4267-4316
+-- Lines 4309-4358
 function GroupAIStateBesiege:_spawn_phalanx()
 	if not self._phalanx_center_pos then
 		Application:error("self._phalanx_center_pos NOT SET!!!")
@@ -4095,7 +4082,7 @@ function GroupAIStateBesiege:_spawn_phalanx()
 	end
 end
 
--- Lines 4320-4347
+-- Lines 4362-4389
 function GroupAIStateBesiege:_check_phalanx_group_has_spawned()
 	if self._phalanx_spawn_group then
 		if self._phalanx_spawn_group.has_spawned then
@@ -4124,7 +4111,7 @@ function GroupAIStateBesiege:_check_phalanx_group_has_spawned()
 	end
 end
 
--- Lines 4351-4355
+-- Lines 4393-4397
 function GroupAIStateBesiege:phalanx_damage_reduction_enable()
 	local law1team = self:_get_law1_team()
 
@@ -4133,21 +4120,21 @@ function GroupAIStateBesiege:phalanx_damage_reduction_enable()
 	self._phalanx_damage_reduction_last_increase = self._phalanx_damage_reduction_last_increase or TimerManager:game():time()
 end
 
--- Lines 4359-4362
+-- Lines 4401-4404
 function GroupAIStateBesiege:phalanx_damage_reduction_disable()
 	self:set_phalanx_damage_reduction_buff(-1)
 
 	self._phalanx_damage_reduction_last_increase = nil
 end
 
--- Lines 4366-4369
+-- Lines 4408-4411
 function GroupAIStateBesiege:_get_law1_team()
 	local team_id = tweak_data.levels:get_default_team_ID("combatant")
 
 	return self:team_data(team_id)
 end
 
--- Lines 4373-4399
+-- Lines 4415-4441
 function GroupAIStateBesiege:_check_phalanx_damage_reduction_increase()
 	local law1team = self:_get_law1_team()
 	local phalanx_tweak_data = self._groupai_tweak_data.phalanx
@@ -4176,7 +4163,7 @@ function GroupAIStateBesiege:_check_phalanx_damage_reduction_increase()
 	end
 end
 
--- Lines 4403-4421
+-- Lines 4445-4463
 function GroupAIStateBesiege:set_phalanx_damage_reduction_buff(damage_reduction)
 	local law1team = self:_get_law1_team()
 
@@ -4197,7 +4184,7 @@ function GroupAIStateBesiege:set_phalanx_damage_reduction_buff(damage_reduction)
 	end
 end
 
--- Lines 4425-4439
+-- Lines 4467-4481
 function GroupAIStateBesiege:set_damage_reduction_buff_hud()
 	local law1team = self:_get_law1_team()
 
@@ -4214,7 +4201,7 @@ function GroupAIStateBesiege:set_damage_reduction_buff_hud()
 	end
 end
 
--- Lines 4444-4454
+-- Lines 4486-4496
 function GroupAIStateBesiege:set_assault_endless(enabled)
 	self._hunt_mode = enabled
 
@@ -4225,7 +4212,7 @@ function GroupAIStateBesiege:set_assault_endless(enabled)
 	end
 end
 
--- Lines 4458-4465
+-- Lines 4500-4507
 function GroupAIStateBesiege:phalanx_despawned()
 	self._phalanx_despawn_time = TimerManager:game():time()
 	self._phalanx_spawn_group = nil
@@ -4235,12 +4222,12 @@ function GroupAIStateBesiege:phalanx_despawned()
 	self._phalanx_current_spawn_chance = math.max(0, self._phalanx_current_spawn_chance or self._groupai_tweak_data.phalanx.spawn_chance.start - spawn_chance_decrease)
 end
 
--- Lines 4469-4471
+-- Lines 4511-4513
 function GroupAIStateBesiege:phalanx_spawn_group()
 	return self._phalanx_spawn_group
 end
 
--- Lines 4475-4495
+-- Lines 4517-4537
 function GroupAIStateBesiege:force_end_assault_phase(force_regroup)
 	local task_data = self._task_data.assault
 
@@ -4262,17 +4249,17 @@ function GroupAIStateBesiege:force_end_assault_phase(force_regroup)
 	self:set_assault_endless(false)
 end
 
--- Lines 4499-4501
+-- Lines 4541-4543
 function GroupAIStateBesiege:get_assault_number()
 	return self._assault_number
 end
 
--- Lines 4506-4508
+-- Lines 4548-4550
 function GroupAIStateBesiege:terminate_assaults()
 	self._police_activity_blocked = true
 end
 
--- Lines 4511-4576
+-- Lines 4553-4618
 function GroupAIStateBesiege:create_timed_groups_table()
 	local timed_groups = {}
 	local all_categories = self._groupai_tweak_data.unit_categories
@@ -4340,7 +4327,7 @@ function GroupAIStateBesiege:create_timed_groups_table()
 	end
 end
 
--- Lines 4580-4625
+-- Lines 4622-4667
 function GroupAIStateBesiege:_check_spawn_timed_groups(target_area, task_data)
 	if not self._timed_groups then
 		return
@@ -4397,7 +4384,7 @@ function GroupAIStateBesiege:_check_spawn_timed_groups(target_area, task_data)
 	end
 end
 
--- Lines 4627-4669
+-- Lines 4669-4711
 function GroupAIStateBesiege:_spawn_timed_group(task_data, group_data, target_area, group_to_allow)
 	local spawn_group, spawn_group_type = self:_find_spawn_group_near_area(target_area, group_to_allow, nil, nil, nil)
 
@@ -4428,7 +4415,7 @@ function GroupAIStateBesiege:_spawn_timed_group(task_data, group_data, target_ar
 	end
 end
 
--- Lines 4671-4720
+-- Lines 4713-4762
 function GroupAIStateBesiege:_respawn_unit_for_group(task_data, group_data, target_area, respawn_data, spawn_unit_type, group_to_allow)
 	local spawn_group, spawn_group_type = self:_find_spawn_group_near_area(target_area, group_to_allow, nil, nil, nil)
 
@@ -4464,7 +4451,7 @@ function GroupAIStateBesiege:_respawn_unit_for_group(task_data, group_data, targ
 	end
 end
 
--- Lines 4723-4775
+-- Lines 4765-4817
 function GroupAIStateBesiege:spawn_snowman_boss()
 	local assault_candidates = {}
 
@@ -4511,7 +4498,7 @@ function GroupAIStateBesiege:spawn_snowman_boss()
 	return false
 end
 
--- Lines 4779-4831
+-- Lines 4821-4873
 function GroupAIStateBesiege:spawn_piggydozer()
 	local assault_candidates = {}
 

@@ -1,3 +1,5 @@
+CustomSafehouseGuiPageDaily = CustomSafehouseGuiPageDaily or class(CustomSafehouseGuiPage)
+
 local massive_font = tweak_data.menu.pd2_massive_font
 local large_font = tweak_data.menu.pd2_large_font
 local medium_font = tweak_data.menu.pd2_medium_font
@@ -6,19 +8,29 @@ local massive_font_size = tweak_data.menu.pd2_massive_font_size
 local large_font_size = tweak_data.menu.pd2_large_font_size
 local medium_font_size = tweak_data.menu.pd2_medium_font_size
 local small_font_size = tweak_data.menu.pd2_small_font_size
-local done_icon = "guis/textures/menu_singletick"
-local reward_icon = "guis/textures/pd2/icon_reward"
-local selected_icon = "guis/textures/scrollarrow"
-local done_rotation, reward_rotation, selected_rotation = 0, 0, 270
+local icon_status_selected = "guis/textures/scrollarrow"
+local icon_status_done = "guis/textures/menu_singletick"
+local icon_status_reward = "guis/textures/pd2/icon_reward"
 local PANEL_PADDING = 10
 local LINE_PADDING = 4
 local REWARD_SIZE = 128
+local EXPIRE_WARN_THRESHOLD = 2
 
-CustomSafehouseGuiPageDaily = CustomSafehouseGuiPageDaily or class(CustomSafehouseGuiPage)
-
--- Lines 24-46
+-- Lines 32-67
 function CustomSafehouseGuiPageDaily:init(page_id, page_panel, fullscreen_panel, gui)
 	CustomSafehouseGuiPageDaily.super.init(self, page_id, page_panel, fullscreen_panel, gui)
+
+	local blur = page_panel:bitmap({
+		alpha = 1,
+		halign = "grow",
+		layer = -1,
+		name = "chat_blur",
+		render_template = "VertexColorTexturedBlur3D",
+		texture = "guis/textures/test_blur_df",
+		valign = "grow",
+		w = page_panel:w(),
+		h = page_panel:h()
+	})
 
 	self.make_fine_text = BlackMarketGui.make_fine_text
 	self._create_timestamp_string_extended = MenuNodeCrimenetChallengeGui._create_timestamp_string_extended
@@ -40,7 +52,7 @@ function CustomSafehouseGuiPageDaily:init(page_id, page_panel, fullscreen_panel,
 	end
 end
 
--- Lines 48-53
+-- Lines 69-77
 function CustomSafehouseGuiPageDaily:set_active(active)
 	if active and managers.features:can_announce("safehouse_dailies") then
 		managers.features:announce_feature("safehouse_dailies")
@@ -49,7 +61,7 @@ function CustomSafehouseGuiPageDaily:set_active(active)
 	return CustomSafehouseGuiPageDaily.super.set_active(self, active)
 end
 
--- Lines 55-64
+-- Lines 79-104
 function CustomSafehouseGuiPageDaily:select_challenge(id, skip_sound)
 	self:finish_animation()
 	self:_setup_challenge(id)
@@ -65,7 +77,7 @@ function CustomSafehouseGuiPageDaily:select_challenge(id, skip_sound)
 	self._gui:update_legend()
 end
 
--- Lines 66-304
+-- Lines 106-382
 function CustomSafehouseGuiPageDaily:_setup_side_menu()
 	local side_panel_parent = self:daily_panel():panel({
 		layer = 10,
@@ -73,7 +85,7 @@ function CustomSafehouseGuiPageDaily:_setup_side_menu()
 	})
 
 	side_panel_parent:set_w((self:daily_panel():w() - PANEL_PADDING * 2) * 0.25)
-	side_panel_parent:set_h(self:daily_panel():h() - PANEL_PADDING * 2)
+	side_panel_parent:set_h(self:daily_panel():h())
 
 	self._side_panel = ScrollablePanel:new(side_panel_parent, "SidePanel", {
 		padding = PANEL_PADDING
@@ -81,16 +93,15 @@ function CustomSafehouseGuiPageDaily:_setup_side_menu()
 
 	table.insert(self._scrollable_panels, self._side_panel)
 
-	local categories = {
-		"safehouse_daily",
-		"daily",
-		"weekly",
-		"monthly"
-	}
+	local categories = {}
 
+	table.insert(categories, "safehouse_daily")
+	table.insert(categories, "daily")
+	table.insert(categories, "weekly")
+	table.insert(categories, "monthly")
 	table.insert(categories, "event_jobs")
 
-	if managers.dlc:has_dlc("tango") then
+	if managers.tango:can_progress() then
 		table.insert(categories, "tango")
 	end
 
@@ -100,12 +111,11 @@ function CustomSafehouseGuiPageDaily:_setup_side_menu()
 		end
 	end
 
-	self._side_panel_buttons = {}
-	self._side_panel_categories = {}
-
 	local challenges = {}
 
 	self._challenges = {}
+	self._side_panel_buttons = {}
+	self._side_panel_categories = {}
 
 	for _, challenge in pairs(managers.challenge:get_all_active_challenges()) do
 		local category = challenge.category or "daily"
@@ -142,11 +152,11 @@ function CustomSafehouseGuiPageDaily:_setup_side_menu()
 	challenges.event_jobs = {}
 	challenges.event_jobs.category_id = "menu_event_jobs"
 
-	for _, event_jobs_data in ipairs(managers.event_jobs:challenges()) do
+	for i, event_jobs_data in ipairs(managers.event_jobs:challenges()) do
 		if event_jobs_data.is_active_func and not managers.event_jobs[event_jobs_data.is_active_func](managers.event_jobs) then
-			-- Nothing
+			print("[CustomSafehouseGuiPageDaily:_setup_side_menu] '" .. tostring(event_jobs_data.id) .. "' has no is active function for challenges index:", i)
 		elseif event_jobs_data.temp_challenge then
-			-- Nothing
+			print("[CustomSafehouseGuiPageDaily:_setup_side_menu] Skipping '" .. tostring(event_jobs_data.id) .. "' temp challenge for challenges index:", i)
 		else
 			local data = deep_clone(event_jobs_data)
 
@@ -161,6 +171,8 @@ function CustomSafehouseGuiPageDaily:_setup_side_menu()
 			table.insert(challenges.event_jobs, event_jobs_challenge)
 
 			self._challenges[event_jobs_challenge.id] = event_jobs_challenge.data
+
+			print("[CustomSafehouseGuiPageDaily:_setup_side_menu] Event jobs ID '" .. tostring(event_jobs_data.id) .. "' challenges index:", i)
 		end
 	end
 
@@ -168,14 +180,14 @@ function CustomSafehouseGuiPageDaily:_setup_side_menu()
 		challenges.tango = {}
 		challenges.tango.category_id = "menu_tango"
 
-		for _, tango_data in ipairs(managers.tango:challenges()) do
-			local data = deep_clone(tango_data)
+		for _, challenge_data in ipairs(managers.tango:challenges()) do
+			local data = deep_clone(challenge_data)
 
-			data.name_id = tango_data.name_id
+			data.name_id = challenge_data.name_id
 			data.category = "tango"
 
 			local tango_challenge = {
-				id = tango_data.id,
+				id = challenge_data.id,
 				data = data
 			}
 
@@ -260,7 +272,7 @@ function CustomSafehouseGuiPageDaily:_setup_side_menu()
 			for i, challenge in ipairs(challenges[category]) do
 				local completed = self:is_safehouse_daily(challenge.id) and managers.custom_safehouse:has_completed_daily(challenge.id) or challenge.data.completed
 				local rewarded = self:is_safehouse_daily(challenge.id) and managers.custom_safehouse:has_rewarded_daily(challenge.id) or challenge.data.rewarded
-				local icon = rewarded and done_icon or completed and reward_icon
+				local icon = rewarded and icon_status_done or completed and icon_status_reward
 				local color = rewarded and tweak_data.screen_colors.text:with_alpha(0.5) or completed and tweak_data.screen_colors.challenge_completed_color
 				local button_data = {
 					align = "left",
@@ -281,8 +293,7 @@ function CustomSafehouseGuiPageDaily:_setup_side_menu()
 
 				if first then
 					button:set_selected(true, false)
-					button:set_icon(selected_icon)
-					button:icon():set_rotation(selected_rotation)
+					button:set_icon(icon_status_selected)
 
 					first = false
 
@@ -293,21 +304,23 @@ function CustomSafehouseGuiPageDaily:_setup_side_menu()
 	end
 
 	self._side_panel:update_canvas_size()
+	self:_update_buttons()
+	print("[CustomSafehouseGuiPageDaily] challenges", inspect(challenges))
 end
 
--- Lines 306-348
+-- Lines 384-495
 function CustomSafehouseGuiPageDaily:_update_buttons()
 	for _, button in ipairs(self._side_panel_buttons) do
 		local id = button:get_custom_data()
 		local is_safehouse_daily = self:is_safehouse_daily(id)
+		local expire_time = EXPIRE_WARN_THRESHOLD
 		local completed, rewarded
+		local challenge = managers.challenge:get_active_challenge(id)
 
 		if is_safehouse_daily then
 			rewarded = managers.custom_safehouse:has_rewarded_daily()
 			completed = managers.custom_safehouse:has_completed_daily()
 		else
-			local challenge = managers.challenge:get_active_challenge(id)
-
 			challenge = challenge or managers.event_jobs:get_challenge(id)
 			challenge = challenge or managers.tango:get_challenge(id)
 
@@ -321,27 +334,51 @@ function CustomSafehouseGuiPageDaily:_update_buttons()
 			completed = challenge and challenge.completed
 		end
 
-		if rewarded then
-			button:set_color(tweak_data.screen_colors.text:with_alpha(0.5))
-			button:set_icon(done_icon)
-			button:icon():set_rotation(done_rotation)
-		elseif completed then
-			button:set_color(tweak_data.screen_colors.challenge_completed_color)
-			button:set_icon(reward_icon)
-			button:icon():set_rotation(reward_rotation)
-		else
-			button:set_color(tweak_data.screen_colors.button_stage_3, tweak_data.screen_colors.button_stage_2)
-			button:set_icon(nil)
+		if is_safehouse_daily then
+			challenge = managers.custom_safehouse:get_daily_challenge()
+
+			if challenge.timestamp then
+				local expire_timestamp = challenge.timestamp + managers.custom_safehouse:interval_til_new_daily()
+				local current_timestamp = managers.custom_safehouse:get_timestamp()
+
+				expire_time = expire_timestamp - current_timestamp
+			end
+		elseif challenge.timestamp and challenge.interval then
+			local timestamp = challenge.timestamp
+			local expire_timestamp = challenge.interval + timestamp
+			local current_timestamp = managers.challenge:get_timestamp()
+
+			expire_time = expire_timestamp - current_timestamp
 		end
 
-		if button:is_selected() then
-			button:set_icon(selected_icon)
-			button:icon():set_rotation(selected_rotation)
+		if rewarded then
+			button:set_color(tweak_data.screen_colors.text:with_alpha(0.5))
+			button:set_icon(button:is_selected() and icon_status_selected or icon_status_done)
+		elseif completed then
+			button:set_color(tweak_data.screen_colors.challenge_completed_color)
+			button:set_icon(button:is_selected() and icon_status_selected or icon_status_reward)
+		elseif expire_time < EXPIRE_WARN_THRESHOLD then
+			button:set_color(tweak_data.screen_colors.important_1:with_alpha(0.6))
+			button:set_icon(button:is_selected() and icon_status_selected)
+		else
+			local color_a = tweak_data.screen_colors.button_stage_3
+			local color_b = tweak_data.screen_colors.button_stage_2
+
+			if challenge.menu_color then
+				color_b = challenge.menu_color
+			end
+
+			button:set_color(color_a, color_b)
+			button:set_icon(button:is_selected() and icon_status_selected or nil)
+		end
+
+		if button and button:icon() then
+			button:icon():set_rotation(button and button:is_selected() and -90 or 0)
 		end
 	end
 end
 
--- Lines 351-442
+-- Lines 498-590
 function CustomSafehouseGuiPageDaily:_setup_daily_info()
 	local buttons = {}
 	local show_play_safehouse_btn = (Global.game_settings.single_player or Network:is_server() or not managers.network:session()) and not self._gui._in_game
@@ -459,7 +496,7 @@ function CustomSafehouseGuiPageDaily:_setup_daily_info()
 	scroll:update_canvas_size()
 end
 
--- Lines 444-449
+-- Lines 592-598
 function CustomSafehouseGuiPageDaily:daily_panel()
 	if not self._daily_panel then
 		self._daily_panel = self:panel():panel({})
@@ -468,29 +505,29 @@ function CustomSafehouseGuiPageDaily:daily_panel()
 	return self._daily_panel
 end
 
--- Lines 451-464
+-- Lines 601-615
 function CustomSafehouseGuiPageDaily:challenge_panel()
 	if not self._challenge_panel then
 		local challenge_panel_w = self:daily_panel():w() - self._side_panel:panel():w()
 		local side_right = self._side_panel:panel():right()
 
 		self._challenge_panel = self:daily_panel():panel({
+			x = side_right,
+			y = PANEL_PADDING,
 			h = self:daily_panel():h() - PANEL_PADDING * 2,
-			w = challenge_panel_w - PANEL_PADDING * 2,
-			x = side_right + 7,
-			y = PANEL_PADDING
+			w = challenge_panel_w
 		})
 	end
 
 	return self._challenge_panel
 end
 
--- Lines 466-468
+-- Lines 617-619
 function CustomSafehouseGuiPageDaily:is_safehouse_daily(id)
 	return managers.custom_safehouse:get_daily(id) and true or false
 end
 
--- Lines 471-872
+-- Lines 622-1333
 function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 	self._reward_buttons = {}
 
@@ -512,17 +549,42 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 		return
 	end
 
+	local expire_time = EXPIRE_WARN_THRESHOLD
+
+	if is_safehouse_daily then
+		local challenge = managers.custom_safehouse:get_daily_challenge()
+
+		if challenge.timestamp then
+			local expire_timestamp = challenge.timestamp + managers.custom_safehouse:interval_til_new_daily()
+			local current_timestamp = managers.custom_safehouse:get_timestamp()
+
+			expire_time = expire_timestamp - current_timestamp
+		end
+	elseif daily_challenge.timestamp and daily_challenge.interval then
+		local timestamp = daily_challenge.timestamp
+		local expire_timestamp = daily_challenge.interval + timestamp
+		local current_timestamp = managers.challenge:get_timestamp()
+
+		expire_time = expire_timestamp - current_timestamp
+	end
+
+	local expiring = expire_time < EXPIRE_WARN_THRESHOLD
 	local daily_info = tweak_data.safehouse:get_daily_data(daily_challenge.id)
 
 	daily_info = daily_info or daily_challenge
 
 	local challenge_h = self:challenge_panel():h()
-	local rewards_container
+	local rewards_panels = {}
+	local rewards_container, rewards_text_container, reward_text
 
 	if daily_challenge.rewards then
 		rewards_container = self:challenge_panel():panel({
 			w = self:challenge_panel():w(),
-			h = REWARD_SIZE + PANEL_PADDING + small_font_size
+			h = REWARD_SIZE
+		})
+		rewards_text_container = rewards_container:panel({
+			w = self:challenge_panel():w(),
+			h = REWARD_SIZE
 		})
 
 		rewards_container:set_bottom(self:challenge_panel():bottom() - PANEL_PADDING)
@@ -549,12 +611,29 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 
 	self:make_fine_text(title)
 
+	local scroll_container_h = challenge_h - title:h() - PANEL_PADDING
+
+	if expiring then
+		scroll_container_h = scroll_container_h - PANEL_PADDING * 3
+	end
+
 	local scroll_container = self:challenge_panel():panel({
-		y = title:bottom() + PANEL_PADDING,
-		h = challenge_h - title:h() - PANEL_PADDING * 2
+		y = title:bottom(),
+		h = scroll_container_h + PANEL_PADDING
 	})
+
+	BoxGuiObject:new(scroll_container, {
+		sides = {
+			1,
+			1,
+			1,
+			1
+		}
+	})
+
 	local scroll = ScrollablePanel:new(scroll_container, "ChallengePanel", {
-		padding = 0.001
+		layer = 2,
+		padding = PANEL_PADDING
 	})
 
 	scroll:on_canvas_updated_callback(callback(self, self, "_update_daily_panel_size"))
@@ -564,10 +643,22 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 	table.insert(self._scrollable_panels, scroll)
 
 	local current_y = 0
+	local previous
+	local desc_macros = {}
+
+	if daily_challenge.contractor then
+		for _, safehouse_contractor in ipairs(tweak_data.safehouse.contractors) do
+			if safehouse_contractor.character == daily_challenge.contractor and safehouse_contractor.name_id then
+				desc_macros.name_id = managers.localization:text(safehouse_contractor.name_id)
+
+				break
+			end
+		end
+	end
+
 	local description_text = scroll:canvas():text({
 		align = "left",
 		blend_mode = "add",
-		halign = "scale",
 		layer = 1,
 		name = "DescText",
 		valign = "scale",
@@ -576,17 +667,14 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 		wrap = true,
 		font_size = small_font_size,
 		font = small_font,
-		color = tweak_data.screen_colors.title,
-		text = managers.localization:text(daily_info.desc_id)
+		color = tweak_data.screen_colors.item_stage_2,
+		text = managers.localization:text(daily_info.desc_id, desc_macros)
 	})
-
-	description_text:set_top(0)
-
 	local _, _, _, h = description_text:text_rect()
 
 	description_text:set_h(h)
 
-	current_y = description_text:bottom()
+	previous = description_text
 
 	if daily_info.global_value then
 		local global_text = scroll:canvas():text({
@@ -604,14 +692,12 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 			color = tweak_data.lootdrop.global_values[daily_info.global_value] and tweak_data.lootdrop.global_values[daily_info.global_value].color or tweak_data.screen_colors.title,
 			text = managers.localization:text("menu_l_global_value_side_job_" .. daily_info.global_value)
 		})
-
-		global_text:set_top(current_y)
-
 		local _, _, _, h = global_text:text_rect()
 
 		global_text:set_h(h)
+		global_text:set_top(previous:bottom() + PANEL_PADDING)
 
-		current_y = global_text:bottom()
+		previous = global_text
 	end
 
 	if daily_info.objective_id or daily_info.objectives then
@@ -627,13 +713,15 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 			font = small_font,
 			color = tweak_data.screen_colors.challenge_title,
 			text = utf8.to_upper(managers.localization:text("menu_challenge_objective_title")),
-			w = scroll:canvas():w(),
+			w = scroll:canvas():w() - PANEL_PADDING,
 			h = small_font_size
 		})
+		local _, _, _, h = objective_title:text_rect()
 
-		objective_title:set_top(current_y + PANEL_PADDING * 2)
+		objective_title:set_h(h)
+		objective_title:set_top(previous:bottom() + PANEL_PADDING)
 
-		current_y = objective_title:bottom()
+		previous = objective_title
 
 		local macros = {}
 
@@ -662,8 +750,6 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 
 			local objective_str = managers.localization:text(daily_info.objective_id or daily_info.objectives[i].desc_id, macros)
 
-			print("daily_info.objectives[i].display: ", daily_info.objectives[i].display)
-
 			if daily_info.objectives[i].display == false then
 				objective_str = ""
 			end
@@ -682,17 +768,14 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 					font_size = small_font_size,
 					font = small_font,
 					color = tweak_data.screen_colors.title,
-					text = objective_str,
-					w = scroll:canvas():w()
+					text = objective_str
 				})
-
-				objective_text:set_top(current_y)
-
 				local _, _, _, h = objective_text:text_rect()
 
-				objective_text:set_h(h + 1)
+				objective_text:set_h(h)
+				objective_text:set_top(previous:bottom())
 
-				current_y = objective_text:bottom()
+				previous = objective_text
 			end
 		end
 	end
@@ -710,60 +793,53 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 			font = small_font,
 			color = tweak_data.screen_colors.challenge_title,
 			text = utf8.to_upper(managers.localization:text("menu_unlock_progress")),
-			w = scroll:canvas():w(),
 			h = small_font_size
 		})
+		local _, _, _, h = progress_title:text_rect()
 
-		progress_title:set_top(current_y + PANEL_PADDING * 2)
+		progress_title:set_h(h)
+		progress_title:set_top(previous:bottom() + PANEL_PADDING)
 
-		current_y = progress_title:bottom()
+		previous = progress_title
 		self._progress_items = {}
 
 		local objectives = daily_challenge.trophy and daily_challenge.trophy.objectives or daily_challenge.objectives
 
 		for idx, objective in ipairs(objectives) do
 			if objective.challenge_choices then
+				local tl_menu_objective_or = managers.localization:text("menu_objective_or")
+
 				for index, choice_objective in ipairs(objective.challenge_choices) do
 					local item = CustomSafehouseGuiProgressItem:new(scroll:canvas(), choice_objective)
 
+					item:set_top(previous:bottom())
+
+					previous = item
+
 					table.insert(self._progress_items, item)
-
-					local pos = current_y
-
-					item:set_top(pos)
-
-					current_y = item:bottom()
 
 					if index ~= #objective.challenge_choices then
 						local or_string = scroll:canvas():text({
 							font_size = small_font_size,
 							font = small_font,
-							text = managers.localization:text("menu_objective_or")
+							text = tl_menu_objective_or,
+							y = previous:bottom()
 						})
 
+						previous = or_string
+
 						self:make_fine_text(or_string)
-
-						pos = current_y
-
-						or_string:set_top(pos)
-
-						current_y = or_string:bottom()
-
 						table.insert(self._progress_items, or_string)
 					end
 				end
-
-				current_y = current_y + small_font_size
 			else
 				local item = CustomSafehouseGuiProgressItem:new(scroll:canvas(), objective)
 
+				item:set_top(previous:bottom())
+
+				previous = item
+
 				table.insert(self._progress_items, item)
-
-				local pos = current_y
-
-				item:set_top(pos)
-
-				current_y = item:bottom()
 			end
 		end
 	end
@@ -797,8 +873,10 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 				1
 			}
 		})
+		table.insert(rewards_panels, rewards_panel)
 
-		local reward_title = rewards_container:text({
+		local reward_title_text = updated_challenge.rewarded and managers.localization:to_upper_text(updated_challenge.rewarded_title_id or "menu_cn_rewarded") or managers.localization:to_upper_text(updated_challenge.reward_title_id or "menu_reward")
+		local reward_title = rewards_text_container:text({
 			align = "left",
 			blend_mode = "add",
 			halign = "left",
@@ -809,18 +887,24 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 			font_size = small_font_size,
 			font = small_font,
 			color = tweak_data.screen_colors.challenge_title,
-			text = updated_challenge.rewarded and managers.localization:to_upper_text("menu_cn_rewarded") or managers.localization:to_upper_text("menu_reward"),
-			w = rewards_container:w()
+			text = reward_title_text,
+			w = rewards_container:w(),
+			x = PANEL_PADDING,
+			y = PANEL_PADDING
 		})
 
 		self:make_fine_text(reward_title)
-		reward_title:set_top(rewards_panel:top())
 
 		local first = true
 
 		for idx, reward in ipairs(updated_challenge.rewards) do
-			local reward_item = CustomSafehouseGuiRewardItem:new(self, rewards_panel, idx, reward, id)
+			local rewards_panel
 
+			rewards_panel = rewards_panels[1]
+
+			local reward_item = CustomSafehouseGuiRewardItem:new(self, rewards_panel, idx, updated_challenge, reward, id, nil)
+
+			reward_item:panel():set_x((idx - 1) * REWARD_SIZE)
 			table.insert(self._reward_buttons, reward_item)
 
 			if not managers.menu:is_pc_controller() then
@@ -831,19 +915,26 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 		end
 
 		if daily_challenge.reward_s or daily_challenge.reward_id then
-			local reward_text = rewards_container:text({
+			local reward_text_str = daily_challenge.reward_s or daily_challenge.reward_id and managers.localization:text(daily_challenge.reward_id) or ""
+
+			reward_text = rewards_text_container:text({
+				align = "left",
 				blend_mode = "add",
+				halign = "scale",
 				layer = 1,
 				name = "RewardBody",
+				valign = "scale",
+				vertical = "top",
+				word_wrap = true,
 				wrap = true,
 				font_size = small_font_size,
 				font = small_font,
-				text = daily_challenge.reward_s or managers.localization:text(daily_challenge.reward_id),
-				w = rewards_container:w() - rewards_panel:w()
+				text = reward_text_str,
+				w = rewards_container:w() - PANEL_PADDING * 4,
+				h = rewards_text_container:h() - reward_title:bottom() - PANEL_PADDING,
+				x = PANEL_PADDING * 2
 			})
 
-			self:make_fine_text(reward_text)
-			reward_text:set_size(math.ceil(reward_text:w()), math.ceil(reward_text:h()))
 			reward_text:set_top(reward_title:bottom())
 		elseif daily_challenge.reward_type == "tango" then
 			local reward_macros = {}
@@ -862,55 +953,70 @@ function CustomSafehouseGuiPageDaily:_setup_challenge(id)
 				end
 			end
 
-			local reward_text = rewards_container:text({
+			local reward_text_str = managers.localization:text("menu_tango_reward", reward_macros)
+
+			reward_text = rewards_text_container:text({
+				align = "left",
 				blend_mode = "add",
+				halign = "scale",
 				layer = 1,
 				name = "RewardBody",
+				valign = "scale",
+				vertical = "top",
+				word_wrap = true,
 				wrap = true,
 				font_size = small_font_size,
 				font = small_font,
-				text = managers.localization:text("menu_tango_reward", reward_macros),
-				w = rewards_container:w() - rewards_panel:w()
+				text = reward_text_str,
+				w = rewards_container:w() - PANEL_PADDING * 4,
+				h = rewards_text_container:h() - reward_title:bottom() - PANEL_PADDING,
+				x = PANEL_PADDING * 2
 			})
 
-			self:make_fine_text(reward_text)
 			reward_text:set_top(reward_title:bottom())
 		end
 
-		local expiry_panel = rewards_container:panel({
-			visible = false,
-			w = rewards_container:w(),
-			h = small_font_size
+		if expiring then
+			local expiry_panel = self:challenge_panel():panel({
+				w = self:challenge_panel():w(),
+				h = small_font_size
+			})
+
+			expiry_panel:set_bottom(rewards_container:top() - PANEL_PADDING)
+			expiry_panel:rect({
+				color = tweak_data.screen_colors.important_2:with_alpha(0.2)
+			})
+
+			self._expire_panel = expiry_panel
+			self._expire_timer = expiry_panel:text({
+				align = "center",
+				blend_mode = "add",
+				halign = "center",
+				name = "ExpiryTime",
+				text = "",
+				valign = "top",
+				vertical = "top",
+				font_size = small_font_size,
+				font = small_font,
+				color = tweak_data.screen_colors.important_2:with_alpha(0.3)
+			})
+		end
+
+		rewards_text_container:set_w((rewards_panels and rewards_panels[1] and rewards_panels[1]:left() or 0) - PANEL_PADDING)
+		BoxGuiObject:new(rewards_text_container, {
+			sides = {
+				1,
+				1,
+				1,
+				1
+			}
 		})
-
-		expiry_panel:set_bottom(rewards_panel:top() - PANEL_PADDING)
-		expiry_panel:rect({
-			color = tweak_data.screen_colors.important_2:with_alpha(0.2)
-		})
-
-		self._expire_panel = expiry_panel
-
-		local expiry_time = expiry_panel:text({
-			align = "center",
-			blend_mode = "add",
-			halign = "center",
-			layer = 1,
-			name = "ExpiryTime",
-			text = "",
-			valign = "top",
-			vertical = "top",
-			font_size = small_font_size,
-			font = small_font,
-			color = tweak_data.screen_colors.important_2:with_alpha(0.3)
-		})
-
-		self._expire_timer = expiry_time
 	end
 
 	scroll:update_canvas_size()
 end
 
--- Lines 874-946
+-- Lines 1335-1423
 function CustomSafehouseGuiPageDaily:_update_daily_panel_size(new_width)
 	if not self._challenge_scroll or not alive(self._challenge_scroll:panel()) then
 		return
@@ -918,20 +1024,26 @@ function CustomSafehouseGuiPageDaily:_update_daily_panel_size(new_width)
 
 	local canvas = self._challenge_scroll:canvas()
 	local desc_text = canvas:child("DescText")
-	local global_text = canvas:child("GlobalText")
-	local objective_title = canvas:child("ObjectiveHeader")
-	local objective_text = canvas:child("ObjectiveText")
 
 	if new_width == desc_text:w() then
 		return
 	end
+
+	local global_text = canvas:child("GlobalText")
+	local objective_title = canvas:child("ObjectiveHeader")
+	local objective_text = canvas:child("ObjectiveText")
+	local progress_title = canvas:child("ProgressHeader")
+	local previous = desc_text or global_text or objective_title or objective_text or progress_title
 
 	if alive(desc_text) then
 		desc_text:set_w(new_width)
 
 		local _, _, _, h = desc_text:text_rect()
 
-		desc_text:set_h(h + 1)
+		desc_text:set_h(h)
+		desc_text:set_top(0)
+
+		previous = desc_text
 	end
 
 	if alive(global_text) then
@@ -940,7 +1052,9 @@ function CustomSafehouseGuiPageDaily:_update_daily_panel_size(new_width)
 		local _, _, _, h = global_text:text_rect()
 
 		global_text:set_h(h)
-		global_text:set_top(desc_text:bottom())
+		global_text:set_top(previous:bottom())
+
+		previous = global_text
 	end
 
 	if alive(objective_title) then
@@ -949,12 +1063,9 @@ function CustomSafehouseGuiPageDaily:_update_daily_panel_size(new_width)
 		local _, _, _, h = objective_title:text_rect()
 
 		objective_title:set_h(h)
+		objective_title:set_top(previous:bottom() + PANEL_PADDING)
 
-		if alive(global_text) then
-			objective_title:set_top(global_text:bottom() + PANEL_PADDING * 2)
-		else
-			objective_title:set_top(desc_text:bottom() + PANEL_PADDING * 2)
-		end
+		previous = objective_title
 	end
 
 	if alive(objective_text) then
@@ -962,30 +1073,36 @@ function CustomSafehouseGuiPageDaily:_update_daily_panel_size(new_width)
 
 		local _, _, _, h = objective_text:text_rect()
 
-		objective_text:set_h(h + 1)
-		objective_text:set_top(objective_title:bottom())
+		objective_text:set_h(h)
+		objective_text:set_top(previous:bottom())
+
+		previous = objective_text
+	end
+
+	if alive(progress_title) then
+		progress_title:set_w(new_width)
+
+		local _, _, _, h = progress_title:text_rect()
+
+		progress_title:set_h(h)
+		progress_title:set_top(previous:bottom() + PANEL_PADDING)
+
+		previous = progress_title
 	end
 
 	if self._progress_items then
-		local progress_title = canvas:child("ProgressHeader")
+		for idx, item in ipairs(self._progress_items) do
+			if item.panel and alive(item:panel()) then
+				item:set_w(new_width)
+				item:set_top(previous:bottom())
 
-		if alive(progress_title) then
-			progress_title:set_w(new_width)
-
-			local _, _, _, h = progress_title:text_rect()
-
-			progress_title:set_h(h)
-			progress_title:set_top(objective_text:bottom() + PANEL_PADDING * 2)
-
-			for idx, item in ipairs(self._progress_items) do
-				item:set_w(new_width - (self._challenge_scroll:is_scrollable() and PANEL_PADDING * 2 or 0))
-				item:set_top(idx == 1 and progress_title:bottom() or self._progress_items[idx - 1]:bottom())
+				previous = item
 			end
 		end
 	end
 end
 
--- Lines 948-953
+-- Lines 1425-1431
 function CustomSafehouseGuiPageDaily:complete_panel()
 	if not alive(self._complete_panel) then
 		self._complete_panel = self:challenge_panel():panel({})
@@ -994,7 +1111,7 @@ function CustomSafehouseGuiPageDaily:complete_panel()
 	return self._complete_panel
 end
 
--- Lines 956-1037
+-- Lines 1434-1515
 function CustomSafehouseGuiPageDaily:_setup_safehouse_daily_complete()
 	self._reward_buttons = {}
 
@@ -1085,7 +1202,7 @@ function CustomSafehouseGuiPageDaily:_setup_safehouse_daily_complete()
 	scroll:update_canvas_size()
 end
 
--- Lines 1039-1050
+-- Lines 1517-1527
 function CustomSafehouseGuiPageDaily:_set_selected(item)
 	if self._selected_item then
 		self._selected_item:set_selected(false)
@@ -1098,33 +1215,33 @@ function CustomSafehouseGuiPageDaily:_set_selected(item)
 	end
 end
 
--- Lines 1052-1067
+-- Lines 1529-1544
 function CustomSafehouseGuiPageDaily:_create_renew_timestamp_string_extended(timestamp)
 	local minutes = 59 - tonumber(Application:date("%M"))
 	local seconds = 59 - tonumber(Application:date("%S"))
 	local expire_string = ""
 
 	if timestamp >= 24 then
-		expire_string = managers.localization:text("menu_daily_renew_time_extended_with_days", {
+		expire_string = managers.localization:to_upper_text("menu_daily_renew_time_extended_with_days", {
 			days = math.floor(timestamp / 24),
 			hours = timestamp % 24,
 			minutes = minutes,
 			seconds = seconds
 		})
 	elseif timestamp >= 0 then
-		expire_string = managers.localization:text("menu_daily_renew_time_extended", {
+		expire_string = managers.localization:to_upper_text("menu_daily_renew_time_extended", {
 			hours = timestamp,
 			minutes = minutes,
 			seconds = seconds
 		})
 	else
-		expire_string = managers.localization:text("menu_daily_rewnew_soon")
+		expire_string = managers.localization:to_upper_text("menu_daily_rewnew_soon")
 	end
 
 	return expire_string
 end
 
--- Lines 1071-1086
+-- Lines 1548-1560
 function CustomSafehouseGuiPageDaily:update_renew_timer()
 	if alive(self._renew_timer) then
 		local challenge = managers.custom_safehouse:get_daily_challenge()
@@ -1137,7 +1254,7 @@ function CustomSafehouseGuiPageDaily:update_renew_timer()
 	end
 end
 
--- Lines 1088-1118
+-- Lines 1562-1593
 function CustomSafehouseGuiPageDaily:move_button(dir)
 	local current_button
 
@@ -1174,7 +1291,7 @@ function CustomSafehouseGuiPageDaily:move_button(dir)
 	self:_scroll_to_show(to_select._panel)
 end
 
--- Lines 1120-1135
+-- Lines 1595-1610
 function CustomSafehouseGuiPageDaily:_scroll_to_show(top_or_item, bottom)
 	local top
 
@@ -1194,7 +1311,7 @@ function CustomSafehouseGuiPageDaily:_scroll_to_show(top_or_item, bottom)
 	end
 end
 
--- Lines 1137-1169
+-- Lines 1612-1644
 function CustomSafehouseGuiPageDaily:move_reward_button(dir)
 	if not self._reward_buttons or #self._reward_buttons == 0 then
 		return
@@ -1232,7 +1349,7 @@ function CustomSafehouseGuiPageDaily:move_reward_button(dir)
 	self._reward_buttons[next_button]:set_selected(true)
 end
 
--- Lines 1171-1181
+-- Lines 1646-1656
 function CustomSafehouseGuiPageDaily:_update_controller(t, dt)
 	if managers.system_menu and managers.system_menu:is_active() then
 		return
@@ -1245,7 +1362,7 @@ function CustomSafehouseGuiPageDaily:_update_controller(t, dt)
 	end
 end
 
--- Lines 1183-1190
+-- Lines 1658-1665
 function CustomSafehouseGuiPageDaily:confirm_pressed()
 	for _, button in ipairs(self._side_panel_buttons) do
 		if button:is_selected() then
@@ -1256,38 +1373,36 @@ function CustomSafehouseGuiPageDaily:confirm_pressed()
 	end
 end
 
--- Lines 1192-1194
+-- Lines 1667-1669
 function CustomSafehouseGuiPageDaily:move_up()
 	self:move_button(-1)
 end
 
--- Lines 1196-1198
+-- Lines 1671-1673
 function CustomSafehouseGuiPageDaily:move_down()
 	self:move_button(1)
 end
 
--- Lines 1200-1202
+-- Lines 1675-1677
 function CustomSafehouseGuiPageDaily:move_left()
 	self:move_reward_button(-1)
 end
 
--- Lines 1204-1206
+-- Lines 1679-1681
 function CustomSafehouseGuiPageDaily:move_right()
 	self:move_reward_button(1)
 end
 
--- Lines 1208-1215
+-- Lines 1683-1689
 function CustomSafehouseGuiPageDaily:claim_reward()
-	for _, button in ipairs(self._reward_buttons) do
+	for i, button in ipairs(self._reward_buttons) do
 		if button:is_selected() then
 			button:trigger()
-
-			break
 		end
 	end
 end
 
--- Lines 1217-1282
+-- Lines 1691-1762
 function CustomSafehouseGuiPageDaily:update(t, dt)
 	if not self._active then
 		return
@@ -1303,8 +1418,10 @@ function CustomSafehouseGuiPageDaily:update(t, dt)
 
 	if self._challenge_scroll and alive(self._challenge_scroll:panel()) then
 		local is_safehouse_daily = self:is_safehouse_daily(self._current_challenge)
+		local is_safehouse_daily_completed = is_safehouse_daily and managers.custom_safehouse:has_completed_daily()
+		local is_normal_daily_completed = not is_safehouse_daily and self._challenges[self._current_challenge] and self._challenges[self._current_challenge].completed or false
 
-		if is_safehouse_daily and managers.custom_safehouse:has_completed_daily() or not is_safehouse_daily and self._challenges[self._current_challenge] and self._challenges[self._current_challenge].completed then
+		if is_safehouse_daily_completed or is_normal_daily_completed then
 			self:update_renew_timer()
 
 			if alive(self._expire_panel) then
@@ -1335,8 +1452,7 @@ function CustomSafehouseGuiPageDaily:update(t, dt)
 			end
 
 			if utf8.len(expire_string) > 0 then
-				self._expire_timer:set_text(expire_string)
-				self._expire_panel:set_visible(true)
+				self._expire_timer:set_text(utf8.to_upper(expire_string))
 			end
 		end
 	end
@@ -1344,14 +1460,14 @@ function CustomSafehouseGuiPageDaily:update(t, dt)
 	self:_update_animation(t, dt)
 end
 
--- Lines 1284-1290
+-- Lines 1764-1770
 function CustomSafehouseGuiPageDaily:_update_animation(t, dt)
 	if self._anim_state and self[self._anim_state] then
 		self[self._anim_state](self, t, dt)
 	end
 end
 
--- Lines 1292-1319
+-- Lines 1772-1797
 function CustomSafehouseGuiPageDaily:_update_hide_daily(t, dt)
 	if alive(self:daily_panel()) and alive(self:challenge_panel()) then
 		self._complete_t = (self._complete_t or 0) + dt
@@ -1385,7 +1501,7 @@ function CustomSafehouseGuiPageDaily:_update_hide_daily(t, dt)
 	end
 end
 
--- Lines 1321-1360
+-- Lines 1799-1842
 function CustomSafehouseGuiPageDaily:_update_show_complete(t, dt)
 	local title = self._challenge_scroll:canvas():child("DailyCompleteTitle")
 	local info = self._challenge_scroll:canvas():child("DailyCompleteInfo")
@@ -1426,18 +1542,18 @@ function CustomSafehouseGuiPageDaily:_update_show_complete(t, dt)
 	end
 end
 
--- Lines 1362-1364
+-- Lines 1844-1846
 function CustomSafehouseGuiPageDaily:set_animation_state(state)
 	self._anim_state = state
 end
 
--- Lines 1366-1369
+-- Lines 1848-1851
 function CustomSafehouseGuiPageDaily:finish_animation()
 	self:challenge_panel():set_h(self:daily_panel():h() - PANEL_PADDING * 2)
 	self:set_animation_state(nil)
 end
 
--- Lines 1373-1421
+-- Lines 1855-1906
 function CustomSafehouseGuiPageDaily:mouse_moved(button, x, y)
 	if not self._active then
 		return
@@ -1496,7 +1612,7 @@ function CustomSafehouseGuiPageDaily:mouse_moved(button, x, y)
 	end
 end
 
--- Lines 1423-1450
+-- Lines 1908-1936
 function CustomSafehouseGuiPageDaily:mouse_clicked(o, button, x, y)
 	if not self._active then
 		return
@@ -1527,7 +1643,7 @@ function CustomSafehouseGuiPageDaily:mouse_clicked(o, button, x, y)
 	end
 end
 
--- Lines 1452-1467
+-- Lines 1938-1954
 function CustomSafehouseGuiPageDaily:mouse_pressed(button, x, y)
 	if not self._active then
 		return
@@ -1546,7 +1662,7 @@ function CustomSafehouseGuiPageDaily:mouse_pressed(button, x, y)
 	end
 end
 
--- Lines 1469-1485
+-- Lines 1956-1974
 function CustomSafehouseGuiPageDaily:mouse_released(button, x, y)
 	if not self._active then
 		return
@@ -1567,7 +1683,7 @@ function CustomSafehouseGuiPageDaily:mouse_released(button, x, y)
 	end
 end
 
--- Lines 1487-1502
+-- Lines 1976-1992
 function CustomSafehouseGuiPageDaily:mouse_wheel_up(x, y)
 	if not self._active then
 		return
@@ -1586,7 +1702,7 @@ function CustomSafehouseGuiPageDaily:mouse_wheel_up(x, y)
 	end
 end
 
--- Lines 1504-1519
+-- Lines 1994-2009
 function CustomSafehouseGuiPageDaily:mouse_wheel_down(x, y)
 	if not self._active then
 		return
@@ -1605,7 +1721,7 @@ function CustomSafehouseGuiPageDaily:mouse_wheel_down(x, y)
 	end
 end
 
--- Lines 1521-1544
+-- Lines 2011-2044
 function CustomSafehouseGuiPageDaily:get_legend()
 	local legend = {}
 	local id = self._current_challenge
@@ -1634,16 +1750,24 @@ function CustomSafehouseGuiPageDaily:get_legend()
 end
 
 CustomSafehouseGuiRewardItem = CustomSafehouseGuiRewardItem or class(CustomSafehouseGuiItem)
+CustomSafehouseGuiRewardItem.ALPHA_IMG_FULL = 1
+CustomSafehouseGuiRewardItem.ALPHA_IMG_SELECTED = 0.75
+CustomSafehouseGuiRewardItem.ALPHA_NORMAL = 1
+CustomSafehouseGuiRewardItem.ALPHA_REWARDED = 0.75
+CustomSafehouseGuiRewardItem.ANIM_LIFT = 0.05
 
--- Lines 1550-1787
-function CustomSafehouseGuiRewardItem:init(daily_page, panel, order, reward_data, id, is_safehouse_daily)
+-- Lines 2058-2341
+function CustomSafehouseGuiRewardItem:init(daily_page, panel, order, challenge, reward_data, id, is_safehouse_daily)
 	self._daily_page = daily_page
+	self._challenge = challenge or {}
 	self._reward = reward_data or {}
 	self._order = order or 0
 	self._id = id
 	self._is_safehouse_daily = is_safehouse_daily or false
 
-	local texture_path, texture_rect, reward_string
+	local texture_path, texture_color, texture_rect, reward_string
+	local is_texture_path_preset = not not reward_data.texture_path
+	local is_resizing, is_rotating
 	local is_pattern = false
 	local is_material = false
 	local is_weapon = false
@@ -1656,10 +1780,10 @@ function CustomSafehouseGuiRewardItem:init(daily_page, panel, order, reward_data
 		})
 		self._is_safehouse_daily = true
 	elseif reward_data.choose_weapon_reward then
-		texture_path = "guis/textures/pd2/icon_modbox_df"
 		reward_string = managers.localization:text("menu_challenge_choose_weapon_mod")
+		texture_path = "guis/textures/pd2/icon_modbox_df"
 	elseif #reward_data > 0 then
-		texture_path = reward_data.texture_path or "guis/textures/pd2/icon_reward"
+		texture_path = reward_data.texture_path or "guis/dlcs/sj2/reward_icons/reward_icons_weapon_mod"
 		texture_rect = reward_data.texture_rect
 		reward_string = reward_data.name_s or managers.localization:text(reward_data.name_id or "menu_challenge_choose_reward")
 	elseif reward_data.type_items == "suit_variations" then
@@ -1709,9 +1833,12 @@ function CustomSafehouseGuiRewardItem:init(daily_page, panel, order, reward_data
 			64
 		}
 		reward_string = managers.localization:text(tweak_data.skilltree.specializations[reward_data.item_entry].name_id)
+		is_resizing = 0.65
 	elseif reward_data.item_entry then
 		local id = reward_data.item_entry
 		local category = reward_data.type_items
+
+		is_material = category == "materials"
 
 		if category == "upgrades" then
 			category = managers.upgrades:get_category(id)
@@ -1732,31 +1859,38 @@ function CustomSafehouseGuiRewardItem:init(daily_page, panel, order, reward_data
 			end
 
 			if category == "textures" then
-				texture_path = td.texture
-				reward_string = managers.localization:text(td.name_id)
+				texture_path = reward_data.texture_path or td.texture
+				reward_string = reward_data.name_s or managers.localization:text(reward_data.name_id or td.name_id)
 				is_pattern = true
 			elseif category == "cash" then
-				texture_path = "guis/textures/pd2/blackmarket/cash_drop"
+				texture_path = reward_data.texture_path or "guis/textures/pd2/blackmarket/cash_drop"
 				reward_string = managers.experience:cash_string(managers.money:get_loot_drop_cash_value(td.value_id))
 			elseif category == "xp" then
-				local amount = tweak_data:get_value("experience_manager", "loot_drop_value", reward_data.item_entry) or 0
+				local amount = managers.blackmarket:get_loot_drop_xp_value_scaled(td.value_id)
 
-				texture_path = "guis/textures/pd2/blackmarket/xp_drop"
+				texture_path = reward_data.texture_path or "guis/textures/pd2/blackmarket/xp_drop"
 				reward_string = amount .. " XP"
 			else
+				if category == "materials" then
+					is_resizing = 0.7
+				elseif category == "weapon_skins" or category == "gloves" or category == "weapon_mods" and tweak_data.weapon.factory.parts[id] and tweak_data.weapon.factory.parts[id].type and tweak_data.weapon.factory.parts[id].type == "charm" then
+					is_resizing = 1.2
+				end
+
 				if category == "weapon_mods" or category == "weapon_bonus" then
 					category = "mods"
 					is_weapon_mod = true
-				end
-
-				if category == "weapon" then
+				elseif category == "weapon" then
 					category = "weapons"
 					is_weapon = true
 				end
 
-				is_material = category == "materials"
-				texture_path = guis_catalog .. "textures/pd2/blackmarket/icons/" .. category .. "/" .. id
-				reward_string = managers.localization:text(td.name_id)
+				if not is_texture_path_preset and is_material then
+					texture_path, texture_color = managers.blackmarket:get_mask_materials_icon(id)
+				end
+
+				texture_path = texture_path or reward_data.texture_path or guis_catalog .. "textures/pd2/blackmarket/icons/" .. category .. "/" .. id
+				reward_string = reward_data.name_s or managers.localization:text(reward_data.name_id or td.name_id)
 			end
 		end
 	elseif reward_data.tango_weapon_part then
@@ -1768,13 +1902,7 @@ function CustomSafehouseGuiRewardItem:init(daily_page, panel, order, reward_data
 		w = REWARD_SIZE,
 		h = REWARD_SIZE
 	})
-
-	self._panel:set_x((self._order - 1) * REWARD_SIZE)
-
-	if reward_data.rewarded then
-		self._panel:set_alpha(0.5)
-	end
-
+	self._reward_string = reward_string
 	self._text = self._panel:text({
 		align = "center",
 		blend_mode = "add",
@@ -1788,7 +1916,7 @@ function CustomSafehouseGuiRewardItem:init(daily_page, panel, order, reward_data
 		font_size = small_font_size,
 		font = small_font,
 		color = tweak_data.screen_colors.title,
-		text = reward_string,
+		text = self._reward_string,
 		w = self._panel:w() - PANEL_PADDING,
 		h = small_font_size * 2
 	})
@@ -1801,7 +1929,8 @@ function CustomSafehouseGuiRewardItem:init(daily_page, panel, order, reward_data
 	self._image = self._panel:bitmap({
 		layer = 1,
 		texture = texture_path,
-		texture_rect = texture_rect
+		texture_rect = texture_rect,
+		color = texture_color
 	})
 
 	local ratio_w = self._image:w() / self._image:h()
@@ -1817,57 +1946,84 @@ function CustomSafehouseGuiRewardItem:init(daily_page, panel, order, reward_data
 
 	self._image:set_w(panel:h() * 0.8 * ratio_w)
 	self._image:set_h(panel:h() * 0.8 * ratio_h)
-	self._image:set_bottom(self._text:top() + PANEL_PADDING)
-	self._image:set_x(self._panel:w() * 0.5 - self._image:w() * 0.5)
 
-	if is_pattern then
-		self._image:set_render_template(Idstring("VertexColorTexturedPatterns"))
-		self._image:set_blend_mode("normal")
-	end
+	if not is_texture_path_preset then
+		if is_pattern then
+			self._image:set_render_template(Idstring("VertexColorTexturedPatterns"))
+			self._image:set_blend_mode("normal")
+		end
 
-	if is_material then
-		self._image:set_w(panel:h() * 0.7 * ratio_w)
-		self._image:set_h(panel:h() * 0.7 * ratio_h)
+		if is_resizing then
+			self._image:set_w(panel:h() * is_resizing * ratio_w)
+			self._image:set_h(panel:h() * is_resizing * ratio_h)
+		end
+
+		if is_rotating then
+			self._image:set_rotation(is_rotating)
+		end
 	end
 
 	self._image:set_center_y(self._panel:h() * 0.5)
+	self._image:set_center_x(self._panel:w() * 0.5)
+	self:chk_status()
+	self:set_active(true)
+end
 
-	local completed = self._is_safehouse_daily and managers.custom_safehouse:has_completed_daily() or managers.challenge:get_active_challenge(id) and managers.challenge:get_active_challenge(id).completed
+-- Lines 2343-2355
+function CustomSafehouseGuiRewardItem:chk_status()
+	print("[CustomSafehouseGuiRewardItem:chk_status]", inspect(self._challenge), inspect(self._reward))
 
-	completed = completed or managers.event_jobs:get_challenge(self._id) and managers.event_jobs:get_challenge(self._id).completed
-	completed = completed or managers.tango:get_challenge(self._id) and managers.tango:get_challenge(self._id).completed
-
-	for _, side_job_dlc in ipairs(managers.generic_side_jobs:side_jobs()) do
-		if side_job_dlc.manager:can_progress() then
-			completed = completed or side_job_dlc.manager:get_challenge(self._id) and side_job_dlc.manager:get_challenge(self._id).completed
-		end
+	if self._reward.rewarded or self._challenge.multi_choice_rewards and not self._reward.chosen_one then
+		self._panel:set_alpha(CustomSafehouseGuiRewardItem.ALPHA_REWARDED)
+	else
+		self._panel:set_alpha(CustomSafehouseGuiRewardItem.ALPHA_NORMAL)
 	end
 
-	if completed and not reward_data.rewarded then
-		-- Lines 1757-1763
-		local function glow_anim(o)
-			while true do
-				over(5, function(p)
-					o:set_alpha(math.abs(math.sin(p * 360)) * 0.6)
-				end)
-			end
-		end
+	self:chk_show_glow(self._challenge.completed)
+end
 
+-- Lines 2357-2422
+function CustomSafehouseGuiRewardItem:chk_show_glow(completed)
+	if not self._reward then
+		return
+	end
+
+	if completed and not self._reward.rewarded or self._reward.chosen_one then
 		local glow_size = math.min(self._panel:w(), self._panel:h()) * 1.5
 
-		self._glow = self._panel:bitmap({
+		self._glow = self._glow or self._panel:bitmap({
 			alpha = 0,
 			blend_mode = "add",
-			layer = -1,
 			rotation = 360,
 			texture = "guis/textures/pd2/hot_cold_glow",
 			w = glow_size,
-			h = glow_size,
-			color = tweak_data.screen_colors.challenge_completed_color
+			h = glow_size
 		})
 
 		self._glow:set_center(self._panel:w() * 0.5, self._panel:h() * 0.5)
-		self._glow:animate(glow_anim)
+
+		local glow_color
+
+		if not not self._reward.chosen_one then
+			glow_color = tweak_data.screen_colors.community_color
+		end
+
+		self._glow:set_color(glow_color or tweak_data.screen_colors.challenge_completed_color)
+
+		if not self._glowing then
+			-- Lines 2386-2392
+			local function glow_anim(o)
+				while true do
+					over(5, function(p)
+						o:set_alpha(math.abs(math.sin(p * 360)) * 0.6)
+					end)
+				end
+			end
+
+			self._glow:animate(glow_anim)
+
+			self._glowing = true
+		end
 
 		if not managers.menu:is_pc_controller() then
 			self._border = BoxGuiObject:new(self._panel, {
@@ -1881,45 +2037,79 @@ function CustomSafehouseGuiRewardItem:init(daily_page, panel, order, reward_data
 
 			self._border:hide()
 		end
-	end
+	elseif self._glow and self._glowing then
+		-- Lines 2408-2415
+		local function glow_fade_anim(o)
+			local starting_alpha = o:alpha()
+			local length = 2
 
-	self:set_active(true)
+			over(length, function(p)
+				o:set_alpha(math.lerp(starting_alpha, 0, p / length))
+			end)
+			o:set_alpha(0)
+		end
+
+		self._glow:stop()
+		self._glow:animate(glow_fade_anim)
+
+		self._glowing = false
+	end
 end
 
--- Lines 1789-1791
+-- Lines 2424-2426
 function CustomSafehouseGuiRewardItem:panel()
 	return self._panel
 end
 
--- Lines 1793-1801
+-- Lines 2428-2453
 function CustomSafehouseGuiRewardItem:refresh()
 	if managers.menu:is_pc_controller() then
 		self._text:set_visible(self._selected or self._reward.completed)
-		self._image:set_alpha(self._selected and 0.8 or 1)
+		self._image:set_alpha(self._selected and CustomSafehouseGuiRewardItem.ALPHA_IMG_SELECTED or CustomSafehouseGuiRewardItem.ALPHA_IMG_FULL)
 	else
 		self._text:set_visible(true)
-		self._image:set_alpha(0.8)
+		self._image:set_alpha(CustomSafehouseGuiRewardItem.ALPHA_IMG_FULL)
 	end
 end
 
--- Lines 1803-1805
+-- Lines 2455-2461
+function CustomSafehouseGuiRewardItem:set_selected(selected, ...)
+	CustomSafehouseGuiRewardItem.super.set_selected(self, selected, ...)
+
+	if self._border then
+		self._border:set_visible(selected)
+	end
+end
+
+-- Lines 2463-2465
 function CustomSafehouseGuiRewardItem:inside(x, y)
 	return self._panel:inside(x, y)
 end
 
--- Lines 1807-1892
+-- Lines 2467-2621
 function CustomSafehouseGuiRewardItem:trigger()
+	print("[CustomSafehouseGuiRewardItem] Trigger! Active:", self:is_active())
+
 	if self:is_active() then
+		print("[CustomSafehouseGuiRewardItem] Breakdown", inspect({
+			__ID = self._id,
+			_is_safehouse_daily = self._is_safehouse_daily,
+			has_rewarded_daily = managers.custom_safehouse:has_rewarded_daily(),
+			has_completed_daily = managers.custom_safehouse:has_completed_daily(),
+			is_tango = not not managers.tango:get_challenge(self._id),
+			active_challenge_comp = managers.challenge:get_active_challenge(self._id) and managers.challenge:get_active_challenge(self._id).completed or false
+		}))
+
 		if self._is_safehouse_daily and managers.custom_safehouse:has_completed_daily() and not managers.custom_safehouse:has_rewarded_daily() then
+			print("[CustomSafehouseGuiRewardItem] Trigger Safehouse Daily", self._id)
 			managers.menu_component:post_event("menu_skill_investment")
-			self._glow:stop()
-			self._glow:set_alpha(0)
 			self:set_active(false)
 			managers.custom_safehouse:reward_daily()
 			SimpleGUIEffectSpewer.claim_daily_reward(self._image:center_x(), self._image:center_y(), self._panel)
 			self._daily_page:set_animation_state("_update_hide_daily")
 		elseif managers.challenge:get_active_challenge(self._id) and managers.challenge:get_active_challenge(self._id).completed then
 			if managers.challenge:is_choose_weapon_unrewarded(self._id, nil, self._order) then
+				print("[CustomSafehouseGuiRewardItem] Trigger Challenge:A", self._id)
 				managers.menu:open_node("choose_weapon_reward_safehouse", {
 					{
 						reward_data = {
@@ -1931,10 +2121,10 @@ function CustomSafehouseGuiRewardItem:trigger()
 			else
 				local reward = managers.challenge:on_give_reward(self._id, nil, self._order)
 
+				print("[CustomSafehouseGuiRewardItem] Trigger Challenge:B", self._id, reward and inspect(reward) or "NIL REWARD")
+
 				if reward then
 					managers.menu_component:post_event("menu_skill_investment")
-					self._glow:stop()
-					self._glow:set_alpha(0)
 					self:set_active(false)
 
 					if reward.choose_weapon_reward then
@@ -1948,53 +2138,42 @@ function CustomSafehouseGuiRewardItem:trigger()
 				end
 			end
 		elseif managers.event_jobs:get_challenge(self._id) and managers.event_jobs:get_challenge(self._id).completed and not managers.event_jobs:get_challenge(self._id).rewarded and not managers.event_jobs:has_already_claimed_reward(self._id, self._order) then
+			print("[CustomSafehouseGuiRewardItem] Trigger Event Challenge", self._id)
 			managers.menu_component:post_event("menu_skill_investment")
-			self._glow:stop()
-			self._glow:set_alpha(0)
 			self:set_active(false)
 			managers.event_jobs:claim_reward(self._id, self._order)
 			self._daily_page:select_challenge(self._id)
 		elseif managers.tango:get_challenge(self._id) and managers.tango:get_challenge(self._id).completed and not managers.tango:get_challenge(self._id).rewarded and not managers.tango:has_already_claimed_reward(self._id, self._order) then
+			print("[CustomSafehouseGuiRewardItem] Trigger Tango Challenge", self._id)
 			managers.menu_component:post_event("menu_skill_investment")
-			self._glow:stop()
-			self._glow:set_alpha(0)
 			self:set_active(false)
 			managers.tango:claim_reward(self._id, self._order)
 			self._daily_page:select_challenge(self._id)
 		else
+			local played_sound = false
+
 			for _, side_job_dlc in ipairs(managers.generic_side_jobs:side_jobs()) do
 				local challenge = side_job_dlc.manager:get_challenge(self._id)
 
 				if challenge then
+					print("[CustomSafehouseGuiRewardItem] Trigger Side Job Challenge", self._id, inspect(challenge))
+
 					if challenge.completed and not challenge.rewarded and not side_job_dlc.manager:has_already_claimed_reward(self._id, self._order) then
 						managers.menu_component:post_event("menu_skill_investment")
-						self._glow:stop()
-						self._glow:set_alpha(0)
 						self:set_active(false)
 						side_job_dlc.manager:claim_reward(self._id, self._order)
 						self._daily_page:select_challenge(self._id)
 					end
 
 					break
+				elseif not played_sound then
+					played_sound = true
+
+					managers.menu_component:post_event("menu_error")
 				end
 			end
 		end
-
-		self._daily_page:_update_buttons()
 	end
-end
 
--- Lines 1894-1906
-function CustomSafehouseGuiRewardItem:set_selected(selected, ...)
-	CustomSafehouseGuiRewardItem.super.set_selected(self, selected, ...)
-
-	if self._border then
-		self._border:set_visible(selected)
-
-		if not selected then
-			self._panel:set_alpha(0.5)
-		else
-			self._panel:set_alpha(1)
-		end
-	end
+	self._daily_page:_update_buttons()
 end

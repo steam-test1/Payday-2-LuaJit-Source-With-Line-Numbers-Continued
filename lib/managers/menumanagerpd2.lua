@@ -288,36 +288,41 @@ function MenuCallbackHandler:got_new_lootdrop()
 	return managers.blackmarket and managers.blackmarket:got_any_new_drop()
 end
 
--- Lines 298-300
+-- Lines 297-299
+function MenuCallbackHandler:got_any_mod_update()
+	return managers.modworkshop and managers.modworkshop:got_any_mod_update()
+end
+
+-- Lines 302-304
 function MenuCallbackHandler:is_new_player_story_glow()
 	return managers.experience:current_level() <= tweak_data.story.main_menu_glow_level_limit and not (managers.experience:current_rank() > 0)
 end
 
--- Lines 303-306
+-- Lines 307-310
 function MenuCallbackHandler:not_completed_all_story_assignments()
 	local current = managers.story:current_mission() or {}
 
 	return not current.last_mission or not current.rewarded
 end
 
--- Lines 308-311
+-- Lines 312-315
 function MenuCallbackHandler:got_completed_story_mission()
 	local current = managers.story:current_mission() or {}
 
 	return current.completed and not current.rewarded
 end
 
--- Lines 315-317
+-- Lines 319-321
 function MenuCallbackHandler:show_leakedrecording()
 	return true
 end
 
--- Lines 319-321
+-- Lines 323-325
 function MenuCallbackHandler:show_leakedrecording_glow()
 	return false
 end
 
--- Lines 325-346
+-- Lines 329-350
 function MenuCallbackHandler:show_side_job_menu_icon()
 	local all_challenges = {}
 
@@ -342,37 +347,37 @@ function MenuCallbackHandler:show_side_job_menu_icon()
 	end
 end
 
--- Lines 350-352
+-- Lines 354-356
 function MenuCallbackHandler:show_custom_safehouse_menu_icon()
 	return managers.custom_safehouse:is_daily_new() or managers.custom_safehouse:has_completed_daily() and not managers.custom_safehouse:has_rewarded_daily()
 end
 
--- Lines 354-356
+-- Lines 358-360
 function MenuCallbackHandler:close_custom_safehouse_menu()
 	managers.custom_safehouse:disable_in_game_menu()
 end
 
--- Lines 358-363
+-- Lines 362-367
 function MenuCallbackHandler:should_show_old_safehouse()
 	return not managers.custom_safehouse:unlocked()
 end
 
--- Lines 366-368
+-- Lines 370-372
 function MenuCallbackHandler:got_new_content_update()
 	return false
 end
 
--- Lines 370-372
+-- Lines 374-376
 function MenuCallbackHandler:got_new_fav_videos()
 	return false
 end
 
--- Lines 374-376
+-- Lines 378-380
 function MenuCallbackHandler:not_got_new_content_update()
 	return not self:got_new_content_update()
 end
 
--- Lines 378-380
+-- Lines 382-384
 function MenuCallbackHandler:do_content_lootdrop(node)
 	managers.menu:open_node("crimenet_contract_casino_lootdrop", {
 		increase_infamous = false,
@@ -380,7 +385,7 @@ function MenuCallbackHandler:do_content_lootdrop(node)
 	})
 end
 
--- Lines 382-387
+-- Lines 386-391
 function MenuCallbackHandler:test_clicked_weapon(item)
 	if not item:parameter("customize") then
 		managers.menu_scene:clicked_blackmarket_item()
@@ -390,7 +395,7 @@ function MenuCallbackHandler:test_clicked_weapon(item)
 	end
 end
 
--- Lines 389-394
+-- Lines 393-398
 function MenuCallbackHandler:buy_weapon(item)
 	local name = managers.localization:text(tweak_data.weapon[item:parameter("weapon_id")].name_id)
 	local cost = 50000
@@ -404,7 +409,7 @@ function MenuCallbackHandler:buy_weapon(item)
 	}, name, "$" .. cost)
 end
 
--- Lines 396-407
+-- Lines 400-411
 function MenuCallbackHandler:on_buy_weapon_yes(params)
 	Global.blackmarket_manager.weapons[params.item:parameter("weapon_id")].owned = true
 	params.item:parameter("parent_item"):parameters().owned = true
@@ -413,7 +418,7 @@ function MenuCallbackHandler:on_buy_weapon_yes(params)
 	params.item:parameters().parent_item:on_buy(params.item:parameters().gui_node)
 end
 
--- Lines 409-421
+-- Lines 413-425
 function MenuCallbackHandler:equip_weapon(item)
 	Global.player_manager.kit.weapon_slots[item:parameter("weapon_slot")] = item:parameter("weapon_id")
 
@@ -424,7 +429,7 @@ function MenuCallbackHandler:equip_weapon(item)
 	end
 end
 
--- Lines 423-433
+-- Lines 427-437
 function MenuCallbackHandler:repair_weapon(item)
 	if item:_at_max_condition() then
 		return
@@ -442,7 +447,7 @@ function MenuCallbackHandler:repair_weapon(item)
 	}, name, "$" .. cost)
 end
 
--- Lines 435-440
+-- Lines 439-444
 function MenuCallbackHandler:on_repair_yes(params)
 	Global.blackmarket_manager.weapons[params.item:parameters().weapon_id].condition = params.item:_max_condition()
 
@@ -450,27 +455,27 @@ function MenuCallbackHandler:on_repair_yes(params)
 	self:test_clicked_weapon(params.item:parameters().parent_item)
 end
 
--- Lines 442-445
+-- Lines 446-449
 function MenuCallbackHandler:clicked_weapon_upgrade_type(item)
 	managers.menu_scene:clicked_weapon_upgrade_type(item:parameters().name)
 end
 
--- Lines 447-450
+-- Lines 451-454
 function MenuCallbackHandler:can_buy_weapon_upgrade(item)
 	return not self:owns_weapon_upgrade(item)
 end
 
--- Lines 452-454
+-- Lines 456-458
 function MenuCallbackHandler:owns_weapon_upgrade(item)
 	return Global.blackmarket_manager.weapon_upgrades[item:parameter("weapon_id")][item:parameter("weapon_upgrade")].owned
 end
 
--- Lines 456-458
+-- Lines 460-462
 function MenuCallbackHandler:buy_weapon_upgrades(item)
 	return
 end
 
--- Lines 460-468
+-- Lines 464-472
 function MenuCallbackHandler:_on_buy_weapon_upgrade_yes(params)
 	Global.blackmarket_manager.weapon_upgrades[params.item:parameter("weapon_id")][params.item:parameter("weapon_upgrade")].owned = true
 	params.item:parameter("parent_item"):parameters().owned = true
@@ -479,7 +484,7 @@ function MenuCallbackHandler:_on_buy_weapon_upgrade_yes(params)
 	params.item:parameters().parent_item:on_buy(params.item:parameters().gui_node)
 end
 
--- Lines 471-486
+-- Lines 475-490
 function MenuCallbackHandler:clicked_customize_character_category(item)
 	local name = item:name()
 
@@ -498,7 +503,7 @@ function MenuCallbackHandler:clicked_customize_character_category(item)
 	managers.menu_scene:clicked_customize_character_category()
 end
 
--- Lines 488-495
+-- Lines 492-499
 function MenuCallbackHandler:test_clicked_mask(item)
 	if not item:parameter("customize") then
 		managers.menu_scene:clicked_blackmarket_item()
@@ -508,17 +513,17 @@ function MenuCallbackHandler:test_clicked_mask(item)
 	managers.menu_scene:spawn_mask(item:parameter("mask_id"))
 end
 
--- Lines 497-499
+-- Lines 501-503
 function MenuCallbackHandler:can_buy_mask(item)
 	return not self:owns_mask(item)
 end
 
--- Lines 501-503
+-- Lines 505-507
 function MenuCallbackHandler:owns_mask(item)
 	return Global.blackmarket_manager.masks[item:parameter("mask_id")].owned
 end
 
--- Lines 505-520
+-- Lines 509-524
 function MenuCallbackHandler:equip_mask(item)
 	local mask_id = item:parameter("mask_id")
 
@@ -527,7 +532,7 @@ function MenuCallbackHandler:equip_mask(item)
 	self:_update_outfit_information()
 end
 
--- Lines 522-561
+-- Lines 526-565
 function MenuCallbackHandler:_update_outfit_information()
 	if Global.block_update_outfit_information then
 		return
@@ -574,7 +579,7 @@ function MenuCallbackHandler:_update_outfit_information()
 	end
 end
 
--- Lines 563-569
+-- Lines 567-573
 function MenuCallbackHandler:buy_mask(item)
 	local name = managers.localization:text(tweak_data.blackmarket.masks[item:parameter("mask_id")].name_id)
 	local cost = 10000
@@ -588,7 +593,7 @@ function MenuCallbackHandler:buy_mask(item)
 	}, name, "$" .. cost)
 end
 
--- Lines 571-577
+-- Lines 575-581
 function MenuCallbackHandler:_on_buy_mask_yes(params)
 	Global.blackmarket_manager.masks[params.item:parameter("mask_id")].owned = true
 	params.item:parameter("parent_item"):parameters().owned = true
@@ -597,17 +602,17 @@ function MenuCallbackHandler:_on_buy_mask_yes(params)
 	params.item:parameters().parent_item:on_buy(params.item:parameters().gui_node)
 end
 
--- Lines 579-581
+-- Lines 583-585
 function MenuCallbackHandler:leave_character_customization()
 	self:leave_blackmarket()
 end
 
--- Lines 584-586
+-- Lines 588-590
 function MenuCallbackHandler:clicked_character(item)
 	print("MenuCallbackHandler:clicked_character", item)
 end
 
--- Lines 588-600
+-- Lines 592-604
 function MenuCallbackHandler:equip_character(item)
 	local character_id = item:parameter("character_id")
 
@@ -624,17 +629,17 @@ function MenuCallbackHandler:equip_character(item)
 	self:_update_outfit_information()
 end
 
--- Lines 602-604
+-- Lines 606-608
 function MenuCallbackHandler:can_buy_character(item)
 	return not self:owns_character(item)
 end
 
--- Lines 606-608
+-- Lines 610-612
 function MenuCallbackHandler:owns_character(item)
 	return Global.blackmarket_manager.characters[item:parameter("character_id")].owned
 end
 
--- Lines 610-616
+-- Lines 614-620
 function MenuCallbackHandler:buy_character(item)
 	local name = managers.localization:text(tweak_data.blackmarket.characters[item:parameter("character_id")].name_id)
 	local cost = 10000
@@ -648,7 +653,7 @@ function MenuCallbackHandler:buy_character(item)
 	}, name, "$" .. cost)
 end
 
--- Lines 618-624
+-- Lines 622-628
 function MenuCallbackHandler:_on_buy_character_yes(params)
 	Global.blackmarket_manager.characters[params.item:parameter("character_id")].owned = true
 	params.item:parameter("parent_item"):parameters().owned = true
@@ -657,7 +662,7 @@ function MenuCallbackHandler:_on_buy_character_yes(params)
 	params.item:parameters().parent_item:on_buy(params.item:parameters().gui_node)
 end
 
--- Lines 627-635
+-- Lines 631-639
 function MenuCallbackHandler:test_clicked_armor(item)
 	managers.menu_component:close_weapon_box()
 
@@ -666,17 +671,17 @@ function MenuCallbackHandler:test_clicked_armor(item)
 	end
 end
 
--- Lines 637-639
+-- Lines 641-643
 function MenuCallbackHandler:can_buy_armor(item)
 	return not self:owns_armor(item)
 end
 
--- Lines 641-643
+-- Lines 645-647
 function MenuCallbackHandler:owns_armor(item)
 	return Global.blackmarket_manager.armors[item:parameter("armor_id")].owned
 end
 
--- Lines 645-651
+-- Lines 649-655
 function MenuCallbackHandler:buy_armor(item)
 	local name = managers.localization:text(tweak_data.blackmarket.armors[item:parameter("armor_id")].name_id)
 	local cost = 20000
@@ -690,7 +695,7 @@ function MenuCallbackHandler:buy_armor(item)
 	}, name, "$" .. cost)
 end
 
--- Lines 653-659
+-- Lines 657-663
 function MenuCallbackHandler:_on_buy_armor_yes(params)
 	Global.blackmarket_manager.armors[params.item:parameter("armor_id")].owned = true
 	params.item:parameter("parent_item"):parameters().owned = true
@@ -699,7 +704,7 @@ function MenuCallbackHandler:_on_buy_armor_yes(params)
 	params.item:parameters().parent_item:on_buy(params.item:parameters().gui_node)
 end
 
--- Lines 661-673
+-- Lines 665-677
 function MenuCallbackHandler:equip_armor(item)
 	local armor_id = item:parameter("armor_id")
 
@@ -716,7 +721,7 @@ function MenuCallbackHandler:equip_armor(item)
 	self:_update_outfit_information()
 end
 
--- Lines 675-687
+-- Lines 679-691
 function MenuCallbackHandler:repair_armor(item)
 	if item:_at_max_condition() then
 		return
@@ -735,14 +740,14 @@ function MenuCallbackHandler:repair_armor(item)
 	}, name, "$" .. cost)
 end
 
--- Lines 689-697
+-- Lines 693-701
 function MenuCallbackHandler:on_repair_armor_yes(params)
 	Global.blackmarket_manager.armors[params.item:parameters().armor_id].condition = params.item:_max_condition()
 
 	params.item:dirty()
 end
 
--- Lines 763-768
+-- Lines 767-772
 function MenuCallbackHandler:stage_success()
 	if not managers.job:has_active_job() then
 		return true
@@ -751,47 +756,47 @@ function MenuCallbackHandler:stage_success()
 	return managers.job:stage_success()
 end
 
--- Lines 770-772
+-- Lines 774-776
 function MenuCallbackHandler:stage_not_success()
 	return not self:stage_success()
 end
 
--- Lines 774-776
+-- Lines 778-780
 function MenuCallbackHandler:is_job_finished()
 	return managers.job:is_job_finished()
 end
 
--- Lines 778-780
+-- Lines 782-784
 function MenuCallbackHandler:is_job_not_finished()
 	return not self:is_job_finished()
 end
 
--- Lines 782-784
+-- Lines 786-788
 function MenuCallbackHandler:got_job()
 	return managers.job:has_active_job()
 end
 
--- Lines 786-788
+-- Lines 790-792
 function MenuCallbackHandler:got_no_job()
 	return not self:got_job()
 end
 
--- Lines 791-794
+-- Lines 795-798
 function MenuCallbackHandler:start_safe_test_overkill()
 	return
 end
 
--- Lines 796-798
+-- Lines 800-802
 function MenuCallbackHandler:start_safe_test_event_01()
 	managers.menu_scene:_test_start_open_economy_safe("event_01")
 end
 
--- Lines 800-802
+-- Lines 804-806
 function MenuCallbackHandler:start_safe_test_weapon_01()
 	managers.menu_scene:_test_start_open_economy_safe("weapon_01")
 end
 
--- Lines 804-809
+-- Lines 808-813
 function MenuCallbackHandler:start_safe_test_random()
 	local safe_names = table.map_keys(tweak_data.economy.safes)
 
@@ -802,7 +807,7 @@ function MenuCallbackHandler:start_safe_test_random()
 	managers.menu_scene:_test_start_open_economy_safe(safe_name)
 end
 
--- Lines 811-817
+-- Lines 815-821
 function MenuCallbackHandler:reset_safe_scene()
 	if not managers.menu:cash_safe_scene_done() then
 		return true
@@ -812,14 +817,14 @@ function MenuCallbackHandler:reset_safe_scene()
 	managers.menu_scene:reset_economy_safe()
 end
 
--- Lines 819-821
+-- Lines 823-825
 function MenuCallbackHandler:is_cash_safe_back_visible()
 	return managers.menu:cash_safe_scene_done()
 end
 
 MenuComponentInitiator = MenuComponentInitiator or class()
 
--- Lines 831-841
+-- Lines 835-845
 function MenuComponentInitiator:modify_node(original_node, data)
 	local node = deep_clone(original_node)
 
@@ -834,7 +839,7 @@ end
 
 MenuLoadoutInitiator = MenuLoadoutInitiator or class()
 
--- Lines 846-853
+-- Lines 850-857
 function MenuLoadoutInitiator:modify_node(original_node, data)
 	local node = deep_clone(original_node)
 
@@ -846,7 +851,7 @@ end
 
 MenuCrimeNetInitiator = MenuCrimeNetInitiator or class()
 
--- Lines 858-864
+-- Lines 862-868
 function MenuCrimeNetInitiator:modify_node(node)
 	local new_node = deep_clone(node)
 
@@ -855,7 +860,7 @@ function MenuCrimeNetInitiator:modify_node(node)
 	return new_node
 end
 
--- Lines 866-957
+-- Lines 870-961
 function MenuCrimeNetInitiator:refresh_node(node)
 	do return node end
 
@@ -949,7 +954,7 @@ function MenuCrimeNetInitiator:refresh_node(node)
 	return node
 end
 
--- Lines 1065-1076
+-- Lines 1069-1080
 function MenuManager:show_repair_weapon(params, weapon, cost)
 	local dialog_data = {}
 
@@ -975,7 +980,7 @@ function MenuManager:show_repair_weapon(params, weapon, cost)
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 1078-1089
+-- Lines 1082-1093
 function MenuManager:show_buy_weapon(params, weapon, cost)
 	local dialog_data = {}
 
@@ -1001,41 +1006,41 @@ function MenuManager:show_buy_weapon(params, weapon, cost)
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 1093-1095
+-- Lines 1097-1099
 function MenuCallbackHandler:on_visit_crimefest_challenges()
 	managers.network.account:overlay_activate("url", tweak_data.gui.crimefest_challenges_webpage)
 end
 
--- Lines 1100-1102
+-- Lines 1104-1106
 function MenuCallbackHandler:got_new_steam_lootdrop(item)
 	return managers.blackmarket:has_new_tradable_items()
 end
 
--- Lines 1104-1106
+-- Lines 1108-1110
 function MenuCallbackHandler:leave_steam_inventory(item)
 	MenuCallbackHandler:_leave_blackmarket()
 end
 
--- Lines 1110-1114
+-- Lines 1114-1118
 function MenuCallbackHandler:can_toggle_chat()
 	local input = managers.menu:active_menu() and managers.menu:active_menu().input
 
 	return not input or input.can_toggle_chat and input:can_toggle_chat()
 end
 
--- Lines 1119-1121
+-- Lines 1123-1125
 function MenuCallbackHandler:on_visit_fbi_files()
 	managers.network.account:overlay_activate("url", tweak_data.gui.fbi_files_webpage)
 end
 
--- Lines 1123-1127
+-- Lines 1127-1131
 function MenuCallbackHandler:on_visit_fbi_files_suspect(item)
 	if item then
 		managers.network.account:overlay_activate("url", tweak_data.gui.fbi_files_webpage .. (item and "/suspect/" .. item:name() .. "/" or ""))
 	end
 end
 
--- Lines 1130-1139
+-- Lines 1134-1143
 function MenuCallbackHandler:on_add_user_socialhub(item)
 	managers.menu:show_socialhub_action_dialog({
 		action = "add",
@@ -1052,7 +1057,7 @@ function MenuCallbackHandler:on_add_user_socialhub(item)
 	})
 end
 
--- Lines 1141-1149
+-- Lines 1145-1153
 function MenuCallbackHandler:on_block_user_socialhub(item)
 	managers.menu:show_socialhub_action_dialog({
 		action = "block",
@@ -1069,7 +1074,7 @@ function MenuCallbackHandler:on_block_user_socialhub(item)
 	})
 end
 
--- Lines 1151-1159
+-- Lines 1155-1163
 function MenuCallbackHandler:on_remove_user_socialhub(item)
 	managers.menu:show_socialhub_action_dialog({
 		action = "remove",
@@ -1088,7 +1093,7 @@ end
 
 FbiFilesInitiator = FbiFilesInitiator or class()
 
--- Lines 1164-1228
+-- Lines 1168-1232
 function FbiFilesInitiator:modify_node(node, up)
 	node:clean_items()
 
@@ -1156,14 +1161,14 @@ function FbiFilesInitiator:modify_node(node, up)
 	return node
 end
 
--- Lines 1230-1232
+-- Lines 1234-1236
 function FbiFilesInitiator:refresh_node(node)
 	return self:modify_node(node)
 end
 
 PlayerListInitiator = PlayerListInitiator or class(MenuInitiatorBase)
 
--- Lines 1239-1260
+-- Lines 1243-1264
 function PlayerListInitiator:get_peer_name(peer)
 	if not peer then
 		return "No peer"
@@ -1188,7 +1193,7 @@ function PlayerListInitiator:get_peer_name(peer)
 	return name, color_ranges
 end
 
--- Lines 1262-1285
+-- Lines 1266-1289
 function PlayerListInitiator:add_peer_item(node, peer)
 	local rank = managers.network:session():local_peer() and managers.experience:current_rank() or peer:rank()
 	local texture, texture_rect = managers.experience:rank_icon_data(rank)
@@ -1212,7 +1217,7 @@ function PlayerListInitiator:add_peer_item(node, peer)
 	node:add_item(new_item)
 end
 
--- Lines 1287-1316
+-- Lines 1291-1320
 function PlayerListInitiator:modify_node(node, up)
 	node:clean_items()
 
@@ -1241,12 +1246,12 @@ function PlayerListInitiator:modify_node(node, up)
 	return node
 end
 
--- Lines 1318-1320
+-- Lines 1322-1324
 function PlayerListInitiator:refresh_node(node)
 	return self:modify_node(node)
 end
 
--- Lines 1322-1326
+-- Lines 1326-1330
 function MenuCallbackHandler:on_player_list_inspect_peer(item, node)
 	if item then
 		managers.menu:open_node("inspect_player", {
@@ -1257,7 +1262,7 @@ end
 
 InspectPlayerInitiator = InspectPlayerInitiator or class(MenuInitiatorBase)
 
--- Lines 1332-1505
+-- Lines 1336-1509
 function InspectPlayerInitiator:modify_node(node, inspect_peer)
 	node:clean_items()
 
@@ -1310,7 +1315,7 @@ function InspectPlayerInitiator:modify_node(node, inspect_peer)
 			node:add_item(new_item)
 		end
 
-		-- Lines 1391-1393
+		-- Lines 1395-1397
 		local function get_identifier(peer)
 			return IS_PC and peer:account_id() or peer:name()
 		end
@@ -1423,12 +1428,12 @@ function InspectPlayerInitiator:modify_node(node, inspect_peer)
 	return node
 end
 
--- Lines 1507-1509
+-- Lines 1511-1513
 function InspectPlayerInitiator:refresh_node(node)
 	return self:modify_node(node)
 end
 
--- Lines 1511-1518
+-- Lines 1515-1522
 function MenuCallbackHandler:inspect_mod(item)
 	local mod_name = item:parameters().mod_id
 
@@ -1439,7 +1444,7 @@ function MenuCallbackHandler:inspect_mod(item)
 	end
 end
 
--- Lines 1521-1542
+-- Lines 1525-1546
 function MenuCallbackHandler:kick_ban_player(item)
 	local dialog_data = {}
 
@@ -1465,7 +1470,7 @@ function MenuCallbackHandler:kick_ban_player(item)
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 1544-1555
+-- Lines 1548-1559
 function MenuCallbackHandler:_kick_ban_player_confirm(item)
 	local peer = item:parameters().peer
 
@@ -1483,7 +1488,7 @@ end
 
 MenuChooseWeaponCosmeticInitiator = MenuChooseWeaponCosmeticInitiator or class(MenuInitiatorBase)
 
--- Lines 1564-1592
+-- Lines 1568-1596
 function MenuChooseWeaponCosmeticInitiator:modify_node(original_node, data)
 	local node = deep_clone(original_node)
 
@@ -1520,7 +1525,7 @@ function MenuChooseWeaponCosmeticInitiator:modify_node(original_node, data)
 	return node
 end
 
--- Lines 1594-1612
+-- Lines 1598-1616
 function MenuChooseWeaponCosmeticInitiator:add_back_button(node)
 	node:delete_item("back")
 
@@ -1543,7 +1548,7 @@ end
 
 MenuOpenContainerInitiator = MenuOpenContainerInitiator or class(MenuInitiatorBase)
 
--- Lines 1619-1634
+-- Lines 1623-1638
 function MenuOpenContainerInitiator:modify_node(original_node, data)
 	local node = deep_clone(original_node)
 
@@ -1555,14 +1560,14 @@ function MenuOpenContainerInitiator:modify_node(original_node, data)
 	return node
 end
 
--- Lines 1636-1639
+-- Lines 1640-1643
 function MenuOpenContainerInitiator:refresh_node(node)
 	self:update_node(node)
 
 	return node
 end
 
--- Lines 1641-1646
+-- Lines 1645-1650
 function MenuOpenContainerInitiator:update_node(node)
 	local item = node:item("open_container")
 
@@ -1571,7 +1576,7 @@ function MenuOpenContainerInitiator:update_node(node)
 	end
 end
 
--- Lines 1649-1656
+-- Lines 1653-1660
 function MenuCallbackHandler:have_no_drills_for_container(item)
 	if not managers.menu:active_menu() or not managers.menu:active_menu().logic:selected_node() then
 		return false
@@ -1582,7 +1587,7 @@ function MenuCallbackHandler:have_no_drills_for_container(item)
 	return true
 end
 
--- Lines 1658-1673
+-- Lines 1662-1677
 function MenuCallbackHandler:can_buy_drill(item)
 	if not managers.menu:active_menu() or not managers.menu:active_menu().logic:selected_node() then
 		return false
@@ -1603,7 +1608,7 @@ function MenuCallbackHandler:can_buy_drill(item)
 	return not not tweak_data.economy.drills[drill].price and not not tweak_data.economy.drills[drill].def_id
 end
 
--- Lines 1675-1688
+-- Lines 1679-1692
 function MenuCallbackHandler:have_safe_and_drill_for_container(data)
 	if not data then
 		return
@@ -1618,7 +1623,7 @@ function MenuCallbackHandler:have_safe_and_drill_for_container(data)
 	return have_drill and have_safe
 end
 
--- Lines 1690-1713
+-- Lines 1694-1717
 function MenuCallbackHandler:steam_buy_drill(item, data)
 	local node = managers.menu:active_menu() and managers.menu:active_menu().logic:selected_node()
 	local quantity_item = node:item("buy_quantity")
@@ -1644,7 +1649,7 @@ function MenuCallbackHandler:steam_buy_drill(item, data)
 	end
 end
 
--- Lines 1715-1736
+-- Lines 1719-1740
 function MenuCallbackHandler:steam_buy_safe_from_community(item, data)
 	local node = managers.menu:active_menu() and managers.menu:active_menu().logic:selected_node()
 	local quantity_item = node:item("buy_quantity")
@@ -1669,7 +1674,7 @@ function MenuCallbackHandler:steam_buy_safe_from_community(item, data)
 	end
 end
 
--- Lines 1738-1763
+-- Lines 1742-1767
 function MenuCallbackHandler:steam_find_item_from_community(item, data)
 	local node = managers.menu:active_menu() and managers.menu:active_menu().logic:selected_node()
 	local quantity_item = node:item("buy_quantity")
@@ -1700,7 +1705,7 @@ function MenuCallbackHandler:steam_find_item_from_community(item, data)
 	end
 end
 
--- Lines 1765-1776
+-- Lines 1769-1780
 function MenuCallbackHandler:steam_sell_item(item)
 	local steam_id = Steam:userid()
 	local instance_id = item.instance_id
@@ -1716,7 +1721,7 @@ function MenuCallbackHandler:steam_sell_item(item)
 	end
 end
 
--- Lines 1808-1813
+-- Lines 1812-1817
 function MenuCallbackHandler:on_steam_transaction_over(canceled)
 	print("[MenuCallbackHandler] on_steam_transaction_over", canceled)
 	managers.network.account:remove_overlay_listener("steam_transaction_tradable_item")
@@ -1724,7 +1729,7 @@ function MenuCallbackHandler:on_steam_transaction_over(canceled)
 	managers.system_menu:close("buy_tradable_item")
 end
 
--- Lines 1815-1858
+-- Lines 1819-1862
 function MenuCallbackHandler:steam_open_container(item)
 	if not managers.menu:active_menu() or not managers.menu:active_menu().logic:selected_node() then
 		return false
@@ -1739,7 +1744,7 @@ function MenuCallbackHandler:steam_open_container(item)
 	local safe_entry = data.safe
 	local safe_tweak = tweak_data.economy.safes[safe_entry]
 
-	-- Lines 1830-1837
+	-- Lines 1834-1841
 	local function ready_clbk()
 		print("ECONOMY SAFE READY CALLBACK")
 		managers.menu:back()
@@ -1769,7 +1774,7 @@ function MenuCallbackHandler:steam_open_container(item)
 	end
 end
 
--- Lines 1860-1872
+-- Lines 1864-1876
 function MenuCallbackHandler:_safe_result_recieved(error, items_new, items_removed)
 	local active_node_gui = managers.menu:active_menu().renderer:active_node_gui()
 
@@ -1785,7 +1790,7 @@ end
 
 MenuEconomySafeInitiator = MenuEconomySafeInitiator or class()
 
--- Lines 1875-1879
+-- Lines 1879-1883
 function MenuEconomySafeInitiator:modify_node(node, safe_entry)
 	node:parameters().safe_entry = safe_entry
 
@@ -1794,13 +1799,13 @@ end
 
 MenuBanListInitiator = MenuBanListInitiator or class(MenuInitiatorBase)
 
--- Lines 1883-1919
+-- Lines 1887-1923
 function MenuBanListInitiator:modify_node(node)
 	node:clean_items()
 
 	local added = false
 
-	-- Lines 1888-1890
+	-- Lines 1892-1894
 	local function get_identifier(peer)
 		return IS_PC and peer:account_id() or peer:name()
 	end
@@ -1864,12 +1869,12 @@ function MenuBanListInitiator:modify_node(node)
 	return node
 end
 
--- Lines 1921-1923
+-- Lines 1925-1927
 function MenuBanListInitiator:refresh_node(node)
 	self:modify_node(node)
 end
 
--- Lines 1925-1947
+-- Lines 1929-1951
 function MenuCallbackHandler:ban_player(item, force)
 	if item:parameters().identifier and item:parameters().name then
 		if not force then
@@ -1907,7 +1912,7 @@ function MenuCallbackHandler:ban_player(item, force)
 	managers.menu:active_menu().renderer:active_node_gui():refresh_gui(node)
 end
 
--- Lines 1949-1971
+-- Lines 1953-1975
 function MenuCallbackHandler:unban_player(item, force)
 	if item:parameters().identifier and item:parameters().name then
 		if not force then
@@ -1945,14 +1950,14 @@ function MenuCallbackHandler:unban_player(item, force)
 	managers.menu:active_menu().renderer:active_node_gui():refresh_gui(node)
 end
 
--- Lines 1973-1975
+-- Lines 1977-1979
 function MenuCallbackHandler:start_quickplay_game(item)
 	managers.crimenet:join_quick_play_game()
 end
 
 MenuQuickplaySettingsInitiator = MenuQuickplaySettingsInitiator or class(MenuInitiatorBase)
 
--- Lines 1978-2022
+-- Lines 1982-2026
 function MenuQuickplaySettingsInitiator:modify_node(node)
 	local stealth_item = node:item("quickplay_settings_stealth")
 	local loud_item = node:item("quickplay_settings_loud")
@@ -2011,12 +2016,12 @@ function MenuQuickplaySettingsInitiator:modify_node(node)
 	return node
 end
 
--- Lines 2024-2026
+-- Lines 2028-2030
 function MenuQuickplaySettingsInitiator:refresh_node(node)
 	self:modify_node(node)
 end
 
--- Lines 2028-2035
+-- Lines 2032-2039
 function MenuCallbackHandler:quickplay_stealth_toggle(item)
 	local on = item:value() == "on"
 
@@ -2028,7 +2033,7 @@ function MenuCallbackHandler:quickplay_stealth_toggle(item)
 	end
 end
 
--- Lines 2037-2044
+-- Lines 2041-2048
 function MenuCallbackHandler:quickplay_loud_toggle(item)
 	local on = item:value() == "on"
 
@@ -2040,29 +2045,29 @@ function MenuCallbackHandler:quickplay_loud_toggle(item)
 	end
 end
 
--- Lines 2047-2050
+-- Lines 2051-2054
 function MenuCallbackHandler:quickplay_mutators_toggle(item)
 	local on = item:value() == "on"
 
 	managers.user:set_setting("quickplay_mutators", on)
 end
 
--- Lines 2053-2055
+-- Lines 2057-2059
 function MenuCallbackHandler:quickplay_level_min(item)
 	Global.crimenet.quickplay.level_diff_min = math.floor(item:value() + 0.5)
 end
 
--- Lines 2057-2059
+-- Lines 2061-2063
 function MenuCallbackHandler:quickplay_level_max(item)
 	Global.crimenet.quickplay.level_diff_max = math.floor(item:value() + 0.5)
 end
 
--- Lines 2061-2063
+-- Lines 2065-2067
 function MenuCallbackHandler:save_crimenet()
 	managers.savefile:save_progress()
 end
 
--- Lines 2065-2071
+-- Lines 2069-2075
 function MenuCallbackHandler:quickplay_difficulty(item)
 	if item:value() == "any" then
 		Global.crimenet.quickplay.difficulty = nil
@@ -2071,7 +2076,7 @@ function MenuCallbackHandler:quickplay_difficulty(item)
 	end
 end
 
--- Lines 2073-2083
+-- Lines 2077-2087
 function MenuCallbackHandler:set_default_quickplay_options()
 	local params = {
 		text = managers.localization:text("dialog_default_quickplay_options_message"),
@@ -2089,11 +2094,11 @@ end
 
 MenuMutatorsInitiator = MenuMutatorsInitiator or class(MenuInitiatorBase)
 
--- Lines 2089-2106
+-- Lines 2093-2110
 function MenuMutatorsInitiator:modify_node(node)
 	node:clean_items()
 
-	-- Lines 2093-2095
+	-- Lines 2097-2099
 	local function get_identifier(peer)
 		return IS_PC and peer:account_id() or peer:name()
 	end
@@ -2114,7 +2119,7 @@ function MenuMutatorsInitiator:modify_node(node)
 	return node
 end
 
--- Lines 2108-2149
+-- Lines 2112-2153
 function MenuMutatorsInitiator:populate_mutators_list(node)
 	self:create_item(node, {
 		align = "left",
@@ -2153,7 +2158,7 @@ function MenuMutatorsInitiator:populate_mutators_list(node)
 	end
 end
 
--- Lines 2151-2175
+-- Lines 2155-2179
 function MenuMutatorsInitiator:_create_mutator_node(node, mutator)
 	self:create_item(node, {
 		align = "left",
@@ -2178,7 +2183,7 @@ function MenuMutatorsInitiator:_create_mutator_node(node, mutator)
 	end
 end
 
--- Lines 2177-2186
+-- Lines 2181-2190
 function MenuMutatorsInitiator:refresh_node(node)
 	for i, item in ipairs(node:items()) do
 		if item:parameters().mutator and not item:parameters().options then
@@ -2188,14 +2193,14 @@ function MenuMutatorsInitiator:refresh_node(node)
 	end
 end
 
--- Lines 2188-2190
+-- Lines 2192-2194
 function MenuCallbackHandler:_open_mutator_options(item)
 	managers.menu:open_node("mutators_options", {
 		item:parameters().mutator
 	})
 end
 
--- Lines 2192-2196
+-- Lines 2196-2200
 function MenuCallbackHandler:_update_mutator_value(item)
 	if item:parameters().update_callback then
 		item:parameters().update_callback(item)
@@ -2204,7 +2209,7 @@ end
 
 MenuSkinEditorInitiator = MenuSkinEditorInitiator or class(MenuInitiatorBase)
 
--- Lines 2202-2923
+-- Lines 2206-2927
 function MenuSkinEditorInitiator:modify_node(node, data)
 	data = data or {}
 
@@ -2239,7 +2244,7 @@ function MenuSkinEditorInitiator:modify_node(node, data)
 
 		local skin_exists = managers.blackmarket:skin_editor():get_current_skin() and true
 
-		-- Lines 2235-2241
+		-- Lines 2239-2245
 		local function disable_func(item)
 			if not skin_exists and item:name() ~= "new_skin" and item:name() ~= "edit_skin" then
 				item:set_enabled(false)
@@ -2916,7 +2921,7 @@ function MenuSkinEditorInitiator:modify_node(node, data)
 	return node
 end
 
--- Lines 2927-2932
+-- Lines 2931-2936
 function MenuCallbackHandler:convert_skin(item)
 	local skin_editor = managers.blackmarket:skin_editor()
 	local skin = skin_editor:get_current_skin()
@@ -2925,7 +2930,7 @@ function MenuCallbackHandler:convert_skin(item)
 	item:set_enabled(false)
 end
 
--- Lines 2934-2938
+-- Lines 2938-2942
 function MenuCallbackHandler:need_convert_skin(item)
 	local skin_editor = managers.blackmarket:skin_editor()
 	local skin = skin_editor:get_current_skin()
@@ -2933,12 +2938,12 @@ function MenuCallbackHandler:need_convert_skin(item)
 	return skin and not skin_editor:has_texture_folders(skin)
 end
 
--- Lines 2940-2942
+-- Lines 2944-2946
 function MenuCallbackHandler:should_add_changelog(item)
 	return managers.blackmarket:skin_editor():get_current_skin():item_exists()
 end
 
--- Lines 2944-2948
+-- Lines 2948-2952
 function MenuCallbackHandler:browse_skin(item)
 	local skin = managers.blackmarket:skin_editor():get_current_skin()
 	local path = Application:nice_path(skin:path(), false)
@@ -2946,14 +2951,14 @@ function MenuCallbackHandler:browse_skin(item)
 	Application:shell_explore_to_folder(path)
 end
 
--- Lines 2950-2953
+-- Lines 2954-2957
 function MenuCallbackHandler:screenshot_chosen(item)
 	local skin = managers.blackmarket:skin_editor():get_current_skin()
 
 	skin:config().screenshot = item:value()
 end
 
--- Lines 2955-2961
+-- Lines 2959-2965
 function MenuCallbackHandler:wear_and_tear_changed(item)
 	local skin_editor = managers.blackmarket:skin_editor()
 	local wear_and_tear = item:value()
@@ -2964,7 +2969,7 @@ function MenuCallbackHandler:wear_and_tear_changed(item)
 	skin_editor:apply_changes(skin_data)
 end
 
--- Lines 2963-2984
+-- Lines 2967-2988
 function MenuCallbackHandler:screenshot_color_changed(item)
 	local skin_editor = managers.blackmarket:skin_editor()
 
@@ -2989,7 +2994,7 @@ function MenuCallbackHandler:screenshot_color_changed(item)
 	end
 end
 
--- Lines 2986-2993
+-- Lines 2990-2997
 function MenuCallbackHandler:leave_screenshot_menu(item)
 	managers.blackmarket:skin_editor():leave_screenshot_mode()
 	managers.blackmarket:skin_editor():reload_current_skin()
@@ -3001,7 +3006,7 @@ function MenuCallbackHandler:leave_screenshot_menu(item)
 	end
 end
 
--- Lines 2995-3036
+-- Lines 2999-3040
 function MenuCallbackHandler:on_exit_skin_editor(item)
 	local skin_editor = managers.blackmarket:skin_editor()
 
@@ -3020,13 +3025,13 @@ function MenuCallbackHandler:on_exit_skin_editor(item)
 		return false
 	end
 
-	-- Lines 3006-3009
+	-- Lines 3010-3013
 	local function on_yes()
 		managers.blackmarket:skin_editor():save_current_skin()
 		managers.menu:back(true)
 	end
 
-	-- Lines 3011-3014
+	-- Lines 3015-3018
 	local function on_no()
 		managers.blackmarket:skin_editor():set_ignore_unsaved(true)
 		managers.menu:back(true)
@@ -3062,12 +3067,12 @@ function MenuCallbackHandler:on_exit_skin_editor(item)
 	return true
 end
 
--- Lines 3038-3040
+-- Lines 3042-3044
 function MenuCallbackHandler:clear_weapon_skin()
 	managers.blackmarket:skin_editor():clear_current_skin()
 end
 
--- Lines 3042-3059
+-- Lines 3046-3063
 function MenuCallbackHandler:save_weapon_skin(item)
 	local crafted_item = managers.blackmarket:get_crafted_category_slot(managers.blackmarket:skin_editor():category_slot())
 	local name = managers.menu:active_menu().logic:selected_node():item("name_input"):input_text()
@@ -3087,7 +3092,7 @@ function MenuCallbackHandler:save_weapon_skin(item)
 	managers.blackmarket:skin_editor():save_current_skin(name, copy_data)
 end
 
--- Lines 3061-3089
+-- Lines 3065-3093
 function MenuCallbackHandler:publish_weapon_skin(item)
 	local title = managers.menu:active_menu().logic:selected_node():item("title_input"):input_text()
 	local desc = managers.menu:active_menu().logic:selected_node():item("desc_input"):input_text()
@@ -3126,14 +3131,14 @@ function MenuCallbackHandler:publish_weapon_skin(item)
 	skin_editor:publish_skin(skin, title, desc, changelog)
 end
 
--- Lines 3091-3092
+-- Lines 3095-3096
 function MenuCallbackHandler:_dialog_ok()
 	return
 end
 
--- Lines 3094-3123
+-- Lines 3098-3127
 function MenuCallbackHandler:take_screenshot_skin(item)
-	-- Lines 3095-3100
+	-- Lines 3099-3104
 	local function screenshot_done(success)
 		managers.mouse_pointer:enable()
 		managers.menu:active_menu().renderer:show()
@@ -3150,7 +3155,7 @@ function MenuCallbackHandler:take_screenshot_skin(item)
 
 	item:set_enabled(false)
 
-	-- Lines 3110-3120
+	-- Lines 3114-3124
 	local function co_screenshot(o)
 		for i = 0, 5 do
 			coroutine.yield()
@@ -3162,7 +3167,7 @@ function MenuCallbackHandler:take_screenshot_skin(item)
 	managers.menu:active_menu().renderer.ws:panel():animate(co_screenshot)
 end
 
--- Lines 3125-3135
+-- Lines 3129-3139
 function MenuCallbackHandler:new_weapon_skin(item)
 	local skin_editor = managers.blackmarket:skin_editor()
 
@@ -3177,7 +3182,7 @@ function MenuCallbackHandler:new_weapon_skin(item)
 	skin_editor:select_skin(skin_editor:create_new_skin(data))
 end
 
--- Lines 3137-3158
+-- Lines 3141-3162
 function MenuCallbackHandler:delete_weapon_skin(item)
 	local skin_editor = managers.blackmarket:skin_editor()
 
@@ -3208,17 +3213,17 @@ function MenuCallbackHandler:delete_weapon_skin(item)
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 3160-3162
+-- Lines 3164-3166
 function MenuCallbackHandler:_dialog_delete_no()
 	return
 end
 
--- Lines 3164-3166
+-- Lines 3168-3170
 function MenuCallbackHandler:_dialog_delete_yes()
 	managers.blackmarket:skin_editor():delete_current()
 end
 
--- Lines 3168-3175
+-- Lines 3172-3179
 function MenuCallbackHandler:select_weapon_skin(item)
 	local skin_editor = managers.blackmarket:skin_editor()
 
@@ -3229,11 +3234,11 @@ function MenuCallbackHandler:select_weapon_skin(item)
 	skin_editor:select_skin(item:parameters().skin_id)
 end
 
--- Lines 3177-3262
+-- Lines 3181-3266
 function MenuCallbackHandler:cleanup_weapon_skin_data(copy_data, skip_base)
 	print("[MenuCallbackHandler:cleanup_weapon_skin_data]")
 
-	-- Lines 3180-3213
+	-- Lines 3184-3217
 	local function remove_empty_func(data)
 		local remove = {}
 
@@ -3329,7 +3334,7 @@ function MenuCallbackHandler:cleanup_weapon_skin_data(copy_data, skip_base)
 	end
 end
 
--- Lines 3264-3391
+-- Lines 3268-3395
 function MenuCallbackHandler:weapon_skin_changed(item)
 	local key = item:parameters().key or item:name()
 	local part_id = item:parameters().part_id
@@ -3481,37 +3486,37 @@ function MenuCallbackHandler:weapon_skin_changed(item)
 	skin_editor:apply_changes(skin:config().data)
 end
 
--- Lines 3453-3455
+-- Lines 3457-3459
 function MenuCallbackHandler:toggle_controller_hint(item)
 	managers.user:set_setting("loading_screen_show_controller", item:value() == "on")
 end
 
--- Lines 3457-3459
+-- Lines 3461-3463
 function MenuCallbackHandler:toggle_loading_hints(item)
 	managers.user:set_setting("loading_screen_show_hints", item:value() == "on")
 end
 
--- Lines 3462-3464
+-- Lines 3466-3468
 function MenuCallbackHandler:toggle_vr_descs(item)
 	managers.user:set_setting("show_vr_descs", item:value() == "on")
 end
 
--- Lines 3469-3475
+-- Lines 3473-3479
 function MenuCallbackHandler:enable_movie_theater()
 	return managers.achievment:get_info("vit_1").awarded or managers.achievment:get_info("fin_1").awarded
 end
 
--- Lines 3477-3479
+-- Lines 3481-3483
 function MenuCallbackHandler:has_only_one_movie()
 	return managers.achievment:get_info("vit_1").awarded and not managers.achievment:get_info("fin_1").awarded
 end
 
--- Lines 3481-3483
+-- Lines 3485-3487
 function MenuCallbackHandler:has_all_movies()
 	return managers.achievment:get_info("fin_1").awarded
 end
 
--- Lines 3485-3490
+-- Lines 3489-3494
 function MenuCallbackHandler:only_one_movie()
 	if tweak_data.movies then
 		return #tweak_data.movies == 1
@@ -3520,7 +3525,7 @@ function MenuCallbackHandler:only_one_movie()
 	return false
 end
 
--- Lines 3492-3497
+-- Lines 3496-3501
 function MenuCallbackHandler:more_than_one_movie()
 	if tweak_data.movies then
 		return #tweak_data.movies > 1
@@ -3529,14 +3534,14 @@ function MenuCallbackHandler:more_than_one_movie()
 	return false
 end
 
--- Lines 3503-3506
+-- Lines 3507-3510
 local function get_weapon_color_data(node)
 	node = node or managers.menu:active_menu().logic:selected_node()
 
 	return node and node.weapon_color_data
 end
 
--- Lines 3508-3527
+-- Lines 3512-3531
 function MenuCallbackHandler:refresh_weapon_color(node)
 	local weapon_color_data = get_weapon_color_data(node)
 	local crafted = managers.blackmarket:get_crafted_category_slot(weapon_color_data.category, weapon_color_data.slot)
@@ -3560,7 +3565,7 @@ function MenuCallbackHandler:refresh_weapon_color(node)
 	end
 end
 
--- Lines 3529-3550
+-- Lines 3533-3554
 function MenuCallbackHandler:on_exit_weapon_color_customize(node)
 	local weapon_color_data = get_weapon_color_data(node)
 
@@ -3574,7 +3579,7 @@ function MenuCallbackHandler:on_exit_weapon_color_customize(node)
 
 		yes_button.text = managers.localization:text("dialog_yes")
 
-		-- Lines 3538-3538
+		-- Lines 3542-3542
 		function yes_button.callback_func()
 			weapon_color_data.any_changes = false
 
@@ -3598,7 +3603,7 @@ function MenuCallbackHandler:on_exit_weapon_color_customize(node)
 	MenuCallbackHandler:refresh_weapon_color(node)
 end
 
--- Lines 3552-3579
+-- Lines 3556-3583
 function MenuCallbackHandler:can_apply_weapon_color(node)
 	local weapon_color_data = get_weapon_color_data(node)
 
@@ -3625,7 +3630,7 @@ function MenuCallbackHandler:can_apply_weapon_color(node)
 	return weapon_color_data.any_changes
 end
 
--- Lines 3581-3592
+-- Lines 3585-3596
 function MenuCallbackHandler:apply_weapon_color(item)
 	local weapon_color_data = get_weapon_color_data()
 
@@ -3641,12 +3646,12 @@ function MenuCallbackHandler:apply_weapon_color(item)
 	managers.menu:back()
 end
 
--- Lines 3594-3596
+-- Lines 3598-3600
 function MenuCallbackHandler:should_show_weapon_color_apply(item)
 	return not MenuCallbackHandler:should_show_weapon_color_buy(item)
 end
 
--- Lines 3598-3616
+-- Lines 3602-3620
 function MenuCallbackHandler:should_show_weapon_color_buy(item)
 	local weapon_color_data = get_weapon_color_data()
 
@@ -3668,7 +3673,7 @@ function MenuCallbackHandler:should_show_weapon_color_buy(item)
 	return false
 end
 
--- Lines 3618-3629
+-- Lines 3622-3633
 function MenuCallbackHandler:should_show_pattern_scale()
 	local weapon_color_data = get_weapon_color_data()
 
@@ -3683,12 +3688,12 @@ function MenuCallbackHandler:should_show_pattern_scale()
 	return color_tweak.pattern_scale == nil and color_skin_data.pattern_default and true or false
 end
 
--- Lines 3631-3633
+-- Lines 3635-3637
 function MenuCallbackHandler:should_show_pattern_divider(item)
 	return not MenuCallbackHandler:should_show_pattern_scale(item)
 end
 
--- Lines 3657-3673
+-- Lines 3661-3677
 function MenuCallbackHandler:buy_weapon_color_dlc(item)
 	if not MenuCallbackHandler:is_overlay_enabled() then
 		managers.menu:show_enable_steam_overlay()
@@ -3709,7 +3714,7 @@ function MenuCallbackHandler:buy_weapon_color_dlc(item)
 	MenuCallbackHandler:open_dlc_store_page(dlc, "weapon_colors")
 end
 
--- Lines 3675-3696
+-- Lines 3679-3700
 function MenuCallbackHandler:is_weapon_color_option_visible(item_option)
 	local id = item_option:value()
 	local color_tweak = tweak_data.blackmarket.weapon_skins[id]
@@ -3727,7 +3732,7 @@ function MenuCallbackHandler:is_weapon_color_option_visible(item_option)
 	return value == "all" or value == group_id
 end
 
--- Lines 3698-3703
+-- Lines 3702-3707
 function MenuCallbackHandler:is_weapon_color_option_unlocked(item_option)
 	local unlocked = item_option:get_parameter("unlocked")
 	local have_color = item_option:get_parameter("have_color")
@@ -3735,7 +3740,7 @@ function MenuCallbackHandler:is_weapon_color_option_unlocked(item_option)
 	return unlocked and have_color
 end
 
--- Lines 3705-3757
+-- Lines 3709-3761
 function MenuCallbackHandler:get_weapon_color_disabled_icon(item_option)
 	local id = item_option:value()
 	local color_tweak = tweak_data.blackmarket.weapon_skins[id]
@@ -3787,7 +3792,7 @@ function MenuCallbackHandler:get_weapon_color_disabled_icon(item_option)
 	return "guis/textures/pd2/skilltree/padlock"
 end
 
--- Lines 3759-3802
+-- Lines 3763-3806
 function MenuCallbackHandler:sort_weapon_colors(x_option, y_option)
 	if x_option.enabled ~= y_option.enabled then
 		return x_option.enabled
@@ -3829,7 +3834,7 @@ function MenuCallbackHandler:sort_weapon_colors(x_option, y_option)
 	return y_id < x_id
 end
 
--- Lines 3806-3814
+-- Lines 3810-3818
 function MenuCallbackHandler:open_dlc_store_page(dlc, context)
 	local dlc_data = Global.dlc_manager.all_dlc_data[dlc]
 
@@ -3843,7 +3848,7 @@ end
 
 MenuArmorSkinEditorInitiator = MenuArmorSkinEditorInitiator or class(MenuInitiatorBase)
 
--- Lines 3822-4181
+-- Lines 3826-4185
 function MenuArmorSkinEditorInitiator:modify_node(node, data)
 	data = data or {}
 
@@ -3874,7 +3879,7 @@ function MenuArmorSkinEditorInitiator:modify_node(node, data)
 
 		local skin_exists = editor:get_current_skin() and true
 
-		-- Lines 3849-3855
+		-- Lines 3853-3859
 		local function disable_func(item)
 			if not skin_exists and item:name() ~= "new_skin" and item:name() ~= "edit_skin" then
 				item:set_enabled(false)
@@ -4483,7 +4488,7 @@ function MenuArmorSkinEditorInitiator:modify_node(node, data)
 	return node
 end
 
--- Lines 4185-4190
+-- Lines 4189-4194
 function MenuCallbackHandler:clear_armor_skin()
 	local editor = managers.blackmarket:armor_skin_editor()
 
@@ -4492,7 +4497,7 @@ function MenuCallbackHandler:clear_armor_skin()
 	end
 end
 
--- Lines 4192-4198
+-- Lines 4196-4202
 function MenuCallbackHandler:new_armor_skin()
 	local editor = managers.blackmarket:armor_skin_editor()
 
@@ -4503,7 +4508,7 @@ function MenuCallbackHandler:new_armor_skin()
 	end
 end
 
--- Lines 4200-4205
+-- Lines 4204-4209
 function MenuCallbackHandler:select_armor_skin(item)
 	local editor = managers.blackmarket:armor_skin_editor()
 
@@ -4512,7 +4517,7 @@ function MenuCallbackHandler:select_armor_skin(item)
 	end
 end
 
--- Lines 4207-4230
+-- Lines 4211-4234
 function MenuCallbackHandler:delete_armor_skin()
 	local editor = managers.blackmarket:armor_skin_editor()
 
@@ -4541,7 +4546,7 @@ function MenuCallbackHandler:delete_armor_skin()
 	end
 end
 
--- Lines 4232-4237
+-- Lines 4236-4241
 function MenuCallbackHandler:_dialog_delete_armor_skin_yes()
 	local editor = managers.blackmarket:armor_skin_editor()
 
@@ -4550,12 +4555,12 @@ function MenuCallbackHandler:_dialog_delete_armor_skin_yes()
 	end
 end
 
--- Lines 4239-4241
+-- Lines 4243-4245
 function MenuCallbackHandler:_dialog_delete_armor_skin_no()
 	return
 end
 
--- Lines 4243-4252
+-- Lines 4247-4256
 function MenuCallbackHandler:browse_armor_skin()
 	local editor = managers.blackmarket:armor_skin_editor()
 
@@ -4570,7 +4575,7 @@ function MenuCallbackHandler:browse_armor_skin()
 	end
 end
 
--- Lines 4254-4273
+-- Lines 4258-4277
 function MenuCallbackHandler:save_armor_skin()
 	local editor = managers.blackmarket:armor_skin_editor()
 
@@ -4591,17 +4596,17 @@ function MenuCallbackHandler:save_armor_skin()
 	end
 end
 
--- Lines 4275-4277
+-- Lines 4279-4281
 function MenuCallbackHandler:need_convert_armor_skin(item)
 	return false
 end
 
--- Lines 4279-4281
+-- Lines 4283-4285
 function MenuCallbackHandler:convert_armor_skin()
 	return
 end
 
--- Lines 4283-4331
+-- Lines 4287-4335
 function MenuCallbackHandler:on_exit_armor_skin_editor(item)
 	local editor = managers.blackmarket:armor_skin_editor()
 
@@ -4623,13 +4628,13 @@ function MenuCallbackHandler:on_exit_armor_skin_editor(item)
 		return false
 	end
 
-	-- Lines 4300-4303
+	-- Lines 4304-4307
 	local function on_yes()
 		editor:save_current_skin()
 		managers.menu:back(true)
 	end
 
-	-- Lines 4305-4308
+	-- Lines 4309-4312
 	local function on_no()
 		editor:set_ignore_unsaved(true)
 		managers.menu:back(true)
@@ -4665,7 +4670,7 @@ function MenuCallbackHandler:on_exit_armor_skin_editor(item)
 	return true
 end
 
--- Lines 4333-4464
+-- Lines 4337-4468
 function MenuCallbackHandler:armor_skin_changed(item)
 	local key = item:parameters().key or item:name()
 	local value = item:value()
@@ -4811,7 +4816,7 @@ function MenuCallbackHandler:armor_skin_changed(item)
 	editor:apply_changes(skin:config().data)
 end
 
--- Lines 4466-4478
+-- Lines 4470-4482
 function MenuCallbackHandler:editor_get_armor_level()
 	local armor_id
 
@@ -4827,7 +4832,7 @@ function MenuCallbackHandler:editor_get_armor_level()
 	return armor_level
 end
 
--- Lines 4480-4508
+-- Lines 4484-4512
 function MenuCallbackHandler:publish_armor_skin(item)
 	local title = managers.menu:active_menu().logic:selected_node():item("title_input"):input_text()
 	local desc = managers.menu:active_menu().logic:selected_node():item("desc_input"):input_text()
@@ -4866,19 +4871,19 @@ function MenuCallbackHandler:publish_armor_skin(item)
 	editor:publish_skin(skin, title, desc, changelog)
 end
 
--- Lines 4510-4512
+-- Lines 4514-4516
 function MenuCallbackHandler:should_add_changelog_armor_skin(item)
 	return managers.blackmarket:armor_skin_editor():get_current_skin():item_exists()
 end
 
--- Lines 4514-4517
+-- Lines 4518-4521
 function MenuCallbackHandler:armor_screenshot_chosen(item)
 	local skin = managers.blackmarket:armor_skin_editor():get_current_skin()
 
 	skin:config().screenshot = item:value()
 end
 
--- Lines 4522-4556
+-- Lines 4526-4560
 function MenuCallbackHandler:take_armor_screenshot_skin(item)
 	local editor = managers.blackmarket:armor_skin_editor()
 
@@ -4886,7 +4891,7 @@ function MenuCallbackHandler:take_armor_screenshot_skin(item)
 		return
 	end
 
-	-- Lines 4529-4533
+	-- Lines 4533-4537
 	local function screenshot_done(success)
 		managers.mouse_pointer:enable()
 		managers.menu:active_menu().renderer:show()
@@ -4901,7 +4906,7 @@ function MenuCallbackHandler:take_armor_screenshot_skin(item)
 
 	item:set_enabled(false)
 
-	-- Lines 4542-4552
+	-- Lines 4546-4556
 	local function co_screenshot(o)
 		for i = 0, 5 do
 			coroutine.yield()
@@ -4913,7 +4918,7 @@ function MenuCallbackHandler:take_armor_screenshot_skin(item)
 	managers.menu:active_menu().renderer.ws:panel():animate(co_screenshot)
 end
 
--- Lines 4558-4566
+-- Lines 4562-4570
 function MenuCallbackHandler:leave_armor_screenshot_menu(item)
 	local editor = managers.blackmarket:armor_skin_editor()
 
@@ -4923,7 +4928,7 @@ function MenuCallbackHandler:leave_armor_screenshot_menu(item)
 	end
 end
 
--- Lines 4568-4589
+-- Lines 4572-4593
 function MenuCallbackHandler:armor_screenshot_color_changed(item)
 	local skin_editor = managers.blackmarket:armor_skin_editor()
 
@@ -4948,7 +4953,7 @@ function MenuCallbackHandler:armor_screenshot_color_changed(item)
 	end
 end
 
--- Lines 4591-4599
+-- Lines 4595-4603
 function MenuCallbackHandler:armor_screenshots_hide_weapons(item)
 	for _, data in pairs(managers.menu_scene._weapon_units) do
 		for _, u_data in pairs(data) do
@@ -4959,7 +4964,7 @@ function MenuCallbackHandler:armor_screenshots_hide_weapons(item)
 	end
 end
 
--- Lines 4601-4609
+-- Lines 4605-4613
 function MenuCallbackHandler:armor_screenshots_show_weapons(item)
 	for _, data in pairs(managers.menu_scene._weapon_units) do
 		for _, u_data in pairs(data) do
@@ -4970,7 +4975,7 @@ function MenuCallbackHandler:armor_screenshots_show_weapons(item)
 	end
 end
 
--- Lines 4612-4617
+-- Lines 4616-4621
 function MenuCallbackHandler:_armor_screenshots_set_weapon_visibility(unit, state)
 	unit:set_enabled(state)
 
@@ -4979,7 +4984,7 @@ function MenuCallbackHandler:_armor_screenshots_set_weapon_visibility(unit, stat
 	end
 end
 
--- Lines 4619-4625
+-- Lines 4623-4629
 function MenuCallbackHandler:select_armor_skin_level(item)
 	managers.menu_scene:set_character_armor(item:name())
 
@@ -4990,7 +4995,7 @@ function MenuCallbackHandler:select_armor_skin_level(item)
 	end
 end
 
--- Lines 4627-4629
+-- Lines 4631-4633
 function MenuCallbackHandler:select_armor_skin_pose(item)
 	managers.menu_scene:_set_character_unit_pose(item:name(), managers.menu_scene._character_unit)
 end

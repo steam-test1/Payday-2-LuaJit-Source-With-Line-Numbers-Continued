@@ -803,15 +803,9 @@ function Setup:load_start_menu()
 	managers.butler_mirroring = ButlerMirroringManager:new()
 end
 
--- Lines 1095-1118
+-- Lines 1095-1115
 function Setup:exec(context)
 	if managers.network then
-		if IS_PS4 then
-			PSN:set_matchmaking_callback("session_destroyed", function()
-				return
-			end)
-		end
-
 		print("SETTING BLACK LOADING SCREEN")
 
 		self._black_loading_screen = true
@@ -836,7 +830,7 @@ function Setup:exec(context)
 	CoreSetup.CoreSetup.exec(self, context)
 end
 
--- Lines 1120-1127
+-- Lines 1117-1124
 function Setup:quit()
 	CoreSetup.CoreSetup.quit(self)
 
@@ -846,7 +840,7 @@ function Setup:quit()
 	end
 end
 
--- Lines 1129-1136
+-- Lines 1126-1133
 function Setup:restart()
 	local data = Global.level_data
 
@@ -857,7 +851,7 @@ function Setup:restart()
 	end
 end
 
--- Lines 1138-1250
+-- Lines 1135-1247
 function Setup:block_exec()
 	if not self._main_thread_loading_screen_gui_visible then
 		self:set_main_thread_loading_screen_visible(true)
@@ -904,12 +898,12 @@ function Setup:block_exec()
 	return result
 end
 
--- Lines 1252-1254
+-- Lines 1249-1251
 function Setup:block_quit()
 	return self:block_exec()
 end
 
--- Lines 1256-1262
+-- Lines 1253-1259
 function Setup:set_main_thread_loading_screen_visible(visible)
 	if not self._main_thread_loading_screen_gui_visible ~= not visible then
 		cat_print("loading_environment", "[LoadingEnvironment] Main thread loading screen visible: " .. tostring(visible))
@@ -919,14 +913,14 @@ function Setup:set_main_thread_loading_screen_visible(visible)
 	end
 end
 
--- Lines 1264-1268
+-- Lines 1261-1265
 function Setup:set_fps_cap(value)
 	if not self._framerate_low then
 		Application:cap_framerate(value)
 	end
 end
 
--- Lines 1270-1280
+-- Lines 1267-1277
 function Setup:_upd_unload_packages()
 	if self._packages_to_unload then
 		local package_name = table.remove(self._packages_to_unload)
@@ -941,7 +935,7 @@ function Setup:_upd_unload_packages()
 	end
 end
 
--- Lines 1283-1285
+-- Lines 1280-1282
 function Setup:is_unloading()
 	return self._started_unloading_packages and true
 end

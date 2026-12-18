@@ -1,6 +1,6 @@
 CopActionReload = CopActionReload or class()
 
--- Lines 4-43
+-- Lines 4-41
 function CopActionReload:init(action_desc, common_data)
 	self._common_data = common_data
 	self._body_part = action_desc.body_part
@@ -16,6 +16,10 @@ function CopActionReload:init(action_desc, common_data)
 		return false
 	end
 
+	if common_data.ext_anim.reload then
+		self._looped_expire_t = action_desc.looped_reload_expire_t
+	end
+
 	self._reload_speed = common_data.ext_movement:get_reload_speed_multiplier()
 	self._looped_expire_time = common_data.ext_movement:get_looped_reload_time()
 
@@ -26,7 +30,7 @@ function CopActionReload:init(action_desc, common_data)
 	end
 end
 
--- Lines 47-62
+-- Lines 45-60
 function CopActionReload:on_inventory_event(event)
 	if self._expired or event ~= "equip" and event ~= "unequip" then
 		return
@@ -45,21 +49,25 @@ function CopActionReload:on_inventory_event(event)
 	end
 end
 
--- Lines 80-86
-function CopActionReload:on_exit()
+-- Lines 64-75
+function CopActionReload:on_exit(new_action_desc)
 	if self._expired or not self._looped_expire_t or not self._ext_anim.reload then
 		return
 	end
 
-	self._ext_movement:play_redirect("reload_looped_exit")
+	if new_action_desc and new_action_desc.type == "shoot" then
+		new_action_desc.looped_reload_expire_t = self._looped_expire_t
+	else
+		self._ext_movement:play_redirect("reload_looped_exit")
+	end
 end
 
--- Lines 91-93
+-- Lines 79-81
 function CopActionReload:type()
 	return "reload"
 end
 
--- Lines 97-118
+-- Lines 85-106
 function CopActionReload:update(t)
 	if not self._ext_anim.reload then
 		self._expired = true
@@ -76,7 +84,7 @@ function CopActionReload:update(t)
 	end
 end
 
--- Lines 122-140
+-- Lines 110-128
 function CopActionReload:_play_reload()
 	local redir_res = self._ext_movement:play_redirect(self._looped_expire_time and "reload_looped_start" or "reload")
 
@@ -91,13 +99,13 @@ function CopActionReload:_play_reload()
 	end
 
 	if Network:is_server() then
-		managers.network:session():send_to_peers("reload_weapon_cop", self._unit)
+		managers.network:send_to_peers("reload_weapon_cop", self._unit)
 	end
 
 	return redir_res
 end
 
--- Lines 142-159
+-- Lines 130-147
 function CopActionReload:_play_bleedout_reload()
 	local redir_res = self._ext_movement:play_redirect("reload")
 
@@ -112,30 +120,30 @@ function CopActionReload:_play_bleedout_reload()
 	end
 
 	if Network:is_server() then
-		managers.network:session():send_to_peers("reload_weapon_cop", self._unit)
+		managers.network:send_to_peers("reload_weapon_cop", self._unit)
 	end
 
 	return redir_res
 end
 
--- Lines 161-165
+-- Lines 149-153
 function CopActionReload:on_looped_reload_looping()
 	if self._looped_expire_time then
 		self._looped_expire_t = TimerManager:game():time() + self._looped_expire_time
 	end
 end
 
--- Lines 169-171
+-- Lines 157-159
 function CopActionReload:body_part()
 	return self._body_part
 end
 
--- Lines 175-177
+-- Lines 163-165
 function CopActionReload:expired()
 	return self._expired
 end
 
--- Lines 181-183
+-- Lines 169-171
 function CopActionReload:need_upd()
 	return true
 end

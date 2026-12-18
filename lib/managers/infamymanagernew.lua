@@ -34,7 +34,7 @@ function InfamyManager:_setup(reset)
 	self._global = Global.infamy_manager
 end
 
--- Lines 33-38
+-- Lines 32-37
 function InfamyManager:give_dlc()
 	for i, dlc_stinger_data in ipairs(tweak_data.infamy.dlc_join_stingers) do
 		self._global.join_stingers[dlc_stinger_data.join_stinger].unlocked = managers.dlc:is_dlc_unlocked(dlc_stinger_data.dlc)
@@ -43,33 +43,33 @@ function InfamyManager:give_dlc()
 	self:_verify_loaded_data()
 end
 
--- Lines 41-43
+-- Lines 39-41
 function InfamyManager:points()
 	return Application:digest_value(self._global.points, false)
 end
 
--- Lines 45-47
+-- Lines 43-45
 function InfamyManager:aquire_point()
 	return
 end
 
--- Lines 49-51
+-- Lines 47-49
 function InfamyManager:_set_points(value)
 	self._global.points = Application:digest_value(value, true)
 end
 
--- Lines 53-56
+-- Lines 51-54
 function InfamyManager:_reset_points()
 	self:_set_points(0)
 	self:_verify_loaded_data()
 end
 
--- Lines 58-60
+-- Lines 56-58
 function InfamyManager:required_points(item)
 	return tweak_data.infamy.items[item] and true or false
 end
 
--- Lines 63-70
+-- Lines 60-67
 function InfamyManager:reward_player_styles(global_value, category, player_style, suit_variation)
 	managers.blackmarket:on_aquired_player_style(player_style)
 
@@ -78,17 +78,17 @@ function InfamyManager:reward_player_styles(global_value, category, player_style
 	end
 end
 
--- Lines 71-74
+-- Lines 69-72
 function InfamyManager:reward_suit_variations(global_value, category, player_style, suit_variation)
 	managers.blackmarket:on_aquired_suit_variation(player_style, suit_variation)
 end
 
--- Lines 77-80
+-- Lines 74-77
 function InfamyManager:reward_gloves(global_value, category, glove_id)
 	managers.blackmarket:on_aquired_glove_id(glove_id)
 end
 
--- Lines 83-89
+-- Lines 79-85
 function InfamyManager:reward_item(global_value, category, item_id)
 	local item_tweak = tweak_data.blackmarket[category][item_id]
 
@@ -97,7 +97,7 @@ function InfamyManager:reward_item(global_value, category, item_id)
 	managers.blackmarket:add_to_inventory(global_value, category, item_id)
 end
 
--- Lines 92-124
+-- Lines 87-119
 function InfamyManager:missing_item(global_value, category, item_id)
 	local item_tweak = tweak_data.blackmarket[category][item_id]
 
@@ -139,7 +139,7 @@ function InfamyManager:missing_item(global_value, category, item_id)
 	return not has_item
 end
 
--- Lines 127-133
+-- Lines 121-127
 function InfamyManager:missing_player_styles(global_value, category, player_style, suit_variation)
 	if suit_variation and suit_variation ~= "default" then
 		return not managers.blackmarket:suit_variation_unlocked(player_style, suit_variation)
@@ -148,17 +148,17 @@ function InfamyManager:missing_player_styles(global_value, category, player_styl
 	return not managers.blackmarket:player_style_unlocked(player_style)
 end
 
--- Lines 134-137
+-- Lines 129-132
 function InfamyManager:missing_suit_variations(global_value, category, player_style, suit_variation)
 	return not managers.blackmarket:suit_variation_unlocked(player_style, suit_variation)
 end
 
--- Lines 140-143
+-- Lines 134-137
 function InfamyManager:missing_gloves(global_value, category, glove_id)
 	return not managers.blackmarket:glove_id_unlocked(glove_id)
 end
 
--- Lines 147-168
+-- Lines 139-160
 function InfamyManager:unlock_item(item)
 	local infamy_item = tweak_data.infamy.items[item]
 
@@ -185,12 +185,12 @@ function InfamyManager:unlock_item(item)
 	end
 end
 
--- Lines 170-172
+-- Lines 162-164
 function InfamyManager:owned(item)
 	return self._global.unlocks[item] or false
 end
 
--- Lines 174-183
+-- Lines 166-175
 function InfamyManager:available(item)
 	local current_rank = managers.experience:current_rank()
 
@@ -203,7 +203,7 @@ function InfamyManager:available(item)
 	return false
 end
 
--- Lines 185-190
+-- Lines 177-182
 function InfamyManager:select_join_stinger(join_stinger)
 	local stinger_data = self._global.join_stingers[join_stinger]
 
@@ -212,26 +212,26 @@ function InfamyManager:select_join_stinger(join_stinger)
 	end
 end
 
--- Lines 192-194
+-- Lines 184-186
 function InfamyManager:selected_join_stinger()
 	return self._global.selected_join_stinger
 end
 
--- Lines 196-199
+-- Lines 188-191
 function InfamyManager:selected_join_stinger_index()
 	local stinger_data = self._global.join_stingers[self._global.selected_join_stinger]
 
 	return stinger_data and stinger_data.index or 0
 end
 
--- Lines 201-204
+-- Lines 193-196
 function InfamyManager:is_join_stinger_unlocked(stinger_id)
 	local stinger_data = self._global.join_stingers[stinger_id]
 
 	return stinger_data and stinger_data.unlocked or false
 end
 
--- Lines 206-214
+-- Lines 198-206
 function InfamyManager:unlock_join_stinger(stinger_id)
 	local stinger_data = self._global.join_stingers[stinger_id]
 
@@ -244,7 +244,7 @@ function InfamyManager:unlock_join_stinger(stinger_id)
 	end
 end
 
--- Lines 216-228
+-- Lines 208-220
 function InfamyManager:get_unlocked_join_stingers()
 	local unlocked_stingers = {}
 	local stinger_data
@@ -260,7 +260,7 @@ function InfamyManager:get_unlocked_join_stingers()
 	return unlocked_stingers
 end
 
--- Lines 230-240
+-- Lines 222-232
 function InfamyManager:get_all_join_stingers()
 	local all_stingers = {}
 	local join_stinger_data
@@ -277,14 +277,14 @@ function InfamyManager:get_all_join_stingers()
 	return all_stingers
 end
 
--- Lines 242-245
+-- Lines 234-237
 function InfamyManager:get_join_stinger_name_id(stinger_name)
 	local item_id = string.format("infamy_stinger_%03d", stinger_name)
 
 	return "menu_" .. item_id .. "_name"
 end
 
--- Lines 247-256
+-- Lines 239-248
 function InfamyManager:get_infamy_card_id_and_rect()
 	local texture_id = "guis/dlcs/infamous/textures/pd2/infamous_tree/infamy_card_display"
 	local inf_rank = math.min(managers.experience:current_rank(), tweak_data.infamy.ranks - 1) - 1
@@ -300,7 +300,7 @@ function InfamyManager:get_infamy_card_id_and_rect()
 	return texture_id, texture_rect
 end
 
--- Lines 258-263
+-- Lines 250-255
 function InfamyManager:reset_items()
 	self:_reset_points()
 
@@ -308,7 +308,7 @@ function InfamyManager:reset_items()
 	self._global.reset_message = true
 end
 
--- Lines 265-273
+-- Lines 257-265
 function InfamyManager:check_reset_message()
 	local show_reset_message = self._global.reset_message and true or false
 
@@ -321,7 +321,7 @@ function InfamyManager:check_reset_message()
 	end
 end
 
--- Lines 275-286
+-- Lines 267-278
 function InfamyManager:save(data)
 	local state = {
 		points = self._global.points,
@@ -334,7 +334,7 @@ function InfamyManager:save(data)
 	data.InfamyManager = state
 end
 
--- Lines 288-340
+-- Lines 280-320
 function InfamyManager:load(data, version)
 	local state = data.InfamyManager
 
@@ -381,7 +381,7 @@ function InfamyManager:load(data, version)
 	end
 end
 
--- Lines 342-367
+-- Lines 322-347
 function InfamyManager:_verify_loaded_data()
 	local tree_map = {}
 
@@ -414,7 +414,7 @@ function InfamyManager:_verify_loaded_data()
 	end
 end
 
--- Lines 369-372
+-- Lines 349-352
 function InfamyManager:reset()
 	Global.infamy_manager = nil
 

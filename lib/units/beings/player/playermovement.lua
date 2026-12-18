@@ -46,7 +46,7 @@ PlayerMovement = PlayerMovement or class()
 PlayerMovement._STAMINA_INIT = tweak_data.player.movement_state.stamina.STAMINA_INIT or 10
 PlayerMovement.OUT_OF_WORLD_Z = -4000
 
--- Lines 67-139
+-- Lines 67-140
 function PlayerMovement:init(unit)
 	self._unit = unit
 
@@ -93,9 +93,10 @@ function PlayerMovement:init(unit)
 
 	if managers.player:has_category_upgrade("player", "morale_boost") or managers.player:has_category_upgrade("cooldown", "long_dis_revive") then
 		local data = managers.player:upgrade_value("cooldown", "long_dis_revive", nil)
+		local range = tweak_data.upgrades.morale_boost_range
 
 		self._rally_skill_data = {
-			range_sq = 810000,
+			range_sq = range * range,
 			morale_boost_delay_t = managers.player:has_category_upgrade("player", "morale_boost") and 0 or nil,
 			long_dis_revive = managers.player:has_category_upgrade("cooldown", "long_dis_revive"),
 			revive_chance = data and type(data) ~= "number" and data[1] or 0,
@@ -110,7 +111,7 @@ function PlayerMovement:init(unit)
 	end
 end
 
--- Lines 143-173
+-- Lines 144-174
 function PlayerMovement:post_init()
 	if _G.IS_VR then
 		self:_post_init_vr()
@@ -143,22 +144,22 @@ function PlayerMovement:post_init()
 	}, callback(self, self, "clbk_enemy_weapons_hot"))
 end
 
--- Lines 177-179
+-- Lines 178-180
 function PlayerMovement:attention_handler()
 	return self._attention_handler
 end
 
--- Lines 183-185
+-- Lines 184-186
 function PlayerMovement:nav_tracker()
 	return self._nav_tracker
 end
 
--- Lines 189-191
+-- Lines 190-192
 function PlayerMovement:pos_rsrv_id()
 	return self._pos_rsrv_id
 end
 
--- Lines 195-212
+-- Lines 196-213
 function PlayerMovement:warp_to(pos, rot, velocity)
 	self._unit:warp_to(rot, pos)
 
@@ -176,7 +177,7 @@ function PlayerMovement:warp_to(pos, rot, velocity)
 	end
 end
 
--- Lines 216-246
+-- Lines 217-247
 function PlayerMovement:_setup_states()
 	local unit = self._unit
 
@@ -200,7 +201,7 @@ function PlayerMovement:_setup_states()
 	}
 end
 
--- Lines 250-259
+-- Lines 251-260
 function PlayerMovement:set_character_anim_variables()
 	local char_name = managers.criminals:character_name_by_unit(self._unit)
 	local camera_unit = self._unit:camera():camera_unit()
@@ -214,12 +215,12 @@ function PlayerMovement:set_character_anim_variables()
 	end
 end
 
--- Lines 263-265
+-- Lines 264-266
 function PlayerMovement:set_driving(mode)
 	self._unit:set_driving(mode)
 end
 
--- Lines 268-284
+-- Lines 269-285
 function PlayerMovement:change_state(name)
 	local exit_data
 
@@ -237,7 +238,7 @@ function PlayerMovement:change_state(name)
 	self._unit:network():send("sync_player_movement_state", self._current_state_name, self._unit:character_damage():down_time(), self._unit:id())
 end
 
--- Lines 288-324
+-- Lines 289-325
 function PlayerMovement:update(unit, t, dt)
 	if _G.IS_VR then
 		self:_update_vr(unit, t, dt)
@@ -259,7 +260,7 @@ function PlayerMovement:update(unit, t, dt)
 	self:update_teleport(t, dt)
 end
 
--- Lines 326-351
+-- Lines 327-352
 function PlayerMovement:update_stamina(t, dt, ignore_running)
 	local dt = self._last_stamina_regen_t and t - self._last_stamina_regen_t or dt
 
@@ -289,41 +290,41 @@ function PlayerMovement:update_stamina(t, dt, ignore_running)
 	end
 end
 
--- Lines 355-357
+-- Lines 356-358
 function PlayerMovement:set_position(pos)
 	self._unit:set_position(pos)
 end
 
--- Lines 361-365
+-- Lines 362-366
 function PlayerMovement:set_m_pos(pos)
 	mvec3_set(self._m_pos, pos)
 	mvec3_set(self._m_stand_pos, pos)
 	mvec3_set_z(self._m_stand_pos, pos.z + 140)
 end
 
--- Lines 369-371
+-- Lines 370-372
 function PlayerMovement:m_pos()
 	return self._m_pos
 end
 
--- Lines 375-377
+-- Lines 376-378
 function PlayerMovement:m_stand_pos()
 	return self._m_stand_pos
 end
 
--- Lines 381-383
+-- Lines 382-384
 function PlayerMovement:m_com()
 	return self._m_com
 end
 
--- Lines 387-390
+-- Lines 388-391
 function PlayerMovement:m_rot()
 	self._unit:m_rotation(self._m_rot)
 
 	return self._m_rot
 end
 
--- Lines 394-398
+-- Lines 395-399
 function PlayerMovement:m_fwd()
 	self._unit:m_rotation(self._m_rot)
 	mrot_y(self._m_rot, self._m_fwd)
@@ -331,7 +332,7 @@ function PlayerMovement:m_fwd()
 	return self._m_fwd
 end
 
--- Lines 402-406
+-- Lines 403-407
 function PlayerMovement:m_right()
 	self._unit:m_rotation(self._m_rot)
 	mrot_x(self._m_rot, self._m_right)
@@ -339,57 +340,57 @@ function PlayerMovement:m_right()
 	return self._m_right
 end
 
--- Lines 410-412
+-- Lines 411-413
 function PlayerMovement:m_head_pos()
 	return self._m_head_pos
 end
 
--- Lines 416-418
+-- Lines 417-419
 function PlayerMovement:m_head_rot()
 	return self._m_head_rot
 end
 
--- Lines 422-424
+-- Lines 423-425
 function PlayerMovement:m_head_fwd()
 	return self._m_head_fwd
 end
 
--- Lines 428-430
+-- Lines 429-431
 function PlayerMovement:m_detect_pos()
 	return self._m_head_pos
 end
 
--- Lines 434-436
+-- Lines 435-437
 function PlayerMovement:m_newest_pos()
 	return self._m_pos
 end
 
--- Lines 440-442
+-- Lines 441-443
 function PlayerMovement:detect_look_dir()
 	return self._m_head_fwd
 end
 
--- Lines 446-448
+-- Lines 447-449
 function PlayerMovement:get_object(object_name)
 	return self._unit:get_object(object_name)
 end
 
--- Lines 452-457
+-- Lines 453-458
 function PlayerMovement:downed()
 	return self._current_state_name == "bleed_out" or self._current_state_name == "fatal" or self._current_state_name == "arrested" or self._current_state_name == "incapacitated"
 end
 
--- Lines 462-464
+-- Lines 463-465
 function PlayerMovement:current_state()
 	return self._current_state
 end
 
--- Lines 468-470
+-- Lines 469-471
 function PlayerMovement:_calculate_m_pose()
 	mvec3_lerp(self._m_com, self._m_pos, self._m_head_pos, 0.5)
 end
 
--- Lines 472-484
+-- Lines 473-485
 function PlayerMovement:_check_out_of_world(t)
 	if t > self._next_check_out_of_world_t then
 		self._next_check_out_of_world_t = t + 1
@@ -404,31 +405,31 @@ function PlayerMovement:_check_out_of_world(t)
 	return false
 end
 
--- Lines 542-546
+-- Lines 543-547
 function PlayerMovement:play_redirect(redirect_name, at_time)
 	local result = self._unit:play_redirect(Idstring(redirect_name), at_time)
 
 	return result ~= IDS_NONE and result
 end
 
--- Lines 550-554
+-- Lines 551-555
 function PlayerMovement:play_state(state_name, at_time)
 	local result = self._unit:play_state(Idstring(state_name), at_time)
 
 	return result ~= IDS_NONE and result
 end
 
--- Lines 558-560
+-- Lines 559-561
 function PlayerMovement:chk_action_forbidden(action_type)
 	return self._current_state.chk_action_forbidden and self._current_state:chk_action_forbidden(action_type)
 end
 
--- Lines 564-566
+-- Lines 565-567
 function PlayerMovement:get_melee_damage_result(...)
 	return self._current_state.get_melee_damage_result and self._current_state:get_melee_damage_result(...)
 end
 
--- Lines 570-577
+-- Lines 571-578
 function PlayerMovement:linked(state, physical, parent_unit)
 	if state then
 		self._link_data = {
@@ -442,19 +443,19 @@ function PlayerMovement:linked(state, physical, parent_unit)
 	end
 end
 
--- Lines 581-584
+-- Lines 582-585
 function PlayerMovement:parent_clbk_unit_destroyed(parent_unit, key)
 	self._link_data = nil
 
 	parent_unit:base():remove_destroy_listener("PlayerMovement" .. tostring(self._unit:key()))
 end
 
--- Lines 588-590
+-- Lines 589-591
 function PlayerMovement:is_physically_linked()
 	return self._link_data and self._link_data.physical
 end
 
--- Lines 594-611
+-- Lines 595-612
 function PlayerMovement:on_cuffed()
 	if self._unit:character_damage()._god_mode then
 		return
@@ -467,12 +468,12 @@ function PlayerMovement:on_cuffed()
 	end
 end
 
--- Lines 613-615
+-- Lines 614-616
 function PlayerMovement:is_cuffed()
 	return self._current_state_name == "arrested"
 end
 
--- Lines 619-632
+-- Lines 620-633
 function PlayerMovement:on_uncovered(enemy_unit)
 	if self._current_state_name ~= "mask_off" and self._current_state_name ~= "clean" or self._current_state_name == "civilian" then
 		return
@@ -485,7 +486,7 @@ function PlayerMovement:on_uncovered(enemy_unit)
 	self._state_data.uncovered = nil
 end
 
--- Lines 636-668
+-- Lines 637-669
 function PlayerMovement:on_SPOOCed(enemy_unit)
 	if managers.player:has_category_upgrade("player", "counter_strike_spooc") and self._current_state.in_melee and self._current_state:in_melee() then
 		self._current_state:discharge_melee()
@@ -509,7 +510,7 @@ function PlayerMovement:on_SPOOCed(enemy_unit)
 	end
 end
 
--- Lines 672-684
+-- Lines 673-685
 function PlayerMovement:is_SPOOC_attack_allowed()
 	if self._unit:character_damage():get_mission_blocker("invulnerable") or self._unit:character_damage().swansong then
 		return false
@@ -522,7 +523,7 @@ function PlayerMovement:is_SPOOC_attack_allowed()
 	return true
 end
 
--- Lines 686-692
+-- Lines 687-693
 function PlayerMovement:is_taser_attack_allowed()
 	if self._unit:character_damage():get_mission_blocker("invulnerable") or self._current_state_name == "driving" or self._unit:base().parachuting then
 		return false
@@ -531,7 +532,7 @@ function PlayerMovement:is_taser_attack_allowed()
 	return true
 end
 
--- Lines 696-702
+-- Lines 697-703
 function PlayerMovement:on_non_lethal_electrocution(duration_multiplier)
 	self._state_data.non_lethal_electrocution = true
 	self._state_data.electrocution_duration_multiplier = duration_multiplier or 1
@@ -541,7 +542,7 @@ function PlayerMovement:on_non_lethal_electrocution(duration_multiplier)
 	end
 end
 
--- Lines 706-711
+-- Lines 707-712
 function PlayerMovement:on_tase_ended()
 	if self._current_state_name == "tased" then
 		self._unit:character_damage():erase_tase_data()
@@ -549,27 +550,27 @@ function PlayerMovement:on_tase_ended()
 	end
 end
 
--- Lines 715-717
+-- Lines 716-718
 function PlayerMovement:tased()
 	return self._current_state_name == "tased"
 end
 
--- Lines 721-723
+-- Lines 722-724
 function PlayerMovement:current_state_name()
 	return self._current_state_name
 end
 
--- Lines 728-732
+-- Lines 729-733
 function PlayerMovement:in_clean_state()
 	return self._current_state_name == "clean" or self._current_state_name == "civilian" or self._current_state_name == "mask_off"
 end
 
--- Lines 736-738
+-- Lines 737-739
 function PlayerMovement:state_enter_time()
 	return self._state_enter_t
 end
 
--- Lines 742-761
+-- Lines 743-762
 function PlayerMovement:_create_attention_setting_from_descriptor(setting_desc, setting_name)
 	local setting = clone(setting_desc)
 
@@ -593,7 +594,7 @@ function PlayerMovement:_create_attention_setting_from_descriptor(setting_desc, 
 	return setting
 end
 
--- Lines 765-776
+-- Lines 766-777
 function PlayerMovement:_apply_attention_setting_modifications(setting)
 	setting.detection = self._unit:base():detection_settings()
 
@@ -610,7 +611,7 @@ function PlayerMovement:_apply_attention_setting_modifications(setting)
 	end
 end
 
--- Lines 780-838
+-- Lines 781-839
 function PlayerMovement:set_attention_settings(settings_list)
 	local changes = self._attention_handler:chk_settings_diff(settings_list)
 
@@ -620,7 +621,7 @@ function PlayerMovement:set_attention_settings(settings_list)
 
 	local all_attentions
 
-	-- Lines 799-811
+	-- Lines 800-812
 	local function _add_attentions_to_all(names)
 		for _, setting_name in ipairs(names) do
 			local setting_desc = tweak_data.attention.settings[setting_name]
@@ -666,14 +667,14 @@ function PlayerMovement:set_attention_settings(settings_list)
 	end
 end
 
--- Lines 842-847
+-- Lines 843-848
 function PlayerMovement:clbk_attention_notice_sneak(observer_unit, status)
 	if alive(observer_unit) then
 		self:on_suspicion(observer_unit, status)
 	end
 end
 
--- Lines 851-891
+-- Lines 852-892
 function PlayerMovement:on_suspicion(observer_unit, status)
 	if Network:is_server() then
 		self._suspicion_debug = self._suspicion_debug or {}
@@ -721,7 +722,7 @@ function PlayerMovement:on_suspicion(observer_unit, status)
 	self:_feed_suspicion_to_hud()
 end
 
--- Lines 895-902
+-- Lines 896-903
 function PlayerMovement:_feed_suspicion_to_hud()
 	local susp_ratio = self._suspicion_ratio
 
@@ -734,7 +735,7 @@ function PlayerMovement:_feed_suspicion_to_hud()
 	managers.hud:set_suspicion(susp_ratio)
 end
 
--- Lines 906-941
+-- Lines 907-942
 function PlayerMovement:_calc_suspicion_ratio_and_sync(observer_unit, status)
 	local suspicion_sync
 
@@ -773,7 +774,7 @@ function PlayerMovement:_calc_suspicion_ratio_and_sync(observer_unit, status)
 	end
 end
 
--- Lines 945-959
+-- Lines 946-960
 function PlayerMovement.clbk_msg_overwrite_suspicion(overwrite_data, msg_queue, msg_name, suspect_peer_id, suspicion)
 	if msg_queue then
 		if overwrite_data.indexes[suspect_peer_id] then
@@ -795,7 +796,7 @@ function PlayerMovement.clbk_msg_overwrite_suspicion(overwrite_data, msg_queue, 
 	end
 end
 
--- Lines 963-986
+-- Lines 964-987
 function PlayerMovement:clbk_enemy_weapons_hot()
 	if self._current_state and self._current_state.on_enemy_weapons_hot then
 		self._current_state:on_enemy_weapons_hot()
@@ -821,7 +822,7 @@ function PlayerMovement:clbk_enemy_weapons_hot()
 	self:_feed_suspicion_to_hud()
 end
 
--- Lines 990-999
+-- Lines 991-1000
 function PlayerMovement:inventory_clbk_listener(unit, event)
 	if event == "add" then
 		local data = self._unit:inventory():get_latest_addition_hud_data()
@@ -834,7 +835,7 @@ function PlayerMovement:inventory_clbk_listener(unit, event)
 	end
 end
 
--- Lines 1003-1013
+-- Lines 1004-1014
 function PlayerMovement:chk_play_mask_on_slow_mo(state_data)
 	if not state_data.uncovered and managers.enemy:chk_any_unit_in_slotmask_visible(managers.slot:get_mask("enemies"), self._unit:camera():position(), self._nav_trakcer) then
 		local effect_id_world = "world_MaskOn_Peer" .. tostring(managers.network:session():local_peer():id())
@@ -847,17 +848,17 @@ function PlayerMovement:chk_play_mask_on_slow_mo(state_data)
 	end
 end
 
--- Lines 1017-1019
+-- Lines 1018-1020
 function PlayerMovement:SO_access()
 	return self._SO_access
 end
 
--- Lines 1023-1025
+-- Lines 1024-1026
 function PlayerMovement:rally_skill_data()
 	return self._rally_skill_data
 end
 
--- Lines 1029-1073
+-- Lines 1030-1074
 function PlayerMovement:_upd_underdog_skill(t)
 	local data = self._underdog_skill_data
 
@@ -909,7 +910,7 @@ function PlayerMovement:_upd_underdog_skill(t)
 	data.chk_t = t + (activated and data.chk_interval_active or data.chk_interval_inactive)
 end
 
--- Lines 1077-1087
+-- Lines 1078-1088
 function PlayerMovement:on_targetted_for_attack(state, attacker_unit)
 	if state then
 		self._attackers = self._attackers or {}
@@ -923,27 +924,27 @@ function PlayerMovement:on_targetted_for_attack(state, attacker_unit)
 	end
 end
 
--- Lines 1091-1093
+-- Lines 1092-1094
 function PlayerMovement:set_carry_restriction(state)
 	self._carry_restricted = state
 end
 
--- Lines 1097-1099
+-- Lines 1098-1100
 function PlayerMovement:has_carry_restriction()
 	return self._carry_restricted
 end
 
--- Lines 1103-1106
+-- Lines 1104-1107
 function PlayerMovement:object_interaction_blocked()
 	return self._current_state:interaction_blocked()
 end
 
--- Lines 1108-1110
+-- Lines 1109-1111
 function PlayerMovement:interupt_interact()
 	self._current_state:interupt_interact()
 end
 
--- Lines 1114-1126
+-- Lines 1115-1127
 function PlayerMovement:on_morale_boost(benefactor_unit)
 	if self._morale_boost then
 		managers.enemy:reschedule_delayed_clbk(self._morale_boost.expire_clbk_id, TimerManager:game():time() + tweak_data.upgrades.morale_boost_time)
@@ -959,24 +960,24 @@ function PlayerMovement:on_morale_boost(benefactor_unit)
 	end
 end
 
--- Lines 1130-1132
+-- Lines 1131-1133
 function PlayerMovement:morale_boost()
 	return self._morale_boost
 end
 
--- Lines 1136-1138
+-- Lines 1137-1139
 function PlayerMovement:clbk_morale_boost_expire()
 	self._morale_boost = nil
 end
 
--- Lines 1142-1146
+-- Lines 1143-1147
 function PlayerMovement:push(vel)
 	if self._current_state.push then
 		self._current_state:push(vel)
 	end
 end
 
--- Lines 1150-1166
+-- Lines 1151-1167
 function PlayerMovement:set_team(team_data)
 	self._team = team_data
 
@@ -993,12 +994,12 @@ function PlayerMovement:set_team(team_data)
 	end
 end
 
--- Lines 1170-1172
+-- Lines 1171-1173
 function PlayerMovement:team()
 	return self._team
 end
 
--- Lines 1176-1180
+-- Lines 1177-1181
 function PlayerMovement:sync_net_event(event_id, peer)
 	local team_id = tweak_data.levels:get_team_names_indexed()[event_id]
 	local team_data = managers.groupai:state():team_data(team_id)
@@ -1006,7 +1007,7 @@ function PlayerMovement:sync_net_event(event_id, peer)
 	self:set_team(team_data)
 end
 
--- Lines 1184-1196
+-- Lines 1185-1197
 function PlayerMovement:set_friendly_fire(state)
 	if state then
 		if self._friendly_fire then
@@ -1021,12 +1022,12 @@ function PlayerMovement:set_friendly_fire(state)
 	end
 end
 
--- Lines 1200-1202
+-- Lines 1201-1203
 function PlayerMovement:friendly_fire(unit)
 	return self._friendly_fire and true or false
 end
 
--- Lines 1206-1248
+-- Lines 1207-1249
 function PlayerMovement:save(data)
 	local peer_id = managers.network:session():peer_by_unit(self._unit):id()
 
@@ -1067,7 +1068,7 @@ function PlayerMovement:save(data)
 	data.movement.special_material = managers.network:session():peer(peer_id)._special_material
 end
 
--- Lines 1252-1272
+-- Lines 1253-1273
 function PlayerMovement:pre_destroy(unit)
 	self._attention_handler:set_attention(nil)
 	self._current_state:pre_destroy(unit)
@@ -1091,7 +1092,7 @@ function PlayerMovement:pre_destroy(unit)
 	end
 end
 
--- Lines 1276-1290
+-- Lines 1277-1291
 function PlayerMovement:destroy(unit)
 	if self._link_data then
 		self._link_data.parent:base():remove_destroy_listener("PlayerMovement" .. tostring(self._unit:key()))
@@ -1107,7 +1108,7 @@ function PlayerMovement:destroy(unit)
 	end
 end
 
--- Lines 1299-1308
+-- Lines 1300-1309
 function PlayerMovement:_max_stamina()
 	local base_stamina = self._STAMINA_INIT + managers.player:stamina_addend()
 	local max_stamina = base_stamina * managers.player:body_armor_value("stamina") * managers.player:stamina_multiplier()
@@ -1117,7 +1118,7 @@ function PlayerMovement:_max_stamina()
 	return max_stamina
 end
 
--- Lines 1310-1326
+-- Lines 1311-1327
 function PlayerMovement:_change_stamina(value)
 	local max_stamina = self:_max_stamina()
 	local stamina_maxed = self._stamina == max_stamina
@@ -1138,7 +1139,7 @@ function PlayerMovement:_change_stamina(value)
 	SoundDevice:set_rtpc("stamina", stamina_breath)
 end
 
--- Lines 1328-1371
+-- Lines 1329-1372
 function PlayerMovement:subtract_stamina(value)
 	if managers.player:has_category_upgrade("player", "stamina_ammo_refill_single") then
 		self._subtracted_stamina_single = (self._subtracted_stamina_single or 0) + math.abs(value)
@@ -1183,74 +1184,74 @@ function PlayerMovement:subtract_stamina(value)
 	self:_change_stamina(-math.abs(value))
 end
 
--- Lines 1373-1375
+-- Lines 1374-1376
 function PlayerMovement:add_stamina(value)
 	self:_change_stamina(math.abs(value) * managers.player:upgrade_value("player", "stamina_regen_multiplier", 1))
 end
 
--- Lines 1377-1379
+-- Lines 1378-1380
 function PlayerMovement:is_above_stamina_threshold()
 	return self._stamina > tweak_data.player.movement_state.stamina.MIN_STAMINA_THRESHOLD
 end
 
--- Lines 1381-1383
+-- Lines 1382-1384
 function PlayerMovement:is_stamina_drained()
 	return self._stamina <= 0
 end
 
--- Lines 1385-1388
+-- Lines 1386-1389
 function PlayerMovement:set_running(running)
 	self._is_running = running
 
 	self:_restart_stamina_regen_timer()
 end
 
--- Lines 1390-1392
+-- Lines 1391-1393
 function PlayerMovement:_restart_stamina_regen_timer()
 	self._regenerate_timer = (tweak_data.player.movement_state.stamina.REGENERATE_TIME or 5) * managers.player:upgrade_value("player", "stamina_regen_timer_multiplier", 1)
 end
 
--- Lines 1394-1396
+-- Lines 1395-1397
 function PlayerMovement:running()
 	return self._is_running
 end
 
--- Lines 1398-1400
+-- Lines 1399-1401
 function PlayerMovement:crouching()
 	return self._state_data.ducking
 end
 
--- Lines 1402-1404
+-- Lines 1403-1405
 function PlayerMovement:in_air()
 	return self._state_data.in_air
 end
 
--- Lines 1406-1408
+-- Lines 1407-1409
 function PlayerMovement:on_ladder()
 	return self._state_data.on_ladder
 end
 
--- Lines 1412-1414
+-- Lines 1413-1415
 function PlayerMovement:on_enter_ladder(ladder_unit)
 	self._ladder_unit = ladder_unit
 end
 
--- Lines 1416-1418
+-- Lines 1417-1419
 function PlayerMovement:on_exit_ladder()
 	self._ladder_unit = nil
 end
 
--- Lines 1420-1422
+-- Lines 1421-1423
 function PlayerMovement:ladder_unit()
 	return self._ladder_unit
 end
 
--- Lines 1426-1428
+-- Lines 1427-1429
 function PlayerMovement:on_enter_zipline(zipline_unit)
 	self._zipline_unit = zipline_unit
 end
 
--- Lines 1430-1435
+-- Lines 1431-1436
 function PlayerMovement:on_exit_zipline()
 	if alive(self._zipline_unit) then
 		self._zipline_unit:zipline():set_user(nil)
@@ -1259,12 +1260,12 @@ function PlayerMovement:on_exit_zipline()
 	self._zipline_unit = nil
 end
 
--- Lines 1437-1439
+-- Lines 1438-1440
 function PlayerMovement:zipline_unit()
 	return self._zipline_unit
 end
 
--- Lines 1446-1450
+-- Lines 1447-1451
 function PlayerMovement:_init_vr()
 	self._orientation_unit = World:spawn_unit(Idstring("units/pd2_dlc_vr/player/vr_orientation"), Vector3(0, 0, 0), Rotation())
 
@@ -1272,7 +1273,7 @@ function PlayerMovement:_init_vr()
 	self:set_orientation_state("none")
 end
 
--- Lines 1455-1472
+-- Lines 1456-1473
 function PlayerMovement:set_orientation_state(state, base_position)
 	if state == "none" then
 		self._orientation_unit:set_visible(false)
@@ -1294,22 +1295,22 @@ function PlayerMovement:set_orientation_state(state, base_position)
 	end
 end
 
--- Lines 1477-1479
+-- Lines 1478-1480
 function PlayerMovement:set_next_reload_speed_multiplier(multiplier)
 	self._next_reload_speed_multiplier = math.max(multiplier, self._next_reload_speed_multiplier or 0)
 end
 
--- Lines 1481-1483
+-- Lines 1482-1484
 function PlayerMovement:next_reload_speed_multiplier()
 	return self._next_reload_speed_multiplier
 end
 
--- Lines 1485-1487
+-- Lines 1486-1488
 function PlayerMovement:reset_next_reload_speed_multiplier()
 	self._next_reload_speed_multiplier = nil
 end
 
--- Lines 1492-1500
+-- Lines 1493-1501
 function PlayerMovement:_update_vr(unit, t, dt)
 	if self._block_input then
 		return
@@ -1322,7 +1323,7 @@ function PlayerMovement:_update_vr(unit, t, dt)
 	mvec3_set(self._hmd_pos, hmd_pos)
 end
 
--- Lines 1504-1510
+-- Lines 1505-1511
 function PlayerMovement:_post_init_vr()
 	self._ghost_position = mvec3_copy(self._m_pos)
 	self._hmd_pos = VRManager:hmd_position()
@@ -1331,28 +1332,28 @@ function PlayerMovement:_post_init_vr()
 	self._unit:hand():post_init()
 end
 
--- Lines 1514-1516
+-- Lines 1515-1517
 function PlayerMovement:hmd_delta()
 	return self._hmd_delta
 end
 
--- Lines 1520-1522
+-- Lines 1521-1523
 function PlayerMovement:hmd_position()
 	return self._hmd_pos
 end
 
--- Lines 1526-1529
+-- Lines 1527-1530
 function PlayerMovement:set_ghost_position(pos, unit_position)
 	mvec3_set(self._ghost_position, pos)
 	self._unit:set_position(unit_position and unit_position or pos)
 end
 
--- Lines 1533-1535
+-- Lines 1534-1536
 function PlayerMovement:ghost_position()
 	return self._ghost_position
 end
 
--- Lines 1539-1545
+-- Lines 1540-1546
 function PlayerMovement:reset_ghost_position()
 	self:set_ghost_position(self._m_pos)
 
@@ -1361,38 +1362,38 @@ function PlayerMovement:reset_ghost_position()
 	end
 end
 
--- Lines 1549-1551
+-- Lines 1550-1552
 function PlayerMovement:warping()
 	return self._state_data.warping
 end
 
--- Lines 1553-1555
+-- Lines 1554-1556
 function PlayerMovement:on_zipline()
 	return self._state_data.on_zipline
 end
 
--- Lines 1557-1559
+-- Lines 1558-1560
 function PlayerMovement:activate_regeneration()
 	self._regenerate_timer = (tweak_data.player.movement_state.stamina.REGENERATE_TIME or 5) * managers.player:upgrade_value("player", "stamina_regen_timer_multiplier", 1)
 end
 
--- Lines 1561-1563
+-- Lines 1562-1564
 function PlayerMovement:stamina()
 	return self._stamina
 end
 
--- Lines 1567-1569
+-- Lines 1568-1570
 function PlayerMovement:set_block_input(block)
 	self._block_input = block
 end
 
--- Lines 1571-1574
+-- Lines 1572-1575
 function PlayerMovement:reset_hmd_position()
 	mvec3_set(self._hmd_pos, VRManager:hmd_position())
 	mvec3_set_zero(self._hmd_delta)
 end
 
--- Lines 1579-1602
+-- Lines 1580-1603
 function PlayerMovement:trigger_teleport(data)
 	if not data.position then
 		Application:error("[PlayerMovement:trigger_teleport] Tried to teleport without position")
@@ -1420,7 +1421,7 @@ function PlayerMovement:trigger_teleport(data)
 	self._unit:base():controller():set_enabled(false)
 end
 
--- Lines 1604-1672
+-- Lines 1605-1673
 function PlayerMovement:update_teleport(t, dt)
 	if not self._teleport_data then
 		return
@@ -1485,17 +1486,17 @@ function PlayerMovement:update_teleport(t, dt)
 	end
 end
 
--- Lines 1674-1676
+-- Lines 1675-1677
 function PlayerMovement:teleporting()
 	return not not self._teleport_data
 end
 
--- Lines 1678-1680
+-- Lines 1679-1681
 function PlayerMovement:has_teleport_data(key)
 	return self._teleport_data and not not self._teleport_data[key]
 end
 
--- Lines 1685-1686
+-- Lines 1686-1687
 function PlayerMovement:on_weapon_add()
 	return
 end

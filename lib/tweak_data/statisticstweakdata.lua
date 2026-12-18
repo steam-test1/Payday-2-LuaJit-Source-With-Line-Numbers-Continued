@@ -46,7 +46,7 @@ function StatisticsTweakData:statistics_specializations()
 	return table.size(tweak_data.skilltree.specializations)
 end
 
--- Lines 41-381
+-- Lines 41-339
 function StatisticsTweakData:statistics_table()
 	if not self._level_list then
 		self._level_list = {}
@@ -79,6 +79,7 @@ function StatisticsTweakData:statistics_table()
 
 			allow_job = not job_tweak.competitive and allow_job
 			allow_job = not job_tweak.job_wrapper and allow_job
+			allow_job = not job_tweak.variation_wrapper and allow_job
 			allow_job = not job_tweak.hidden and allow_job
 			allow_job = not job_tweak.ignore_statistics and allow_job
 			allow_job = (not contact_tweak or not contact_tweak.ignore_statistics) and allow_job
@@ -229,7 +230,8 @@ function StatisticsTweakData:statistics_table()
 		"marshal_shield",
 		"marshal_shield_break",
 		"piggydozer",
-		"lead_curator"
+		"lead_curator",
+		"auctioneer_boss"
 	}
 	local armor_list = {
 		"level_1",
@@ -274,7 +276,8 @@ function StatisticsTweakData:statistics_table()
 		"bodybags_bag",
 		"armor_kit",
 		"sentry_gun_silent",
-		"grenade_crate"
+		"grenade_crate",
+		"spy_camera"
 	}
 
 	if not self._suit_list then
@@ -296,7 +299,7 @@ function StatisticsTweakData:statistics_table()
 	return self._level_list, self._job_list, self._mask_list, self._weapon_list, self._melee_list, self._grenade_list, enemy_list, armor_list, character_list, deployable_list, self._suit_list, self._weapon_color_list, self._glove_list, self._charm_list
 end
 
--- Lines 383-385
+-- Lines 341-343
 function StatisticsTweakData:resolution_statistics_table()
 	return {
 		"2560x1440",
@@ -315,7 +318,7 @@ function StatisticsTweakData:resolution_statistics_table()
 	}
 end
 
--- Lines 387-389
+-- Lines 345-347
 function StatisticsTweakData:mission_statistics_table()
 	return {
 		"labrat"

@@ -274,7 +274,7 @@ function NewFlamethrowerBase:kill_effects()
 	end
 end
 
--- Lines 302-429
+-- Lines 302-426
 function NewFlamethrowerBase:setup_default()
 	self:kill_effects()
 
@@ -404,7 +404,7 @@ function NewFlamethrowerBase:setup_default()
 	self._blank_slotmask = bullet_class:blank_slotmask()
 end
 
--- Lines 433-445
+-- Lines 430-442
 function NewFlamethrowerBase:_create_use_setups()
 	local use_data = {}
 	local player_setup = {}
@@ -420,7 +420,7 @@ function NewFlamethrowerBase:_create_use_setups()
 	self._use_data = use_data
 end
 
--- Lines 450-485
+-- Lines 447-482
 function NewFlamethrowerBase:_update_stats_values()
 	self._bullet_class = nil
 
@@ -457,17 +457,17 @@ function NewFlamethrowerBase:_update_stats_values()
 	end
 end
 
--- Lines 490-492
+-- Lines 487-489
 function NewFlamethrowerBase:get_damage_falloff(damage, col_ray, user_unit)
 	return damage
 end
 
--- Lines 495-496
+-- Lines 492-493
 function NewFlamethrowerBase:_spawn_muzzle_effect(to_pos, direction)
 	return
 end
 
--- Lines 498-580
+-- Lines 495-577
 function NewFlamethrowerBase:_spawn_flame_effect(to_pos, direction, skip_t_check)
 	if not self._enabled then
 		return
@@ -545,7 +545,7 @@ local mvec_to = Vector3()
 local mvec_direction = Vector3()
 local mvec_spread_direction = Vector3()
 
--- Lines 589-699
+-- Lines 582-694
 function NewFlamethrowerBase:_fire_raycast(user_unit, from_pos, direction, dmg_mul, shoot_player, spread_mul, autohit_mul, suppr_mul, shoot_through_data)
 	local result = {}
 	local damage = self:_get_current_damage(dmg_mul)
@@ -587,6 +587,7 @@ function NewFlamethrowerBase:_fire_raycast(user_unit, from_pos, direction, dmg_m
 			hit_u_key = hit_unit:key()
 
 			if not ignore_units_map[hit_u_key] and not units_hit[hit_u_key] then
+				units_hit[hit_u_key] = true
 				valid_hit_bodies[#valid_hit_bodies + 1] = hit_body
 
 				if in_slot_f(hit_unit, enemy_mask) then
@@ -650,17 +651,17 @@ function NewFlamethrowerBase:_fire_raycast(user_unit, from_pos, direction, dmg_m
 	return result
 end
 
--- Lines 1046-1048
+-- Lines 697-699
 function NewFlamethrowerBase:reload_interuptable()
 	return false
 end
 
--- Lines 1050-1053
+-- Lines 701-704
 function NewFlamethrowerBase:calculate_vertical_recoil_kick()
 	return 0
 end
 
--- Lines 1055-1057
+-- Lines 706-708
 function NewFlamethrowerBase:third_person_important()
 	return true
 end

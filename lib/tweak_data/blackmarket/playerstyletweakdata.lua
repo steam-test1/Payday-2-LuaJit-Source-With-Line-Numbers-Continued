@@ -1,4 +1,4 @@
--- Lines 1-4415
+-- Lines 1-4471
 function BlackMarketTweakData:_init_player_styles(tweak_data)
 	local characters_female, characters_female_big, characters_male, characters_male_big = self:_get_character_groups()
 	local characters_all = table.list_union(characters_female, characters_male, characters_female_big, characters_male_big)
@@ -5643,7 +5643,7 @@ function BlackMarketTweakData:_init_player_styles(tweak_data)
 	self.player_styles.hacksuit.characters.ecp_male = hacksuit_characters_male_fat
 end
 
--- Lines 4417-4439
+-- Lines 4473-4495
 function BlackMarketTweakData:get_player_style_value(player_style, character_name, key)
 	if key == nil then
 		return
@@ -5670,7 +5670,7 @@ function BlackMarketTweakData:get_player_style_value(player_style, character_nam
 	return tweak_value
 end
 
--- Lines 4441-4466
+-- Lines 4497-4522
 function BlackMarketTweakData:get_suit_variation_value(player_style, material_variation, character_name, key)
 	if key == nil then
 		return nil
@@ -5700,7 +5700,7 @@ function BlackMarketTweakData:get_suit_variation_value(player_style, material_va
 	return tweak_value
 end
 
--- Lines 4468-4489
+-- Lines 4524-4545
 function BlackMarketTweakData:have_suit_variations(player_style)
 	local data = self.player_styles[player_style]
 
@@ -5727,7 +5727,7 @@ function BlackMarketTweakData:have_suit_variations(player_style)
 	return true
 end
 
--- Lines 4491-4527
+-- Lines 4547-4583
 function BlackMarketTweakData:get_suit_variations_sorted(player_style)
 	local data = self.player_styles[player_style]
 
@@ -5771,7 +5771,7 @@ function BlackMarketTweakData:get_suit_variations_sorted(player_style)
 	return suit_variations
 end
 
--- Lines 4530-4559
+-- Lines 4586-4615
 function BlackMarketTweakData:get_player_style_units(player_style, key)
 	local units = {}
 	local data = self.player_styles[player_style]
@@ -5804,7 +5804,7 @@ function BlackMarketTweakData:get_player_style_units(player_style, key)
 	return table.list_union(units)
 end
 
--- Lines 4561-4567
+-- Lines 4617-4623
 function BlackMarketTweakData:create_suit_string(player_style, suit_variation)
 	if self:have_suit_variations(player_style) then
 		return player_style .. "_" .. suit_variation
@@ -5813,7 +5813,7 @@ function BlackMarketTweakData:create_suit_string(player_style, suit_variation)
 	return player_style
 end
 
--- Lines 4569-4584
+-- Lines 4625-4640
 function BlackMarketTweakData:create_suit_strings()
 	local suit_strings = {}
 	local suit_variations
@@ -5833,18 +5833,18 @@ function BlackMarketTweakData:create_suit_strings()
 	return suit_strings
 end
 
--- Lines 4586-4635
+-- Lines 4642-4691
 function BlackMarketTweakData:build_player_style_list(tweak_data)
 	local x_td, y_td, x_gv, y_gv, x_sn, y_sn
 
-	-- Lines 4591-4594
+	-- Lines 4647-4650
 	local function map_func(x)
 		x_td = self.player_styles[x]
 
 		return not x_td.unavailable
 	end
 
-	-- Lines 4596-4625
+	-- Lines 4652-4681
 	local function sort_func(x, y)
 		if x == "none" then
 			return true

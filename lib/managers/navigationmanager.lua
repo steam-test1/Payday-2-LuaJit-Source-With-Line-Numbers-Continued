@@ -174,26 +174,17 @@ function NavigationManager:update(t, dt)
 	self:_commence_coarce_searches(t)
 end
 
--- Lines 204-218
+-- Lines 205-212
 function NavigationManager:_flush_expired_pos_reservations(t)
-	local to_remove
-
 	for id, expire_t in pairs(self._pos_reservations_expire) do
 		if expire_t < t then
-			to_remove = to_remove or {}
-			to_remove[id] = true
-		end
-	end
-
-	if to_remove then
-		for id in pairs(to_remove) do
 			self._pos_reservations[id] = nil
 			self._pos_reservations_expire[id] = nil
 		end
 	end
 end
 
--- Lines 221-250
+-- Lines 215-244
 function NavigationManager:_draw_pos_reservations(t)
 	for id, res in pairs(self._pos_reservations) do
 		local entry = res[1]
@@ -212,7 +203,7 @@ function NavigationManager:_draw_pos_reservations(t)
 	end
 end
 
--- Lines 254-258
+-- Lines 248-252
 function NavigationManager:get_save_data()
 	local save_data = self._load_data or {
 		version = NavFieldBuilder._VERSION
@@ -221,7 +212,7 @@ function NavigationManager:get_save_data()
 	return ScriptSerializer:to_generic_xml(save_data)
 end
 
--- Lines 262-289
+-- Lines 256-283
 function NavigationManager:set_load_data(data)
 	if Application:editor() then
 		self._load_data = deep_clone(data)
@@ -252,7 +243,7 @@ function NavigationManager:set_load_data(data)
 	end
 end
 
--- Lines 293-365
+-- Lines 287-359
 function NavigationManager:_convert_nav_data_v5_to_v6(data_v5)
 	print("[NavigationManager:_convert_nav_data_v5_to_v6]")
 
@@ -321,7 +312,7 @@ function NavigationManager:_convert_nav_data_v5_to_v6(data_v5)
 	return data_v6
 end
 
--- Lines 369-390
+-- Lines 363-384
 function NavigationManager:_load_nav_data(data)
 	if not data.segments then
 		return
@@ -342,7 +333,7 @@ function NavigationManager:_load_nav_data(data)
 	end
 end
 
--- Lines 394-419
+-- Lines 388-413
 function NavigationManager:_resolve_segment_neighbours(both_ways)
 	for _, segment in pairs(self._nav_segments) do
 		local ids_id = Idstring(segment.unique_id)
@@ -370,13 +361,13 @@ function NavigationManager:_resolve_segment_neighbours(both_ways)
 	end
 end
 
--- Lines 423-426
+-- Lines 417-420
 function NavigationManager:clear()
 	self._builder:clear()
 	self:_clear()
 end
 
--- Lines 430-441
+-- Lines 424-435
 function NavigationManager:_clear()
 	self:_unregister_cover_units()
 
@@ -390,12 +381,12 @@ function NavigationManager:_clear()
 	self._coarse_searches = {}
 end
 
--- Lines 445-447
+-- Lines 439-441
 function NavigationManager:is_data_ready()
 	return next(self._nav_segments) and true
 end
 
--- Lines 451-459
+-- Lines 445-453
 function NavigationManager:build_nav_segments(build_settings, complete_clbk)
 	local draw_options = self._debug_draw_options
 
@@ -407,7 +398,7 @@ function NavigationManager:build_nav_segments(build_settings, complete_clbk)
 	self:set_debug_draw_state(self._debug_draw_options)
 end
 
--- Lines 463-493
+-- Lines 457-487
 function NavigationManager:build_complete_clbk(draw_options)
 	if self._builder:is_data_complete() then
 		self:_create_load_data_from_builder()
@@ -439,7 +430,7 @@ function NavigationManager:build_complete_clbk(draw_options)
 	end
 end
 
--- Lines 497-574
+-- Lines 491-568
 function NavigationManager:_create_load_data_from_builder()
 	local load_data = {}
 
@@ -513,7 +504,7 @@ function NavigationManager:_create_load_data_from_builder()
 	self._load_data = load_data
 end
 
--- Lines 578-615
+-- Lines 572-609
 function NavigationManager:set_nav_segment_state(id, state, filter_group)
 	local unique_id = tostring(id)
 
@@ -553,7 +544,7 @@ function NavigationManager:set_nav_segment_state(id, state, filter_group)
 	end
 end
 
--- Lines 619-628
+-- Lines 613-622
 function NavigationManager:perform_nav_segment_meta_operation(id, operation)
 	local unique_id = tostring(id)
 	local nav_segment = self._nav_segments[unique_id]
@@ -565,14 +556,14 @@ function NavigationManager:perform_nav_segment_meta_operation(id, operation)
 	end
 end
 
--- Lines 632-635
+-- Lines 626-629
 function NavigationManager:perform_graph_operation(id, operation, ...)
 	local fn = self.nav_meta_operations_lookup[operation] and self.perform_nav_segment_meta_operation or self.set_nav_segment_state
 
 	fn(self, id, operation, ...)
 end
 
--- Lines 639-679
+-- Lines 633-673
 function NavigationManager:delete_nav_segment(id)
 	local draw_options = self._debug_draw_options
 
@@ -615,7 +606,7 @@ function NavigationManager:delete_nav_segment(id)
 	self:set_debug_draw_state(draw_options)
 end
 
--- Lines 683-693
+-- Lines 677-687
 function NavigationManager:build_visibility_graph(complete_clbk, all_visible, neg_filter, pos_filter, ray_dis)
 	if not next(self._builder._nav_segments) then
 		Application:error("[NavigationManager:build_visibility_graph] ground needs to be built before visibilty graph")
@@ -632,7 +623,7 @@ function NavigationManager:build_visibility_graph(complete_clbk, all_visible, ne
 	self._builder:build_visibility_graph(callback(self, self, "build_complete_clbk", draw_options), all_visible, ray_dis, pos_filter, neg_filter)
 end
 
--- Lines 697-715
+-- Lines 691-709
 function NavigationManager:set_debug_draw_state(options)
 	self._debug_draw_options = options
 
@@ -653,19 +644,19 @@ function NavigationManager:set_debug_draw_state(options)
 	self._quad_field:set_draw_state(options)
 end
 
--- Lines 719-721
+-- Lines 713-715
 function NavigationManager:get_debug_draw_state()
 	return self._debug_draw_options
 end
 
--- Lines 725-728
+-- Lines 719-722
 function NavigationManager:set_selected_segment(unit)
 	self._selected_segment_id = unit and unit:unit_data().unit_id
 
 	self:set_debug_draw_state(self._debug_draw_options)
 end
 
--- Lines 732-772
+-- Lines 726-766
 function NavigationManager:_draw_nav_blockers()
 	if not self._load_data or not self._load_data.helper_blockers then
 		return
@@ -706,7 +697,7 @@ function NavigationManager:_draw_nav_blockers()
 	end
 end
 
--- Lines 776-805
+-- Lines 770-799
 function NavigationManager:_draw_doors(progress)
 	local selected_seg = self._selected_segment_id
 	local room_mask
@@ -746,14 +737,14 @@ function NavigationManager:_draw_doors(progress)
 	end
 end
 
--- Lines 809-812
+-- Lines 803-806
 function NavigationManager:_draw_door(door)
 	local brush = self._draw_data.brush.door
 
 	brush:cylinder(door.pos, door.pos1, 2)
 end
 
--- Lines 816-828
+-- Lines 810-822
 function NavigationManager:_draw_anim_nav_links()
 	if not self._nav_links then
 		return
@@ -769,7 +760,7 @@ function NavigationManager:_draw_anim_nav_links()
 	end
 end
 
--- Lines 832-869
+-- Lines 826-863
 function NavigationManager:_draw_covers()
 	local Application = Application
 	local COVER_TRACKER = self.COVER_TRACKER
@@ -809,7 +800,7 @@ function NavigationManager:_draw_covers()
 	end
 end
 
--- Lines 873-880
+-- Lines 867-874
 function NavigationManager:cover_info()
 	local reserved = self.COVER_RESERVED
 
@@ -820,12 +811,12 @@ function NavigationManager:cover_info()
 	end
 end
 
--- Lines 884-886
+-- Lines 878-880
 function NavigationManager:find_random_position_in_segment(seg_id)
 	return self._quad_field:random_position_in_nav_segment(seg_id)
 end
 
--- Lines 890-956
+-- Lines 884-950
 function NavigationManager:register_cover_units()
 	if not self:is_data_ready() then
 		return
@@ -836,7 +827,7 @@ function NavigationManager:register_cover_units()
 	local t_ins = table.insert
 
 	if cover_data then
-		-- Lines 901-913
+		-- Lines 895-907
 		local function _register_cover(pos, fwd)
 			local nav_tracker = self._quad_field:create_nav_tracker(pos, true)
 			local cover = {
@@ -903,7 +894,7 @@ function NavigationManager:register_cover_units()
 	self._covers = covers
 end
 
--- Lines 960-970
+-- Lines 954-964
 function NavigationManager:_unregister_cover_units()
 	for i_cover, cover in ipairs(self._covers) do
 		if alive(cover[NavigationManager.COVER_TRACKER]) then
@@ -916,7 +907,7 @@ function NavigationManager:_unregister_cover_units()
 	self._covers = {}
 end
 
--- Lines 974-980
+-- Lines 968-974
 function NavigationManager:_safe_remove_unit(unit)
 	if Application:editor() then
 		managers.editor:delete_unit(unit)
@@ -925,7 +916,7 @@ function NavigationManager:_safe_remove_unit(unit)
 	end
 end
 
--- Lines 984-990
+-- Lines 978-984
 function NavigationManager:remove_AI_blocker_units()
 	local all_units = World:find_units_quick("all", 15)
 
@@ -934,7 +925,7 @@ function NavigationManager:remove_AI_blocker_units()
 	end
 end
 
--- Lines 994-1037
+-- Lines 988-1031
 function NavigationManager:register_anim_nav_link(element)
 	if element:nav_link() then
 		if Application:editor() then
@@ -981,7 +972,7 @@ function NavigationManager:register_anim_nav_link(element)
 	end
 end
 
--- Lines 1041-1105
+-- Lines 1035-1099
 function NavigationManager:unregister_anim_nav_link(element)
 	local nav_link = element:nav_link()
 
@@ -1052,7 +1043,7 @@ function NavigationManager:unregister_anim_nav_link(element)
 	self._quad_field:remove_nav_link(element._id)
 end
 
--- Lines 1109-1124
+-- Lines 1103-1118
 function NavigationManager:reserve_cover(cover, filter)
 	local reserved = cover[self.COVER_RESERVED]
 
@@ -1073,7 +1064,7 @@ function NavigationManager:reserve_cover(cover, filter)
 	end
 end
 
--- Lines 1128-1143
+-- Lines 1122-1137
 function NavigationManager:release_cover(cover)
 	local reserved = cover[self.COVER_RESERVED]
 
@@ -1093,7 +1084,7 @@ function NavigationManager:release_cover(cover)
 	end
 end
 
--- Lines 1147-1157
+-- Lines 1141-1151
 function NavigationManager:find_cover_near_pos_1(near_pos, threat_pos, max_near_dis, min_threat_dis, allow_fwd)
 	local search_params = {
 		variation_z = 250,
@@ -1107,7 +1098,7 @@ function NavigationManager:find_cover_near_pos_1(near_pos, threat_pos, max_near_
 	return self._quad_field:find_cover(search_params)
 end
 
--- Lines 1161-1175
+-- Lines 1155-1169
 function NavigationManager:find_cover_away_from_pos(near_pos, threat_pos, nav_seg_id)
 	if type(nav_seg_id) == "table" then
 		nav_seg_id = self._convert_nav_seg_map_to_vec(nav_seg_id)
@@ -1124,7 +1115,7 @@ function NavigationManager:find_cover_away_from_pos(near_pos, threat_pos, nav_se
 	return self._quad_field:find_cover(search_params)
 end
 
--- Lines 1179-1187
+-- Lines 1173-1181
 function NavigationManager._convert_nav_seg_map_to_vec(nav_seg_map)
 	local nav_seg_vec = {}
 
@@ -1135,7 +1126,7 @@ function NavigationManager._convert_nav_seg_map_to_vec(nav_seg_map)
 	return nav_seg_vec
 end
 
--- Lines 1191-1201
+-- Lines 1185-1195
 function NavigationManager:find_cover_in_nav_seg_1(nav_seg_id)
 	if type(nav_seg_id) == "table" then
 		nav_seg_id = self._convert_nav_seg_map_to_vec(nav_seg_id)
@@ -1148,7 +1139,7 @@ function NavigationManager:find_cover_in_nav_seg_1(nav_seg_id)
 	return self._quad_field:find_cover(search_params)
 end
 
--- Lines 1205-1217
+-- Lines 1199-1211
 function NavigationManager:find_cover_in_nav_seg_2(nav_seg_id, defend_pos, defend_dir)
 	if type(nav_seg_id) == "table" then
 		nav_seg_id = self._convert_nav_seg_map_to_vec(nav_seg_id)
@@ -1163,7 +1154,7 @@ function NavigationManager:find_cover_in_nav_seg_2(nav_seg_id, defend_pos, defen
 	return self._quad_field:find_cover(search_params)
 end
 
--- Lines 1221-1234
+-- Lines 1215-1228
 function NavigationManager:find_cover_in_nav_seg_3(nav_seg_id, max_near_dis, near_pos, threat_pos)
 	if type(nav_seg_id) == "table" then
 		nav_seg_id = self._convert_nav_seg_map_to_vec(nav_seg_id)
@@ -1179,7 +1170,7 @@ function NavigationManager:find_cover_in_nav_seg_3(nav_seg_id, max_near_dis, nea
 	return self._quad_field:find_cover(search_params)
 end
 
--- Lines 1238-1251
+-- Lines 1232-1245
 function NavigationManager:find_cover_from_threat(nav_seg_id, optimal_threat_dis, near_pos, threat_pos)
 	if type(nav_seg_id) == "table" then
 		nav_seg_id = self._convert_nav_seg_map_to_vec(nav_seg_id)
@@ -1195,12 +1186,12 @@ function NavigationManager:find_cover_from_threat(nav_seg_id, optimal_threat_dis
 	return self._quad_field:find_cover(search_params)
 end
 
--- Lines 1255-1278
+-- Lines 1249-1272
 function NavigationManager:find_cover_in_cone_from_threat_pos_1(threat_pos, furthest_pos, near_pos, search_from_pos, angle, min_dis, nav_seg, optimal_threat_dis, rsrv_filter)
 	return self._quad_field:find_cover_in_cone(near_pos, threat_pos, angle, furthest_pos, rsrv_filter)
 end
 
--- Lines 1282-1326
+-- Lines 1276-1320
 function NavigationManager:find_walls_accross_tracker(from_tracker, accross_vec, angle, nr_rays)
 	angle = angle or 180
 
@@ -1260,7 +1251,7 @@ function NavigationManager:find_walls_accross_tracker(from_tracker, accross_vec,
 	return #ray_results > 0 and ray_results
 end
 
--- Lines 1330-1346
+-- Lines 1324-1340
 function NavigationManager:find_segment_doors(from_seg_id, approve_clbk)
 	local all_nav_segs = self._nav_segments
 	local from_seg = all_nav_segs[from_seg_id]
@@ -1279,7 +1270,7 @@ function NavigationManager:find_segment_doors(from_seg_id, approve_clbk)
 	return found_doors
 end
 
--- Lines 1351-1361
+-- Lines 1345-1355
 function NavigationManager:_commence_coarce_searches(t)
 	local search_data = self._coarse_searches[1]
 
@@ -1294,7 +1285,7 @@ function NavigationManager:_commence_coarce_searches(t)
 	search_data.results_callback(result)
 end
 
--- Lines 1365-1461
+-- Lines 1359-1455
 function NavigationManager:_execute_coarce_search(search_data)
 	local search_id = search_data.id
 	local t = TimerManager:game():time()
@@ -1391,7 +1382,7 @@ function NavigationManager:_execute_coarce_search(search_data)
 	return false
 end
 
--- Lines 1465-1516
+-- Lines 1459-1510
 function NavigationManager:_sort_nav_segs_after_pos(to_pos, i_seg, ignore_seg, verify_clbk, access_pos, access_neg)
 	local all_segs = self._nav_segments
 	local t = TimerManager:game():time()
@@ -1399,7 +1390,7 @@ function NavigationManager:_sort_nav_segs_after_pos(to_pos, i_seg, ignore_seg, v
 	local neighbours = seg.neighbours
 	local found_segs
 
-	-- Lines 1473-1492
+	-- Lines 1467-1486
 	local function check_segment(neighbour_seg_id, end_pos)
 		local weight = mvec3_dis(end_pos, to_pos)
 		local segment_data = {
@@ -1441,14 +1432,14 @@ function NavigationManager:_sort_nav_segs_after_pos(to_pos, i_seg, ignore_seg, v
 	return found_segs
 end
 
--- Lines 1520-1523
+-- Lines 1514-1517
 function NavigationManager:raycast(params)
 	local res = self._quad_field:test_walkability(params)
 
 	return res
 end
 
--- Lines 1528-1536
+-- Lines 1522-1530
 function NavigationManager._is_pos_in_room(pos, borders, height)
 	if pos.x >= borders.x_neg and pos.x <= borders.x_pos and pos.y >= borders.y_neg and pos.y <= borders.y_pos then
 		local z = NavFieldBuilder._get_room_height_at_pos(height, borders, pos)
@@ -1459,14 +1450,14 @@ function NavigationManager._is_pos_in_room(pos, borders, height)
 	end
 end
 
--- Lines 1541-1545
+-- Lines 1535-1539
 function NavigationManager._is_pos_in_room_xy(pos, borders)
 	if pos.x >= borders.x_neg and pos.x <= borders.x_pos and pos.y >= borders.y_neg and pos.y <= borders.y_pos then
 		return true
 	end
 end
 
--- Lines 1551-1559
+-- Lines 1545-1553
 function NavigationManager:search_pos_to_pos(params)
 	if params.access_pos then
 		params.blocked_nav_segs = params.access_pos
@@ -1475,7 +1466,7 @@ function NavigationManager:search_pos_to_pos(params)
 	self._quad_field:detailed_search(params)
 end
 
--- Lines 1578-1647
+-- Lines 1572-1641
 function NavigationManager:search_coarse(params)
 	local pos_to, start_i_seg, end_i_seg, access_pos, access_neg
 
@@ -1574,12 +1565,12 @@ function NavigationManager:search_coarse(params)
 	end
 end
 
--- Lines 1651-1653
+-- Lines 1645-1647
 function NavigationManager:cancel_pathing_search(search_id)
 	self._quad_field:abort_detailed_search(search_id)
 end
 
--- Lines 1657-1664
+-- Lines 1651-1658
 function NavigationManager:cancel_coarse_search(search_id)
 	for i, search_data in ipairs(self._coarse_searches) do
 		if search_id == search_data.id then
@@ -1590,7 +1581,7 @@ function NavigationManager:cancel_coarse_search(search_id)
 	end
 end
 
--- Lines 1751-1780
+-- Lines 1745-1774
 function NavigationManager:print_rect_info()
 	local camera = setup:freeflight():enabled() and setup:freeflight()._camera_object or managers.viewport:get_current_camera()
 	local cam_pos = camera:position()
@@ -1623,7 +1614,7 @@ function NavigationManager:print_rect_info()
 	end
 end
 
--- Lines 1784-1813
+-- Lines 1778-1807
 function NavigationManager:draw_path(path, color_link, color_node, duration)
 	if path then
 		color_node = color_node and Color(unpack(color_node)) or Color(0.2, math.random(), math.random(), math.random())
@@ -1661,46 +1652,46 @@ function NavigationManager:draw_path(path, color_link, color_node, duration)
 	end
 end
 
--- Lines 1817-1819
+-- Lines 1811-1813
 function NavigationManager:create_nav_tracker(start_pos, allow_disabled)
 	return self._quad_field:create_nav_tracker(start_pos, allow_disabled)
 end
 
--- Lines 1823-1827
+-- Lines 1817-1821
 function NavigationManager:destroy_nav_tracker(nav_tracker)
 	if alive(nav_tracker) then
 		self._quad_field:destroy_nav_tracker(nav_tracker)
 	end
 end
 
--- Lines 1831-1833
+-- Lines 1825-1827
 function NavigationManager:get_nav_seg_from_i_room(i_room)
 	return self._visibility_groups[self._rooms[i_room].vis_group].seg
 end
 
--- Lines 1837-1839
+-- Lines 1831-1833
 function NavigationManager:get_nav_seg_from_i_vis_group(i_group)
 	return self._visibility_groups[i_group].seg
 end
 
--- Lines 1843-1845
+-- Lines 1837-1839
 function NavigationManager:get_nav_seg_from_pos(pos, allow_disabled)
 	return self._quad_field:find_nav_segment(pos, allow_disabled)
 end
 
--- Lines 1849-1851
+-- Lines 1843-1845
 function NavigationManager:get_nav_seg_neighbours(seg_id)
 	return self._nav_segments[seg_id].neighbours
 end
 
--- Lines 1855-1859
+-- Lines 1849-1853
 function NavigationManager:on_game_started()
 	Application:debug("[NavigationManager:on_game_started()]")
 	self:register_cover_units()
 	self:remove_AI_blocker_units()
 end
 
--- Lines 1863-1869
+-- Lines 1857-1863
 function NavigationManager:on_simulation_started()
 	if self:is_data_ready() then
 		self:_unregister_cover_units()
@@ -1710,7 +1701,7 @@ function NavigationManager:on_simulation_started()
 	self:remove_AI_blocker_units()
 end
 
--- Lines 1986-2013
+-- Lines 1980-2007
 function NavigationManager:reserve_pos(start_t, duration, position, step_clbk, radius, filter)
 	local entry = {
 		position = mvec3_copy(position),
@@ -1735,12 +1726,12 @@ function NavigationManager:reserve_pos(start_t, duration, position, step_clbk, r
 	until false
 end
 
--- Lines 2017-2019
+-- Lines 2011-2013
 function NavigationManager:is_pos_free(desc)
 	return self._quad_field:is_position_unreserved(desc)
 end
 
--- Lines 2023-2079
+-- Lines 2017-2073
 function NavigationManager:add_pos_reservation(desc)
 	if self._debug and not desc.filter then
 		Application:warn("[NavigationManager] add_pos_reservation() - no filter added")
@@ -1793,7 +1784,7 @@ function NavigationManager:add_pos_reservation(desc)
 	end
 end
 
--- Lines 2083-2101
+-- Lines 2077-2095
 function NavigationManager:unreserve_pos(desc)
 	if not desc or not desc.id then
 		return
@@ -1812,14 +1803,14 @@ function NavigationManager:unreserve_pos(desc)
 	desc.id = nil
 end
 
--- Lines 2105-2110
+-- Lines 2099-2104
 function NavigationManager:move_pos_rsrv(desc)
 	if self._pos_reservations[desc.id] then
 		self._quad_field:move_position_reservation(desc.id, desc.position)
 	end
 end
 
--- Lines 2114-2151
+-- Lines 2108-2145
 function NavigationManager:on_simulation_ended()
 	if self._nav_links then
 		local nav_links = clone(self._nav_links)
@@ -1858,7 +1849,7 @@ function NavigationManager:on_simulation_ended()
 	end
 end
 
--- Lines 2155-2194
+-- Lines 2149-2188
 function NavigationManager:_send_nav_field_to_engine(load_data)
 	if not load_data.segments then
 		return
@@ -1896,7 +1887,7 @@ function NavigationManager:_send_nav_field_to_engine(load_data)
 	self._quad_field:load_nav_data(engine_data, 0, Vector3(), Rotation())
 end
 
--- Lines 2198-2207
+-- Lines 2192-2201
 function NavigationManager:get_pos_reservation_id()
 	local i = 1
 	local filters = self._pos_rsrv_filters
@@ -1910,12 +1901,12 @@ function NavigationManager:get_pos_reservation_id()
 	return i
 end
 
--- Lines 2211-2213
+-- Lines 2205-2207
 function NavigationManager:release_pos_reservation_id(id)
 	self._pos_rsrv_filters[id] = nil
 end
 
--- Lines 2217-2255
+-- Lines 2211-2249
 function NavigationManager:convert_nav_link_maneuverability_to_SO_access(maneuverability)
 	local t_ins = table.insert
 	local nav_link_filter = {}
@@ -1965,7 +1956,7 @@ function NavigationManager:convert_nav_link_maneuverability_to_SO_access(maneuve
 	return access_filter
 end
 
--- Lines 2259-2280
+-- Lines 2253-2274
 function NavigationManager:convert_SO_AI_group_to_access(ai_group_name)
 	local ai_group_filter
 
@@ -2022,32 +2013,32 @@ function NavigationManager:convert_SO_AI_group_to_access(ai_group_name)
 	return access_filter
 end
 
--- Lines 2284-2286
+-- Lines 2278-2280
 function NavigationManager:convert_access_filter_to_number(access_filter)
 	return self._quad_field:convert_access_filter_to_number(access_filter)
 end
 
--- Lines 2290-2292
+-- Lines 2284-2286
 function NavigationManager:convert_access_filter_to_string(access_filter)
 	return self._quad_field:convert_access_filter_to_string(access_filter)
 end
 
--- Lines 2296-2298
+-- Lines 2290-2292
 function NavigationManager:convert_access_filter_to_table(access_filter)
 	return self._quad_field:convert_access_filter_to_table(access_filter)
 end
 
--- Lines 2302-2304
+-- Lines 2296-2298
 function NavigationManager:convert_access_flag(access_flag)
 	return self._quad_field:convert_nav_link_flag_to_bitmask(access_flag)
 end
 
--- Lines 2308-2310
+-- Lines 2302-2304
 function NavigationManager:check_access(access_filter, pos, neg)
 	return self._quad_field:check_access_bitmask(access_filter, pos, neg)
 end
 
--- Lines 2314-2321
+-- Lines 2308-2315
 function NavigationManager:upgrade_access_filter(access_filter_bitmask_old, version)
 	local old_translation = self.ACCESS_FLAGS_OLD[version]
 
@@ -2062,32 +2053,32 @@ function NavigationManager:upgrade_access_filter(access_filter_bitmask_old, vers
 	return access_filter_bitmask_new
 end
 
--- Lines 2325-2327
+-- Lines 2319-2321
 function NavigationManager:get_all_nav_segments()
 	return self._nav_segments
 end
 
--- Lines 2331-2333
+-- Lines 2325-2327
 function NavigationManager:get_nav_seg_metadata(nav_seg_id)
 	return self._nav_segments[nav_seg_id]
 end
 
--- Lines 2337-2339
+-- Lines 2331-2333
 function NavigationManager:set_location_ID(nav_seg_id, location_id)
 	self:_set_nav_seg_metadata(nav_seg_id, "location_id", location_id)
 end
 
--- Lines 2343-2345
+-- Lines 2337-2339
 function NavigationManager:set_suspicion_multiplier(nav_seg_id, suspicion_mul)
 	self:_set_nav_seg_metadata(nav_seg_id, "suspicion_mul", suspicion_mul)
 end
 
--- Lines 2349-2351
+-- Lines 2343-2345
 function NavigationManager:set_detection_multiplier(nav_seg_id, detection_mul)
 	self:_set_nav_seg_metadata(nav_seg_id, "detection_mul", detection_mul)
 end
 
--- Lines 2355-2364
+-- Lines 2349-2358
 function NavigationManager:_set_nav_seg_metadata(nav_seg_id, param_name, param_value)
 	if self._nav_segments then
 		local nav_seg = self._nav_segments[nav_seg_id]
@@ -2100,17 +2091,17 @@ function NavigationManager:_set_nav_seg_metadata(nav_seg_id, param_name, param_v
 	self._builder:set_nav_seg_metadata(nav_seg_id, param_name, param_value)
 end
 
--- Lines 2368-2373
+-- Lines 2362-2367
 function NavigationManager:_clbk_obstacle_unit_destroyed(obstacle_obj_name, unit)
 	self:remove_obstacle(unit, obstacle_obj_name)
 end
 
--- Lines 2375-2409
+-- Lines 2369-2403
 function NavigationManager:add_obstacle(obstacle_unit, obstacle_obj_name)
 	local obstacle_obj = obstacle_unit:get_object(obstacle_obj_name)
 
 	if not obstacle_obj then
-		Application:error("[NavigationManager:add_obstacle] There was no obj to reference in this unit!", obstacle_unit, obstacle_obj_name, world_id)
+		Application:error("[NavigationManager] add_obstacle() - there was no obj to reference in this unit!", obstacle_unit, obstacle_obj_name, world_id)
 
 		return
 	end
@@ -2118,9 +2109,9 @@ function NavigationManager:add_obstacle(obstacle_unit, obstacle_obj_name)
 	local scriptdata_ext = obstacle_unit:unit_data()
 
 	if scriptdata_ext and scriptdata_ext.add_destroy_listener then
-		scriptdata_ext:add_destroy_listener(NavigationManager._OBSTACLE_DESTROY_KEY, callback(self, self, "_clbk_obstacle_unit_destroyed", obstacle_obj_name))
+		scriptdata_ext:add_destroy_listener(self._OBSTACLE_DESTROY_KEY, callback(self, self, "_clbk_obstacle_unit_destroyed", obstacle_obj_name))
 	else
-		Application:error("[NavigationManager:add_obstacle] No unit_data extension to listen for destruction!", obstacle_unit)
+		Application:error("[NavigationManager] add_obstacle() - no unit_data extension to listen for destruction!", obstacle_unit)
 	end
 
 	local id = self._quad_field:add_obstacle(obstacle_obj)
@@ -2132,12 +2123,12 @@ function NavigationManager:add_obstacle(obstacle_unit, obstacle_obj_name)
 	})
 end
 
--- Lines 2413-2457
+-- Lines 2407-2451
 function NavigationManager:remove_obstacle(obstacle_unit, obstacle_obj_name)
 	local obstacle_obj = obstacle_unit:get_object(obstacle_obj_name)
 
 	if not obstacle_obj then
-		Application:error("[NavigationManager:remove_obstacle] There was no obj to reference in this unit!", obstacle_unit, obstacle_obj_name)
+		Application:error("[NavigationManager] remove_obstacle() - there was no obj to reference in this unit!", obstacle_unit, obstacle_obj_name)
 
 		return
 	end
@@ -2145,13 +2136,12 @@ function NavigationManager:remove_obstacle(obstacle_unit, obstacle_obj_name)
 	local scriptdata_ext = obstacle_unit:unit_data()
 
 	if scriptdata_ext and scriptdata_ext.remove_destroy_listener then
-		scriptdata_ext:remove_destroy_listener(NavigationManager._OBSTACLE_DESTROY_KEY)
+		scriptdata_ext:remove_destroy_listener(self._OBSTACLE_DESTROY_KEY)
 	end
 
 	self._quad_field:remove_obstacle(obstacle_obj)
 
 	local temp_array = {}
-	local removed_any = false
 	local u_key = obstacle_unit:key()
 
 	for i, obs_data in ipairs(self._obstacles) do
@@ -2159,12 +2149,10 @@ function NavigationManager:remove_obstacle(obstacle_unit, obstacle_obj_name)
 
 		if not alive(obs_data.unit) then
 			removed = true
-			removed_any = true
 		elseif obs_data.unit:key() == u_key and obs_data.obstacle_obj_name == obstacle_obj_name then
 			self._quad_field:remove_obstacle(obs_data.id)
 
 			removed = true
-			removed_any = true
 		end
 
 		if not removed then
@@ -2175,7 +2163,7 @@ function NavigationManager:remove_obstacle(obstacle_unit, obstacle_obj_name)
 	self._obstacles = temp_array
 end
 
--- Lines 2461-2653
+-- Lines 2455-2647
 function NavigationManager:clbk_navfield(event_name, args, args2, args3)
 	if event_name == "add_nav_seg_neighbours" then
 		local update_in_group_ai = {}
@@ -2353,7 +2341,7 @@ function NavigationManager:clbk_navfield(event_name, args, args2, args3)
 	end
 end
 
--- Lines 2657-2659
+-- Lines 2651-2653
 function NavigationManager:destroy()
 	self._quad_field:clear_all()
 end

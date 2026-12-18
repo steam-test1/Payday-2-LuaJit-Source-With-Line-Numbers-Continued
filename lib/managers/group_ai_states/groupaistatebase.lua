@@ -695,7 +695,7 @@ function GroupAIStateBase:on_gangsters_called(called_reason)
 	self:on_police_called(called_reason)
 end
 
--- Lines 1001-1074
+-- Lines 1001-1082
 function GroupAIStateBase:on_enemy_weapons_hot(is_delayed_callback)
 	if not is_delayed_callback and self._police_call_clbk_id then
 		managers.enemy:remove_delayed_clbk(self._police_call_clbk_id)
@@ -740,33 +740,33 @@ function GroupAIStateBase:on_enemy_weapons_hot(is_delayed_callback)
 	end
 end
 
--- Lines 1078-1081
+-- Lines 1086-1089
 function GroupAIStateBase:on_police_weapons_hot(called_reason)
 	self:set_reason_called(called_reason)
 	self:on_enemy_weapons_hot(false)
 end
 
--- Lines 1085-1087
+-- Lines 1093-1095
 function GroupAIStateBase:on_gangster_weapons_hot(called_reason)
 	self:on_police_weapons_hot(called_reason)
 end
 
--- Lines 1091-1093
+-- Lines 1099-1101
 function GroupAIStateBase:is_police_called()
 	return self._police_called
 end
 
--- Lines 1095-1097
+-- Lines 1103-1105
 function GroupAIStateBase:can_police_be_called()
 	return tweak_data.levels:get_can_call_the_police()
 end
 
--- Lines 1101-1103
+-- Lines 1109-1111
 function GroupAIStateBase:enemy_weapons_hot()
 	return self._enemy_weapons_hot
 end
 
--- Lines 1107-1140
+-- Lines 1115-1148
 function GroupAIStateBase:_clbk_switch_enemies_to_not_cool()
 	for u_key, unit_data in pairs(self._police) do
 		if unit_data.assigned_area then
@@ -805,7 +805,7 @@ function GroupAIStateBase:_clbk_switch_enemies_to_not_cool()
 	self._switch_to_not_cool_clbk_id = nil
 end
 
--- Lines 1169-1189
+-- Lines 1177-1197
 function GroupAIStateBase:_hostage_hint_clbk()
 	if not self._ai_enabled then
 		return
@@ -826,7 +826,7 @@ function GroupAIStateBase:_hostage_hint_clbk()
 	end
 end
 
--- Lines 1194-1233
+-- Lines 1202-1241
 function GroupAIStateBase:_radio_chatter_clbk()
 	if self._ai_enabled and not self:get_assault_mode() then
 		local closest_dist, closest_cop, radio_msg
@@ -862,17 +862,17 @@ function GroupAIStateBase:_radio_chatter_clbk()
 	managers.enemy:add_delayed_clbk("_radio_chatter_clbk", self._radio_clbk, Application:time() + 30 + math.random(0, 20))
 end
 
--- Lines 1237-1239
+-- Lines 1245-1247
 function GroupAIStateBase:police_hostage_count()
 	return self._police_hostage_headcount
 end
 
--- Lines 1243-1245
+-- Lines 1251-1253
 function GroupAIStateBase:hostage_count()
 	return self._hostage_headcount
 end
 
--- Lines 1249-1264
+-- Lines 1257-1272
 function GroupAIStateBase:has_room_for_police_hostage()
 	local nr_hostages_allowed = 4
 
@@ -893,7 +893,7 @@ GroupAIStateBase.PATH = "gamedata/comments"
 GroupAIStateBase.FILE_EXTENSION = "comment"
 GroupAIStateBase.FULL_PATH = GroupAIStateBase.PATH .. "." .. GroupAIStateBase.FILE_EXTENSION
 
--- Lines 1272-1284
+-- Lines 1280-1292
 function GroupAIStateBase:_parse_teammate_comments()
 	local list = PackageManager:script_data(self.FILE_EXTENSION:id(), self.PATH:id())
 
@@ -909,7 +909,7 @@ function GroupAIStateBase:_parse_teammate_comments()
 	end
 end
 
--- Lines 1286-1292
+-- Lines 1294-1300
 function GroupAIStateBase:_parse_teammate_comment(data)
 	local event = data.event
 	local allow = data.allow_first_person or false
@@ -921,7 +921,7 @@ function GroupAIStateBase:_parse_teammate_comment(data)
 	table.insert(self.teammate_comment_names, event)
 end
 
--- Lines 1296-1356
+-- Lines 1304-1364
 function GroupAIStateBase:teammate_comment(trigger_unit, message, pos, pos_based, radius, sync)
 	if radius == 0 then
 		radius = nil
@@ -977,17 +977,17 @@ function GroupAIStateBase:teammate_comment(trigger_unit, message, pos, pos_based
 	end
 end
 
--- Lines 1358-1360
+-- Lines 1366-1368
 function GroupAIStateBase:sync_teammate_comment(message, pos, pos_based, radius)
 	self:teammate_comment(nil, self.teammate_comment_names[message], pos, pos_based, radius, false)
 end
 
--- Lines 1362-1364
+-- Lines 1370-1372
 function GroupAIStateBase:sync_teammate_comment_instigator(unit, message)
 	self:teammate_comment(unit, self.teammate_comment_names[message], nil, false, nil, false)
 end
 
--- Lines 1369-1450
+-- Lines 1377-1458
 function GroupAIStateBase:on_hostage_state(state, key, police, skip_announcement)
 	local d = state and 1 or -1
 
@@ -1054,19 +1054,19 @@ function GroupAIStateBase:on_hostage_state(state, key, police, skip_announcement
 	end
 end
 
--- Lines 1454-1456
+-- Lines 1462-1464
 function GroupAIStateBase:_police_announce_retreat()
 	managers.groupai:state():teammate_comment(nil, "g51", nil, false, nil, true)
 end
 
--- Lines 1460-1463
+-- Lines 1468-1471
 function GroupAIStateBase:set_difficulty(value)
 	self._difficulty_value = value
 
 	self:_calculate_difficulty_ratio()
 end
 
--- Lines 1498-1529
+-- Lines 1506-1556
 function GroupAIStateBase:set_debug_draw_state(b)
 	if b and not self._draw_enabled then
 		local ws = Overlay:newgui():create_screen_workspace()
@@ -1082,15 +1082,32 @@ function GroupAIStateBase:set_debug_draw_state(b)
 			brush_misc = Draw:brush(Color(0.5, 1, 1, 1)),
 			brush_suppressed = Draw:brush(Color(0.3, 0.85, 0.9, 0.2)),
 			brush_detection = Draw:brush(Color(0.6, 1, 1, 1)),
+			brush_logic_idle = Draw:brush(Color.green:with_alpha(0.5)),
+			brush_logic_attack = Draw:brush(Color.red:with_alpha(0.5)),
+			brush_logic_travel = Draw:brush(Color.yellow:with_alpha(0.5)),
+			brush_logic_arrest = Draw:brush(Color.blue:with_alpha(0.5)),
+			brush_logic_sniper = Draw:brush(Color.cyan:with_alpha(0.5)),
+			brush_logic_phalanx = Draw:brush(Color.white:with_alpha(0.5)),
+			brush_logic_flee = Draw:brush(Color("ffffff00"):with_alpha(0.5)),
+			brush_logic_intimidated = Draw:brush(Color("ffff7800"):with_alpha(0.5)),
+			brush_logic_trade = Draw:brush(Color.purple:with_alpha(0.5)),
+			brush_logic_guard = Draw:brush(Color.black:with_alpha(0.5)),
 			pen_focus_enemy = Draw:pen(Color(0.5, 1, 0.2, 0)),
-			brush_focus_player = Draw:brush(Color(0.5, 1, 0, 0)),
 			pen_group = Draw:pen(Color(1, 0.1, 0.4, 0.8)),
+			brush_focus_player = Draw:brush(Color(0.5, 1, 0, 0)),
+			brush_spawn_group_weights = Draw:brush(Color(0.5, 1, 1, 1)),
 			workspace = ws,
 			panel = panel,
 			logic_name_texts = {},
 			group_id_color = Color(1, 0.7, 0.1, 0),
 			group_id_texts = {}
 		}
+		self._AI_draw_data.brush_logic_assault = self._AI_draw_data.brush_logic_attack
+		self._AI_draw_data.brush_logic_disabled = self._AI_draw_data.brush_logic_intimidated
+		self._AI_draw_data.brush_logic_surrender = self._AI_draw_data.brush_logic_intimidated
+		self._AI_draw_data.brush_logic_escort = self._AI_draw_data.brush_logic_trade
+
+		self._AI_draw_data.brush_spawn_group_weights:set_font(Idstring("fonts/font_medium"), 16)
 	elseif not b and self._draw_enabled then
 		Overlay:newgui():destroy_workspace(self._AI_draw_data.workspace)
 
@@ -1100,7 +1117,7 @@ function GroupAIStateBase:set_debug_draw_state(b)
 	self._draw_enabled = b
 end
 
--- Lines 1533-1538
+-- Lines 1560-1565
 function GroupAIStateBase:on_unit_detection_updated(unit)
 	if self._draw_enabled then
 		local draw_pos = unit:movement():m_head_pos()
@@ -1109,7 +1126,7 @@ function GroupAIStateBase:on_unit_detection_updated(unit)
 	end
 end
 
--- Lines 1542-1553
+-- Lines 1569-1580
 function GroupAIStateBase:_calculate_difficulty_ratio()
 	local ramp = self._groupai_tweak_data.difficulty_curve_points
 	local diff = self._difficulty_value
@@ -1123,12 +1140,12 @@ function GroupAIStateBase:_calculate_difficulty_ratio()
 	self._difficulty_ramp = (diff - (ramp[i - 1] or 0)) / ((ramp[i] or 1) - (ramp[i - 1] or 0))
 end
 
--- Lines 1557-1559
+-- Lines 1584-1586
 function GroupAIStateBase:_get_difficulty_dependent_value(tweak_values)
 	return math.lerp(tweak_values[self._difficulty_point_index], tweak_values[self._difficulty_point_index + 1], self._difficulty_ramp)
 end
 
--- Lines 1563-1625
+-- Lines 1590-1652
 function GroupAIStateBase:_get_spawn_unit_name(weights, wanted_access_type)
 	local unit_categories = self._groupai_tweak_data.unit_categories
 	local special_unit_spawn_limits = self._groupai_tweak_data.special_unit_spawn_limits
@@ -1197,7 +1214,7 @@ function GroupAIStateBase:_get_spawn_unit_name(weights, wanted_access_type)
 	return spawn_unit_name, lucky_cat_name
 end
 
--- Lines 1629-1658
+-- Lines 1659-1688
 function GroupAIStateBase:criminal_spotted(unit)
 	local u_key = unit:key()
 	local u_sighting = self._criminals[u_key]
@@ -1239,7 +1256,7 @@ function GroupAIStateBase:criminal_spotted(unit)
 	end
 end
 
--- Lines 1663-1701
+-- Lines 1693-1731
 function GroupAIStateBase:on_criminal_nav_seg_change(unit, nav_seg_id)
 	local u_key = unit:key()
 	local u_sighting = self._criminals[u_key]
@@ -1285,12 +1302,12 @@ function GroupAIStateBase:on_criminal_nav_seg_change(unit, nav_seg_id)
 	end
 end
 
--- Lines 1705-1707
+-- Lines 1735-1737
 function GroupAIStateBase:criminal_record(u_key)
 	return self._criminals[u_key]
 end
 
--- Lines 1711-1728
+-- Lines 1741-1758
 function GroupAIStateBase:on_enemy_engaging(unit, other_u_key)
 	local u_key = unit:key()
 	local e_data = self._police[u_key]
@@ -1311,7 +1328,7 @@ function GroupAIStateBase:on_enemy_engaging(unit, other_u_key)
 	record.engaged[u_key] = e_data
 end
 
--- Lines 1732-1743
+-- Lines 1762-1773
 function GroupAIStateBase:on_enemy_disengaging(unit, other_u_key)
 	local u_key = unit:key()
 	local record = self._criminals[other_u_key]
@@ -1324,7 +1341,7 @@ function GroupAIStateBase:on_enemy_disengaging(unit, other_u_key)
 	record.engaged[u_key] = nil
 end
 
--- Lines 1747-1753
+-- Lines 1777-1783
 function GroupAIStateBase:on_tase_start(cop_key, criminal_key)
 	local record = self._criminals[criminal_key]
 
@@ -1333,7 +1350,7 @@ function GroupAIStateBase:on_tase_start(cop_key, criminal_key)
 	end
 end
 
--- Lines 1757-1763
+-- Lines 1787-1793
 function GroupAIStateBase:on_tase_end(criminal_key)
 	local record = self._criminals[criminal_key]
 
@@ -1342,7 +1359,7 @@ function GroupAIStateBase:on_tase_end(criminal_key)
 	end
 end
 
--- Lines 1767-1777
+-- Lines 1797-1807
 function GroupAIStateBase:on_arrest_start(enemy_key, criminal_key)
 	local record = self._criminals[criminal_key]
 
@@ -1357,7 +1374,7 @@ function GroupAIStateBase:on_arrest_start(enemy_key, criminal_key)
 	end
 end
 
--- Lines 1781-1790
+-- Lines 1811-1820
 function GroupAIStateBase:on_arrest_end(enemy_key, criminal_key)
 	local record = self._criminals[criminal_key]
 
@@ -1370,7 +1387,7 @@ function GroupAIStateBase:on_arrest_end(enemy_key, criminal_key)
 	end
 end
 
--- Lines 1794-1841
+-- Lines 1824-1871
 function GroupAIStateBase:on_simulation_started()
 	self:set_AI_enabled(true)
 
@@ -1420,7 +1437,7 @@ function GroupAIStateBase:on_simulation_started()
 	self:_init_team_tables()
 end
 
--- Lines 1845-1914
+-- Lines 1875-1944
 function GroupAIStateBase:on_simulation_ended()
 	self:set_AI_enabled(false)
 	self:set_debug_draw_state(false)
@@ -1494,7 +1511,7 @@ function GroupAIStateBase:on_simulation_ended()
 	self:_init_unit_type_filters()
 end
 
--- Lines 1918-1937
+-- Lines 1948-1967
 function GroupAIStateBase:on_enemy_registered(unit)
 	if self._anticipated_police_force > 0 then
 		self._anticipated_police_force = self._anticipated_police_force - 1
@@ -1517,12 +1534,12 @@ function GroupAIStateBase:on_enemy_registered(unit)
 	end
 end
 
--- Lines 1941-1943
+-- Lines 1971-1973
 function GroupAIStateBase:is_enemy_special(unit)
 	return alive(unit) and unit:base() and unit:base().has_tag and unit:base():has_tag("special")
 end
 
--- Lines 1947-1957
+-- Lines 1977-1987
 function GroupAIStateBase:criminal_hurt_drama(unit, attacker, dmg_percent)
 	local drama_data = self._drama_data
 	local drama_amount = drama_data.actions.criminal_hurt * dmg_percent
@@ -1538,7 +1555,7 @@ function GroupAIStateBase:criminal_hurt_drama(unit, attacker, dmg_percent)
 	self:_add_drama(drama_amount)
 end
 
--- Lines 1961-2031
+-- Lines 1991-2061
 function GroupAIStateBase:on_enemy_unregistered(unit)
 	self._police_force = self._police_force - 1
 
@@ -1598,7 +1615,7 @@ function GroupAIStateBase:on_enemy_unregistered(unit)
 	end
 end
 
--- Lines 2035-2042
+-- Lines 2065-2072
 function GroupAIStateBase:on_civilian_unregistered(unit)
 	local u_key = unit:key()
 
@@ -1611,7 +1628,7 @@ function GroupAIStateBase:on_civilian_unregistered(unit)
 	end
 end
 
--- Lines 2046-2054
+-- Lines 2076-2084
 function GroupAIStateBase:report_aggression(unit)
 	local record = self._criminals[unit:key()]
 
@@ -1622,17 +1639,17 @@ function GroupAIStateBase:report_aggression(unit)
 	record.assault_t = self._t
 end
 
--- Lines 2058-2060
+-- Lines 2088-2090
 function GroupAIStateBase:register_fleeing_civilian(u_key, unit)
 	self._fleeing_civilians[u_key] = unit
 end
 
--- Lines 2062-2064
+-- Lines 2092-2094
 function GroupAIStateBase:unregister_fleeing_civilian(u_key)
 	self._fleeing_civilians[u_key] = nil
 end
 
--- Lines 2068-2075
+-- Lines 2098-2105
 function GroupAIStateBase:register_special_unit(u_key, category_name)
 	local category = self._special_units[category_name]
 
@@ -1644,7 +1661,7 @@ function GroupAIStateBase:register_special_unit(u_key, category_name)
 	category[u_key] = true
 end
 
--- Lines 2079-2087
+-- Lines 2109-2117
 function GroupAIStateBase:unregister_special_unit(u_key, category_name)
 	local category = self._special_units[category_name]
 
@@ -1657,7 +1674,7 @@ function GroupAIStateBase:unregister_special_unit(u_key, category_name)
 	end
 end
 
--- Lines 2092-2110
+-- Lines 2122-2140
 function GroupAIStateBase:on_unit_tags_updated(unit, old_tags, new_tags)
 	if not self._is_server then
 		return
@@ -1678,7 +1695,7 @@ function GroupAIStateBase:on_unit_tags_updated(unit, old_tags, new_tags)
 	end
 end
 
--- Lines 2114-2180
+-- Lines 2144-2210
 function GroupAIStateBase:register_criminal(unit)
 	local u_key = unit:key()
 	local base_ext = unit:base()
@@ -1741,7 +1758,7 @@ function GroupAIStateBase:register_criminal(unit)
 	end
 end
 
--- Lines 2184-2255
+-- Lines 2214-2285
 function GroupAIStateBase:unregister_criminal(unit)
 	local u_key = unit:key()
 	local record = self._criminals[u_key]
@@ -1806,7 +1823,7 @@ function GroupAIStateBase:unregister_criminal(unit)
 	self:check_gameover_conditions()
 end
 
--- Lines 2260-2290
+-- Lines 2290-2320
 function GroupAIStateBase:pickup_criminal_deployables()
 	if not self._is_server then
 		return
@@ -1843,7 +1860,7 @@ function GroupAIStateBase:pickup_criminal_deployables()
 	end
 end
 
--- Lines 2294-2312
+-- Lines 2324-2342
 function GroupAIStateBase:is_ai_trade_possible()
 	if managers.groupai:state():whisper_mode() then
 		return false
@@ -1866,13 +1883,13 @@ function GroupAIStateBase:is_ai_trade_possible()
 	return not ai_disabled and (self._hostage_headcount > 0 or next(self._converted_police) or managers.trade:is_trading())
 end
 
--- Lines 2316-2319
+-- Lines 2346-2349
 function GroupAIStateBase:set_super_syndrome(peer_id, active)
 	self._super_syndrome_peers = self._super_syndrome_peers or {}
 	self._super_syndrome_peers[peer_id] = active
 end
 
--- Lines 2324-2430
+-- Lines 2354-2460
 function GroupAIStateBase:check_gameover_conditions()
 	if not self._is_server or managers.platform:presence() ~= "Playing" or setup:has_queued_exec() then
 		return false
@@ -1945,7 +1962,7 @@ function GroupAIStateBase:check_gameover_conditions()
 	return gameover
 end
 
--- Lines 2432-2447
+-- Lines 2462-2477
 function GroupAIStateBase:_gameover_clbk_func()
 	self._gameover_clbk = nil
 
@@ -1957,12 +1974,12 @@ function GroupAIStateBase:_gameover_clbk_func()
 	end
 end
 
--- Lines 2449-2451
+-- Lines 2479-2481
 function GroupAIStateBase:begin_gameover_fadeout()
 	game_state_machine:change_state_by_name("gameoverscreen")
 end
 
--- Lines 2455-2478
+-- Lines 2485-2508
 function GroupAIStateBase:report_criminal_downed(unit)
 	if not self:bain_state() then
 		return
@@ -1978,7 +1995,7 @@ function GroupAIStateBase:report_criminal_downed(unit)
 	managers.network:send_to_peers_synched("bain_comment", bain_line)
 end
 
--- Lines 2482-2506
+-- Lines 2512-2536
 function GroupAIStateBase:on_criminal_disabled(unit, custom_status)
 	print("GroupAIStateBase:on_criminal_disabled", "custom_status", custom_status)
 
@@ -2006,7 +2023,7 @@ function GroupAIStateBase:on_criminal_disabled(unit, custom_status)
 	end
 end
 
--- Lines 2510-2535
+-- Lines 2540-2565
 function GroupAIStateBase:on_criminal_neutralized(unit)
 	local criminal_key = unit:key()
 	local record = self._criminals[criminal_key]
@@ -2034,7 +2051,7 @@ function GroupAIStateBase:on_criminal_neutralized(unit)
 	end
 end
 
--- Lines 2539-2547
+-- Lines 2569-2577
 function GroupAIStateBase:on_criminal_recovered(criminal_unit)
 	local record = self._criminals[criminal_unit:key()]
 
@@ -2047,7 +2064,7 @@ function GroupAIStateBase:on_criminal_recovered(criminal_unit)
 	end
 end
 
--- Lines 2551-2563
+-- Lines 2581-2593
 function GroupAIStateBase:on_civilian_try_freed()
 	if not self._warned_about_deploy_this_control then
 		self._warned_about_deploy_this_control = true
@@ -2064,7 +2081,7 @@ function GroupAIStateBase:on_civilian_try_freed()
 	end
 end
 
--- Lines 2567-2579
+-- Lines 2597-2609
 function GroupAIStateBase:on_civilian_freed()
 	if not self._warned_about_freed_this_control then
 		self._warned_about_freed_this_control = true
@@ -2081,7 +2098,7 @@ function GroupAIStateBase:on_civilian_freed()
 	end
 end
 
--- Lines 2583-2609
+-- Lines 2613-2639
 function GroupAIStateBase:sync_warn_about_civilian_free(i)
 	if not self:bain_state() then
 		return
@@ -2098,22 +2115,22 @@ function GroupAIStateBase:sync_warn_about_civilian_free(i)
 	end
 end
 
--- Lines 2613-2614
+-- Lines 2643-2644
 function GroupAIStateBase:on_enemy_tied(u_key)
 	return
 end
 
--- Lines 2618-2619
+-- Lines 2648-2649
 function GroupAIStateBase:on_enemy_untied(u_key)
 	return
 end
 
--- Lines 2623-2624
+-- Lines 2653-2654
 function GroupAIStateBase:on_civilian_tied(u_key)
 	return
 end
 
--- Lines 2628-2739
+-- Lines 2658-2769
 function GroupAIStateBase:_debug_draw_drama(t)
 	local draw_data = self._draw_drama
 	local drama_data = self._drama_data
@@ -2220,7 +2237,7 @@ function GroupAIStateBase:_debug_draw_drama(t)
 	local top_r = Vector3(0, draw_data.bg_top_l.y, 90)
 	local bottom_r = Vector3(0, draw_data.bg_bottom_l.y, 90)
 
-	-- Lines 2717-2735
+	-- Lines 2747-2765
 	local function _draw_events(event_brush, event_list)
 		while event_list[1] and event_list[1][2] and t - event_list[1][2] > t_span do
 			table.remove(event_list, 1)
@@ -2250,14 +2267,14 @@ function GroupAIStateBase:_debug_draw_drama(t)
 	_draw_events(draw_data.regroup_brush, draw_data.regroup_hist)
 end
 
--- Lines 2743-2746
+-- Lines 2773-2776
 function GroupAIStateBase:toggle_drama_draw_state()
 	Global.drama_draw_state = not Global.drama_draw_state
 
 	self:set_drama_draw_state(Global.drama_draw_state)
 end
 
--- Lines 2750-2820
+-- Lines 2780-2850
 function GroupAIStateBase:set_drama_draw_state(state)
 	if state then
 		local depth = 100
@@ -2348,7 +2365,7 @@ function GroupAIStateBase:set_drama_draw_state(state)
 	end
 end
 
--- Lines 2824-2826
+-- Lines 2854-2856
 function GroupAIStateBase:task_names()
 	return {
 		"any",
@@ -2360,18 +2377,18 @@ function GroupAIStateBase:task_names()
 	}
 end
 
--- Lines 2830-2835
+-- Lines 2860-2865
 function GroupAIStateBase:add_spawn_event(id, event_data)
 	self._spawn_events[id] = event_data
 	event_data.chance = event_data.base_chance
 end
 
--- Lines 2839-2841
+-- Lines 2869-2871
 function GroupAIStateBase:remove_spawn_event(id)
 	self._spawn_events[id] = nil
 end
 
--- Lines 2845-2866
+-- Lines 2875-2896
 function GroupAIStateBase:_try_use_task_spawn_event(t, target_area, task_type, target_pos, force)
 	local max_dis = 3000
 	local mvec3_dis = mvector3.distance
@@ -2398,14 +2415,14 @@ function GroupAIStateBase:_try_use_task_spawn_event(t, target_area, task_type, t
 	end
 end
 
--- Lines 2870-2873
+-- Lines 2900-2903
 function GroupAIStateBase:_use_spawn_event(event_data)
 	event_data.chance = event_data.base_chance
 
 	event_data.element:on_executed()
 end
 
--- Lines 2964-3003
+-- Lines 2994-3033
 function GroupAIStateBase:on_objective_failed(unit, objective)
 	if not unit:brain() then
 		debug_pause_unit(unit, "[GroupAIStateBase:on_objective_failed] error in extension order", unit)
@@ -2458,7 +2475,7 @@ function GroupAIStateBase:on_objective_failed(unit, objective)
 	end
 end
 
--- Lines 3007-3037
+-- Lines 3037-3067
 function GroupAIStateBase:add_special_objective(id, objective_data)
 	if objective_data.objective.type == "phalanx" then
 		self._phalanx_center_pos = objective_data.objective.pos
@@ -2492,7 +2509,7 @@ function GroupAIStateBase:add_special_objective(id, objective_data)
 	end
 end
 
--- Lines 3041-3107
+-- Lines 3071-3137
 function GroupAIStateBase:_execute_so(so_data, so_rooms, so_administered)
 	local max_dis = so_data.search_dis_sq
 	local pos = so_data.search_pos
@@ -2503,7 +2520,7 @@ function GroupAIStateBase:_execute_so(so_data, so_rooms, so_administered)
 	local nav_manager = managers.navigation
 	local access_f = nav_manager.check_access
 
-	-- Lines 3052-3057
+	-- Lines 3082-3087
 	local function check_allowed(u_key, u_unit_dat)
 		return (not so_administered or not so_administered[u_key]) and (so_objective.forced or u_unit_dat.unit:brain():is_available_for_assignment(so_objective)) and (not so_data.verification_clbk or so_data.verification_clbk(u_unit_dat.unit)) and access_f(nav_manager, so_access, u_unit_dat.so_access, 0)
 	end
@@ -2564,7 +2581,7 @@ function GroupAIStateBase:_execute_so(so_data, so_rooms, so_administered)
 	return closest_u_data
 end
 
--- Lines 3111-3121
+-- Lines 3141-3151
 function GroupAIStateBase:remove_special_objective(id)
 	local so = self._special_objectives[id]
 
@@ -2581,7 +2598,7 @@ function GroupAIStateBase:remove_special_objective(id)
 	end
 end
 
--- Lines 3125-3133
+-- Lines 3155-3163
 function GroupAIStateBase:add_grp_SO(id, element)
 	if self._grp_SO_task_queue then
 		table.insert(self._grp_SO_task_queue, {
@@ -2597,7 +2614,7 @@ function GroupAIStateBase:add_grp_SO(id, element)
 	end
 end
 
--- Lines 3137-3143
+-- Lines 3167-3173
 function GroupAIStateBase:remove_grp_SO(id)
 	if self._grp_SO_task_queue then
 		table.insert(self._grp_SO_task_queue, {
@@ -2609,7 +2626,7 @@ function GroupAIStateBase:remove_grp_SO(id)
 	end
 end
 
--- Lines 3147-3175
+-- Lines 3177-3205
 function GroupAIStateBase:_upd_grp_SO()
 	if self._grp_SO then
 		self._grp_SO_task_queue = {}
@@ -2642,7 +2659,7 @@ function GroupAIStateBase:_upd_grp_SO()
 	end
 end
 
--- Lines 3180-3213
+-- Lines 3210-3243
 function GroupAIStateBase:_process_grp_SO(grp_so_id, element)
 	local mode = element:value("mode")
 
@@ -2673,7 +2690,7 @@ function GroupAIStateBase:_process_grp_SO(grp_so_id, element)
 	end
 end
 
--- Lines 3217-3317
+-- Lines 3247-3347
 function GroupAIStateBase:_process_recurring_grp_SO(recurring_id, data)
 	if data.groups then
 		local junk_groups
@@ -2782,7 +2799,7 @@ function GroupAIStateBase:_process_recurring_grp_SO(recurring_id, data)
 	return new_group and true
 end
 
--- Lines 3321-3346
+-- Lines 3351-3376
 function GroupAIStateBase:save(save_data)
 	local my_save_data = {}
 
@@ -2810,7 +2827,7 @@ function GroupAIStateBase:save(save_data)
 	my_save_data.nr_successful_alarm_pager_bluffs = self._nr_successful_alarm_pager_bluffs
 end
 
--- Lines 3350-3382
+-- Lines 3380-3412
 function GroupAIStateBase:load(load_data)
 	local my_load_data = load_data.group_ai
 
@@ -2847,7 +2864,7 @@ function GroupAIStateBase:load(load_data)
 	self:set_damage_reduction_buff_hud()
 end
 
--- Lines 3386-3405
+-- Lines 3416-3435
 function GroupAIStateBase:set_point_of_no_return_timer(time, point_of_no_return_id, point_of_no_return_tweak_id)
 	if time == nil or setup:has_queued_exec() then
 		return
@@ -2870,7 +2887,7 @@ function GroupAIStateBase:set_point_of_no_return_timer(time, point_of_no_return_
 	managers.hud:add_updator("point_of_no_return", callback(self, self, "_update_point_of_no_return"))
 end
 
--- Lines 3407-3427
+-- Lines 3437-3457
 function GroupAIStateBase:remove_point_of_no_return_timer(point_of_no_return_id)
 	if setup:has_queued_exec() then
 		return
@@ -2893,12 +2910,12 @@ function GroupAIStateBase:remove_point_of_no_return_timer(point_of_no_return_id)
 	end
 end
 
--- Lines 3430-3432
+-- Lines 3460-3462
 function GroupAIStateBase:get_point_of_no_return_timer()
 	return self._point_of_no_return_timer, self._point_of_no_return_id
 end
 
--- Lines 3434-3450
+-- Lines 3464-3480
 function GroupAIStateBase:sync_point_of_no_return_timer(time, id)
 	if setup:has_queued_exec() then
 		return
@@ -2919,12 +2936,12 @@ function GroupAIStateBase:sync_point_of_no_return_timer(time, id)
 	end
 end
 
--- Lines 3453-3455
+-- Lines 3483-3485
 function GroupAIStateBase:set_is_inside_point_of_no_return(peer_id, is_inside)
 	self._peers_inside_point_of_no_return[peer_id] = is_inside
 end
 
--- Lines 3457-3566
+-- Lines 3487-3596
 function GroupAIStateBase:_update_point_of_no_return(t, dt)
 	if setup:has_queued_exec() then
 		managers.hud:hide_point_of_no_return_timer()
@@ -2933,7 +2950,7 @@ function GroupAIStateBase:_update_point_of_no_return(t, dt)
 		return
 	end
 
-	-- Lines 3464-3470
+	-- Lines 3494-3500
 	local function get_mission_script_element(id)
 		for name, script in pairs(managers.mission:scripts()) do
 			if script:element(id) then
@@ -3037,7 +3054,7 @@ function GroupAIStateBase:_update_point_of_no_return(t, dt)
 	end
 end
 
--- Lines 3570-3661
+-- Lines 3600-3691
 function GroupAIStateBase:spawn_one_teamAI(is_drop_in, char_name, pos, rotation, start)
 	if not managers.groupai:state():team_ai_enabled() or not self._ai_enabled or not managers.criminals:character_taken_by_name(char_name) and managers.criminals:nr_AI_criminals() >= managers.criminals.MAX_NR_TEAM_AI then
 		return
@@ -3128,7 +3145,7 @@ function GroupAIStateBase:spawn_one_teamAI(is_drop_in, char_name, pos, rotation,
 	end
 end
 
--- Lines 3665-3738
+-- Lines 3695-3768
 function GroupAIStateBase:remove_one_teamAI(name_to_remove, replace_with_player)
 	local u_key, u_data
 
@@ -3198,7 +3215,7 @@ function GroupAIStateBase:remove_one_teamAI(name_to_remove, replace_with_player)
 	return trade_entry, unit, seat_name
 end
 
--- Lines 3742-3863
+-- Lines 3772-3893
 function GroupAIStateBase:set_unit_teamAI(unit, character_name, team_id, visual_seed, loadout)
 	local character = managers.criminals:character_by_name(character_name)
 
@@ -3277,7 +3294,7 @@ function GroupAIStateBase:set_unit_teamAI(unit, character_name, team_id, visual_
 	managers.criminals:update_character_visual_state(character_name, visual_state)
 end
 
--- Lines 3867-3882
+-- Lines 3897-3912
 function GroupAIStateBase:sync_remove_one_teamAI(name, replace_with_player)
 	self:remove_suit_teamAI(name)
 	self:remove_gloves_teamAI(name)
@@ -3292,7 +3309,7 @@ function GroupAIStateBase:sync_remove_one_teamAI(name, replace_with_player)
 	end
 end
 
--- Lines 3884-3902
+-- Lines 3914-3932
 function GroupAIStateBase:update_visual_state_teamAI(character_name)
 	local crim_data = managers.criminals:character_data_by_name(character_name)
 
@@ -3312,7 +3329,7 @@ function GroupAIStateBase:update_visual_state_teamAI(character_name)
 	end
 end
 
--- Lines 3907-3920
+-- Lines 3937-3950
 function GroupAIStateBase:remove_suit_teamAI(character_name)
 	local crim_data = managers.criminals:character_data_by_name(character_name)
 
@@ -3330,7 +3347,7 @@ function GroupAIStateBase:remove_suit_teamAI(character_name)
 	end
 end
 
--- Lines 3924-3930
+-- Lines 3954-3960
 function GroupAIStateBase:on_suit_loaded_teamAI(character_name)
 	local crim_data = managers.criminals:character_data_by_name(character_name)
 
@@ -3341,7 +3358,7 @@ function GroupAIStateBase:on_suit_loaded_teamAI(character_name)
 	end
 end
 
--- Lines 3936-3948
+-- Lines 3966-3978
 function GroupAIStateBase:remove_gloves_teamAI(character_name)
 	local crim_data = managers.criminals:character_data_by_name(character_name)
 
@@ -3358,7 +3375,7 @@ function GroupAIStateBase:remove_gloves_teamAI(character_name)
 	end
 end
 
--- Lines 3952-3958
+-- Lines 3982-3988
 function GroupAIStateBase:on_gloves_loaded_teamAI(character_name)
 	local crim_data = managers.criminals:character_data_by_name(character_name)
 
@@ -3369,7 +3386,7 @@ function GroupAIStateBase:on_gloves_loaded_teamAI(character_name)
 	end
 end
 
--- Lines 3963-3974
+-- Lines 3993-4004
 function GroupAIStateBase:fill_criminal_team_with_AI(is_drop_in)
 	if managers.navigation:is_data_ready() and self._ai_enabled and managers.groupai:state():team_ai_enabled() then
 		local index = 1
@@ -3386,7 +3403,7 @@ function GroupAIStateBase:fill_criminal_team_with_AI(is_drop_in)
 	end
 end
 
--- Lines 3978-3984
+-- Lines 4008-4014
 function GroupAIStateBase:team_ai_enabled()
 	if tweak_data.levels[Global.game_settings.level_id] then
 		return Global.game_settings.team_ai and not tweak_data.levels[Global.game_settings.level_id].team_ai_off
@@ -3395,7 +3412,7 @@ function GroupAIStateBase:team_ai_enabled()
 	end
 end
 
--- Lines 3988-4028
+-- Lines 4018-4058
 function GroupAIStateBase:on_civilian_objective_complete(unit, objective)
 	local new_objective, so_element
 
@@ -3435,7 +3452,7 @@ function GroupAIStateBase:on_civilian_objective_complete(unit, objective)
 	end
 end
 
--- Lines 4032-4062
+-- Lines 4062-4092
 function GroupAIStateBase:on_civilian_objective_failed(unit, objective)
 	if not alive(unit) then
 		return
@@ -3465,7 +3482,7 @@ function GroupAIStateBase:on_civilian_objective_failed(unit, objective)
 	end
 end
 
--- Lines 4066-4104
+-- Lines 4096-4134
 function GroupAIStateBase:on_criminal_objective_complete(unit, objective)
 	local new_objective, so_element
 
@@ -3501,7 +3518,7 @@ function GroupAIStateBase:on_criminal_objective_complete(unit, objective)
 	end
 end
 
--- Lines 4108-4121
+-- Lines 4138-4151
 function GroupAIStateBase:on_criminal_objective_failed(unit, objective, no_new_objective)
 	local fail_clbk = objective.fail_clbk
 
@@ -3516,7 +3533,7 @@ function GroupAIStateBase:on_criminal_objective_failed(unit, objective, no_new_o
 	end
 end
 
--- Lines 4125-4130
+-- Lines 4155-4160
 function GroupAIStateBase:on_criminal_jobless(unit)
 	local new_objective = self:_determine_objective_for_criminal_AI(unit)
 
@@ -3525,7 +3542,7 @@ function GroupAIStateBase:on_criminal_jobless(unit)
 	end
 end
 
--- Lines 4134-4158
+-- Lines 4164-4188
 function GroupAIStateBase:_determine_spawn_objective_for_criminal_AI()
 	local new_objective
 	local valid_criminals = {}
@@ -3552,7 +3569,7 @@ end
 
 old_GroupAIStateBase_determine_objective_for_criminal_AI = old_GroupAIStateBase_determine_objective_for_criminal_AI or GroupAIStateBase._determine_objective_for_criminal_AI
 
--- Lines 4163-4224
+-- Lines 4193-4254
 function GroupAIStateBase:_determine_objective_for_criminal_AI(unit)
 	local objective, closest_dis, closest_record
 	local ai_pos = (self._ai_criminals[unit:key()] or self._police[unit:key()]).m_pos
@@ -3617,7 +3634,7 @@ function GroupAIStateBase:_determine_objective_for_criminal_AI(unit)
 	return objective
 end
 
--- Lines 4228-4244
+-- Lines 4258-4274
 function GroupAIStateBase:_coach_last_man_clbk()
 	if not self:bain_state() or table.size(self:all_char_criminals()) ~= 1 then
 		return
@@ -3628,7 +3645,7 @@ function GroupAIStateBase:_coach_last_man_clbk()
 	managers.dialog:queue_narrator_dialog(voiceline, {})
 end
 
--- Lines 4248-4276
+-- Lines 4278-4306
 function GroupAIStateBase:set_assault_mode(enabled)
 	if self._assault_mode == enabled then
 		return
@@ -3653,7 +3670,7 @@ function GroupAIStateBase:set_assault_mode(enabled)
 	end
 end
 
--- Lines 4278-4284
+-- Lines 4308-4314
 function GroupAIStateBase:sync_assault_mode(enabled)
 	if self._assault_mode ~= enabled then
 		self._assault_mode = enabled
@@ -3663,7 +3680,7 @@ function GroupAIStateBase:sync_assault_mode(enabled)
 	end
 end
 
--- Lines 4286-4296
+-- Lines 4316-4326
 function GroupAIStateBase:set_fake_assault_mode(enabled)
 	if self._fake_assault_mode ~= enabled then
 		self._fake_assault_mode = enabled
@@ -3676,17 +3693,17 @@ function GroupAIStateBase:set_fake_assault_mode(enabled)
 	end
 end
 
--- Lines 4298-4300
+-- Lines 4328-4330
 function GroupAIStateBase:whisper_mode()
 	return self._whisper_mode
 end
 
--- Lines 4302-4304
+-- Lines 4332-4334
 function GroupAIStateBase:whisper_mode_change_t()
 	return self._whisper_mode_change_t
 end
 
--- Lines 4306-4314
+-- Lines 4336-4344
 function GroupAIStateBase:set_ambience_flag()
 	if self._whisper_mode then
 		SoundDevice:set_state("ambience_flag", "whisper")
@@ -3697,7 +3714,7 @@ function GroupAIStateBase:set_ambience_flag()
 	end
 end
 
--- Lines 4316-4366
+-- Lines 4346-4396
 function GroupAIStateBase:set_whisper_mode(enabled)
 	enabled = enabled and true or false
 
@@ -3725,7 +3742,7 @@ function GroupAIStateBase:set_whisper_mode(enabled)
 	end
 end
 
--- Lines 4368-4374
+-- Lines 4398-4404
 function GroupAIStateBase:set_stealth_hud_disabled(disabled)
 	self._stealth_hud_disabled = disabled
 
@@ -3734,52 +3751,52 @@ function GroupAIStateBase:set_stealth_hud_disabled(disabled)
 	end
 end
 
--- Lines 4376-4378
+-- Lines 4406-4408
 function GroupAIStateBase:stealth_hud_disabled()
 	return self._stealth_hud_disabled
 end
 
--- Lines 4380-4382
+-- Lines 4410-4412
 function GroupAIStateBase:set_blackscreen_variant(variant)
 	self._blackscreen_variant = variant
 end
 
--- Lines 4384-4386
+-- Lines 4414-4416
 function GroupAIStateBase:blackscreen_variant(variant)
 	return self._blackscreen_variant
 end
 
--- Lines 4388-4390
+-- Lines 4418-4420
 function GroupAIStateBase:set_endscreen_variant(variant)
 	self._endscreen_variant = variant
 end
 
--- Lines 4392-4394
+-- Lines 4422-4424
 function GroupAIStateBase:endscreen_variant(variant)
 	return self._endscreen_variant
 end
 
--- Lines 4397-4399
+-- Lines 4427-4429
 function GroupAIStateBase:set_failure_variant(variant)
 	self._failure_variant = variant
 end
 
--- Lines 4401-4403
+-- Lines 4431-4433
 function GroupAIStateBase:failure_variant(variant)
 	return self._failure_variant
 end
 
--- Lines 4406-4408
+-- Lines 4436-4438
 function GroupAIStateBase:bain_state()
 	return self._bain_state
 end
 
--- Lines 4410-4412
+-- Lines 4440-4442
 function GroupAIStateBase:set_bain_state(enabled)
 	self._bain_state = enabled
 end
 
--- Lines 4414-4422
+-- Lines 4444-4452
 function GroupAIStateBase:set_allow_dropin(enabled)
 	self._allow_dropin = enabled
 
@@ -3792,7 +3809,7 @@ function GroupAIStateBase:set_allow_dropin(enabled)
 	end
 end
 
--- Lines 4425-4447
+-- Lines 4455-4477
 function GroupAIStateBase:sync_hostage_killed_warning(warning)
 	if not self:bain_state() then
 		return
@@ -3807,7 +3824,7 @@ function GroupAIStateBase:sync_hostage_killed_warning(warning)
 	end
 end
 
--- Lines 4450-4503
+-- Lines 4480-4533
 function GroupAIStateBase:hostage_killed(killer_unit)
 	if not alive(killer_unit) then
 		return
@@ -3866,7 +3883,7 @@ function GroupAIStateBase:hostage_killed(killer_unit)
 	end
 end
 
--- Lines 4507-4523
+-- Lines 4537-4553
 function GroupAIStateBase:set_dropin_hostages_killed(criminal_unit, hostages_killed, respawn_penalty)
 	if not alive(criminal_unit) then
 		return
@@ -3885,7 +3902,7 @@ function GroupAIStateBase:set_dropin_hostages_killed(criminal_unit, hostages_kil
 	end
 end
 
--- Lines 4527-4540
+-- Lines 4557-4570
 function GroupAIStateBase:on_AI_criminal_death(criminal_name, unit)
 	managers.hint:show_hint("teammate_dead", nil, false, {
 		TEAMMATE = unit:base():nick_name()
@@ -3901,7 +3918,7 @@ function GroupAIStateBase:on_AI_criminal_death(criminal_name, unit)
 	managers.hud:set_ai_stopped(managers.criminals:character_data_by_unit(unit).panel_id, false)
 end
 
--- Lines 4543-4567
+-- Lines 4573-4597
 function GroupAIStateBase:on_player_criminal_death(peer_id)
 	managers.player:transfer_special_equipment(peer_id)
 
@@ -3931,42 +3948,42 @@ function GroupAIStateBase:on_player_criminal_death(peer_id)
 	managers.mission:call_global_event("player_criminal_death")
 end
 
--- Lines 4571-4573
+-- Lines 4601-4603
 function GroupAIStateBase:all_AI_criminals()
 	return self._ai_criminals
 end
 
--- Lines 4577-4579
+-- Lines 4607-4609
 function GroupAIStateBase:all_player_criminals()
 	return self._player_criminals
 end
 
--- Lines 4583-4585
+-- Lines 4613-4615
 function GroupAIStateBase:all_criminals()
 	return self._criminals
 end
 
--- Lines 4589-4591
+-- Lines 4619-4621
 function GroupAIStateBase:all_char_criminals()
 	return self._char_criminals
 end
 
--- Lines 4595-4597
+-- Lines 4625-4627
 function GroupAIStateBase:amount_of_ai_criminals()
 	return table.size(self._ai_criminals)
 end
 
--- Lines 4599-4601
+-- Lines 4629-4631
 function GroupAIStateBase:num_alive_criminals()
 	return table.size(self._criminals)
 end
 
--- Lines 4603-4605
+-- Lines 4633-4635
 function GroupAIStateBase:num_alive_players()
 	return table.size(self._player_criminals)
 end
 
--- Lines 4609-4623
+-- Lines 4639-4653
 function GroupAIStateBase:amount_of_winning_ai_criminals()
 	local amount = 0
 
@@ -3979,24 +3996,24 @@ function GroupAIStateBase:amount_of_winning_ai_criminals()
 	return amount
 end
 
--- Lines 4627-4629
+-- Lines 4657-4659
 function GroupAIStateBase:fleeing_civilians()
 	return self._fleeing_civilians
 end
 
--- Lines 4633-4635
+-- Lines 4663-4665
 function GroupAIStateBase:all_hostages()
 	return self._hostage_keys
 end
 
--- Lines 4640-4643
+-- Lines 4670-4673
 function GroupAIStateBase:is_a_hostage_within(mvec_pos, radius)
 	local units = World:find_units_quick("sphere", mvec_pos, radius, 22)
 
 	return units and #units > 0
 end
 
--- Lines 4647-4658
+-- Lines 4677-4688
 function GroupAIStateBase:on_criminal_team_AI_enabled_state_changed()
 	if Network:is_client() then
 		return
@@ -4011,7 +4028,7 @@ function GroupAIStateBase:on_criminal_team_AI_enabled_state_changed()
 	end
 end
 
--- Lines 4662-4679
+-- Lines 4692-4709
 function GroupAIStateBase:_draw_enemy_importancies()
 	for e_key, e_data in pairs(self._police) do
 		local imp = e_data.importance
@@ -4036,7 +4053,7 @@ function GroupAIStateBase:_draw_enemy_importancies()
 	end
 end
 
--- Lines 4684-4741
+-- Lines 4714-4771
 function GroupAIStateBase:set_importance_weight(u_key, wgt_report)
 	if #wgt_report == 0 then
 		return
@@ -4105,7 +4122,7 @@ function GroupAIStateBase:set_importance_weight(u_key, wgt_report)
 	end
 end
 
--- Lines 4745-4752
+-- Lines 4775-4782
 function GroupAIStateBase:_adjust_cop_importance(e_key, imp_adj)
 	local e_data = self._police[e_key]
 	local old_imp = e_data.importance
@@ -4117,7 +4134,7 @@ function GroupAIStateBase:_adjust_cop_importance(e_key, imp_adj)
 	end
 end
 
--- Lines 4756-4768
+-- Lines 4786-4798
 function GroupAIStateBase:queue_smoke_grenade(id, detonate_pos, shooter_pos, duration, ignore_control, flashbang, instant)
 	self._smoke_grenades = self._smoke_grenades or {}
 	self._smoke_grenades[id] = {
@@ -4131,7 +4148,7 @@ function GroupAIStateBase:queue_smoke_grenade(id, detonate_pos, shooter_pos, dur
 	}
 end
 
--- Lines 4770-4778
+-- Lines 4800-4808
 function GroupAIStateBase:detonate_queued_smoke_grenades()
 	if self._smoke_grenades then
 		for id, data in pairs(self._smoke_grenades) do
@@ -4142,7 +4159,7 @@ function GroupAIStateBase:detonate_queued_smoke_grenades()
 	end
 end
 
--- Lines 4780-4841
+-- Lines 4810-4871
 function GroupAIStateBase:detonate_world_smoke_grenade(id, sync)
 	if not self._smoke_grenades or not self._smoke_grenades[id] then
 		Application:error("Could not detonate smoke grenade as it was not queued!", id)
@@ -4193,7 +4210,7 @@ function GroupAIStateBase:detonate_world_smoke_grenade(id, sync)
 	end
 end
 
--- Lines 4843-4852
+-- Lines 4873-4882
 function GroupAIStateBase:detonate_smoke_grenade(detonate_pos, shooter_pos, duration, flashbang, instant)
 	if not flashbang then
 		managers.network:send_to_peers_synched("sync_smoke_grenade", detonate_pos, shooter_pos or Vector3(), duration, flashbang and true or false, instant and true or false)
@@ -4202,7 +4219,7 @@ function GroupAIStateBase:detonate_smoke_grenade(detonate_pos, shooter_pos, dura
 	self:sync_smoke_grenade(detonate_pos, shooter_pos, duration, flashbang, instant)
 end
 
--- Lines 4854-4873
+-- Lines 4884-4903
 function GroupAIStateBase:sync_smoke_grenade(detonate_pos, shooter_pos, duration, flashbang, instant)
 	self._smoke_grenades = self._smoke_grenades or {}
 
@@ -4212,12 +4229,12 @@ function GroupAIStateBase:sync_smoke_grenade(detonate_pos, shooter_pos, duration
 	self:detonate_world_smoke_grenade(id, false)
 end
 
--- Lines 4875-4877
+-- Lines 4905-4907
 function GroupAIStateBase:spawn_instant_local_smoke_grenade(detonate_pos, duration)
 	self:sync_smoke_grenade(detonate_pos, nil, duration, false, false)
 end
 
--- Lines 4880-4895
+-- Lines 4910-4925
 function GroupAIStateBase:sync_smoke_grenade_kill()
 	if self._smoke_grenades then
 		local base_ext
@@ -4236,23 +4253,23 @@ function GroupAIStateBase:sync_smoke_grenade_kill()
 	self._smoke_grenades_idx = nil
 end
 
--- Lines 4897-4899
+-- Lines 4927-4929
 function GroupAIStateBase:_update_smoke_end_t(end_t)
 	self._smoke_end_t = self._smoke_end_t and math.max(self._smoke_end_t, end_t) or end_t
 end
 
--- Lines 4901-4903
+-- Lines 4931-4933
 function GroupAIStateBase:is_smoke_grenade_active()
 	return self._smoke_end_t and TimerManager:game():time() < self._smoke_end_t
 end
 
--- Lines 4908-4911
+-- Lines 4938-4941
 function GroupAIStateBase:detonate_cs_grenade(detonate_pos, shooter_pos, duration, instant)
 	managers.network:send_to_peers_synched("sync_cs_grenade", detonate_pos, shooter_pos or Vector3(), duration, instant and true or false)
 	self:sync_cs_grenade(detonate_pos, shooter_pos, duration, instant)
 end
 
--- Lines 4913-4932
+-- Lines 4943-4962
 function GroupAIStateBase:sync_cs_grenade(detonate_pos, shooter_pos, duration, instant)
 	if alive(self._cs_grenade) then
 		self._cs_grenade:set_slot(0)
@@ -4271,7 +4288,7 @@ function GroupAIStateBase:sync_cs_grenade(detonate_pos, shooter_pos, duration, i
 	self._cs_end_t = TimerManager:game():time() + cs_duration
 end
 
--- Lines 4934-4941
+-- Lines 4964-4971
 function GroupAIStateBase:sync_cs_grenade_kill()
 	if alive(self._cs_grenade) then
 		self._cs_grenade:base():preemptive_kill()
@@ -4281,27 +4298,27 @@ function GroupAIStateBase:sync_cs_grenade_kill()
 	self._cs_grenade = nil
 end
 
--- Lines 4943-4945
+-- Lines 4973-4975
 function GroupAIStateBase:is_cs_grenade_active()
 	return self._cs_end_t and TimerManager:game():time() < self._cs_end_t
 end
 
--- Lines 4977-4979
+-- Lines 5007-5009
 function GroupAIStateBase:_call_listeners(event, params)
 	self._listener_holder:call(event, params)
 end
 
--- Lines 4983-4985
+-- Lines 5013-5015
 function GroupAIStateBase:add_listener(key, events, clbk)
 	self._listener_holder:add(key, events, clbk)
 end
 
--- Lines 4989-4991
+-- Lines 5019-5021
 function GroupAIStateBase:remove_listener(key)
 	self._listener_holder:remove(key)
 end
 
--- Lines 4995-5015
+-- Lines 5025-5045
 function GroupAIStateBase:sync_hostage_headcount(nr_hostages)
 	if nr_hostages and nr_hostages > self._hostage_headcount then
 		managers.player:captured_hostage()
@@ -4326,7 +4343,7 @@ function GroupAIStateBase:sync_hostage_headcount(nr_hostages)
 	self:check_gameover_conditions()
 end
 
--- Lines 5019-5030
+-- Lines 5049-5060
 function GroupAIStateBase:_set_rescue_state(state)
 	do return end
 
@@ -4343,12 +4360,12 @@ function GroupAIStateBase:_set_rescue_state(state)
 	end
 end
 
--- Lines 5034-5036
+-- Lines 5064-5066
 function GroupAIStateBase:rescue_state()
 	return true
 end
 
--- Lines 5040-5071
+-- Lines 5070-5101
 function GroupAIStateBase:chk_area_leads_to_enemy(start_nav_seg_id, test_nav_seg_id, enemy_is_criminal)
 	local enemy_areas = {}
 
@@ -4385,12 +4402,12 @@ function GroupAIStateBase:chk_area_leads_to_enemy(start_nav_seg_id, test_nav_seg
 	until #to_search_nav_segs == 0
 end
 
--- Lines 5075-5077
+-- Lines 5105-5107
 function GroupAIStateBase:occasional_event_info(event_type)
 	return self._occasional_events[event_type]
 end
 
--- Lines 5081-5089
+-- Lines 5111-5119
 function GroupAIStateBase:on_occasional_event(event_type)
 	local event_data = self._occasional_events[event_type]
 
@@ -4403,14 +4420,14 @@ function GroupAIStateBase:on_occasional_event(event_type)
 	event_data.last_occurence_t = TimerManager:game():time()
 end
 
--- Lines 5093-5097
+-- Lines 5123-5127
 function GroupAIStateBase:on_player_spawn_state_set(state_name)
 	if state_name ~= "clean" and state_name ~= "mask_off" and state_name ~= "civilian" then
 		self:on_player_weapons_hot()
 	end
 end
 
--- Lines 5101-5167
+-- Lines 5131-5197
 function GroupAIStateBase:chk_say_enemy_chatter(unit, unit_pos, chatter_type)
 	if unit:sound():speaking(self._t) then
 		return
@@ -4475,7 +4492,7 @@ function GroupAIStateBase:chk_say_enemy_chatter(unit, unit_pos, chatter_type)
 	return true
 end
 
--- Lines 5171-5213
+-- Lines 5201-5243
 function GroupAIStateBase:chk_say_teamAI_combat_chatter(unit)
 	if not self:is_detection_persistent() then
 		return
@@ -4504,7 +4521,7 @@ function GroupAIStateBase:chk_say_teamAI_combat_chatter(unit)
 	unit:sound():say("g90", true, true)
 end
 
--- Lines 5218-5226
+-- Lines 5248-5256
 function GroupAIStateBase:_mark_hostage_areas_as_unsafe()
 	local all_areas = self._area_data
 
@@ -4517,7 +4534,7 @@ function GroupAIStateBase:_mark_hostage_areas_as_unsafe()
 	end
 end
 
--- Lines 5230-5238
+-- Lines 5260-5268
 function GroupAIStateBase:on_nav_link_unregistered(element_id)
 	local all_ai = {
 		self._police,
@@ -4533,7 +4550,7 @@ function GroupAIStateBase:on_nav_link_unregistered(element_id)
 	end
 end
 
--- Lines 5242-5247
+-- Lines 5272-5277
 function GroupAIStateBase:chk_allow_drop_in()
 	if self._forbid_drop_in or not self._allow_dropin then
 		return false
@@ -4542,7 +4559,7 @@ function GroupAIStateBase:chk_allow_drop_in()
 	return true
 end
 
--- Lines 5251-5265
+-- Lines 5281-5295
 function GroupAIStateBase:_get_anticipation_duration(anticipation_duration_table, is_first)
 	local anticipation_duration = anticipation_duration_table[1][1]
 
@@ -4564,21 +4581,21 @@ function GroupAIStateBase:_get_anticipation_duration(anticipation_duration_table
 	return anticipation_duration
 end
 
--- Lines 5269-5272
+-- Lines 5299-5302
 function GroupAIStateBase:add_preferred_spawn_points(id, spawn_points)
 	self:_map_spawn_points_to_respective_areas(id, spawn_points)
 
 	self._spawn_points[id] = spawn_points
 end
 
--- Lines 5276-5279
+-- Lines 5306-5309
 function GroupAIStateBase:add_preferred_spawn_groups(id, spawn_groups)
 	self:_map_spawn_groups_to_respective_areas(id, spawn_groups)
 
 	self._spawn_groups[id] = spawn_groups
 end
 
--- Lines 5283-5311
+-- Lines 5313-5341
 function GroupAIStateBase:_map_spawn_points_to_respective_areas(id, spawn_points)
 	local nav_manager = managers.navigation
 
@@ -4613,7 +4630,7 @@ function GroupAIStateBase:_map_spawn_points_to_respective_areas(id, spawn_points
 	end
 end
 
--- Lines 5315-5331
+-- Lines 5345-5361
 function GroupAIStateBase:_map_spawn_groups_to_respective_areas(id, spawn_groups)
 	for _, spawn_grp_element in ipairs(spawn_groups) do
 		local spawn_points = spawn_grp_element:spawn_points()
@@ -4635,7 +4652,7 @@ function GroupAIStateBase:_map_spawn_groups_to_respective_areas(id, spawn_groups
 	end
 end
 
--- Lines 5333-5382
+-- Lines 5363-5412
 function GroupAIStateBase:create_spawn_group(id, spawn_group, spawn_points)
 	local pos = spawn_points[1]:value("position")
 	local nav_seg = managers.navigation:get_nav_seg_from_pos(spawn_points[1]:value("position"), true)
@@ -4690,7 +4707,7 @@ function GroupAIStateBase:create_spawn_group(id, spawn_group, spawn_points)
 	return new_spawn_group_data, area
 end
 
--- Lines 5386-5401
+-- Lines 5416-5431
 function GroupAIStateBase:_remove_preferred_spawn_point_from_area(area, sp_data)
 	if not area.spawn_points then
 		return
@@ -4711,7 +4728,7 @@ function GroupAIStateBase:_remove_preferred_spawn_point_from_area(area, sp_data)
 	end
 end
 
--- Lines 5405-5420
+-- Lines 5435-5450
 function GroupAIStateBase:_remove_preferred_spawn_group_from_area(area, sp_data)
 	if not area.spawn_groups then
 		return
@@ -4732,7 +4749,7 @@ function GroupAIStateBase:_remove_preferred_spawn_group_from_area(area, sp_data)
 	end
 end
 
--- Lines 5424-5464
+-- Lines 5454-5494
 function GroupAIStateBase:remove_preferred_spawn_points(id)
 	if self._spawn_points[id] then
 		for nav_seg, area_data in pairs(self._area_data) do
@@ -4789,7 +4806,7 @@ function GroupAIStateBase:remove_preferred_spawn_points(id)
 	end
 end
 
--- Lines 5468-5478
+-- Lines 5498-5508
 function GroupAIStateBase:register_AI_attention_object(unit, handler, nav_tracker, team, SO_access)
 	self._attention_objects.all[unit:key()] = {
 		unit = unit,
@@ -4802,7 +4819,7 @@ function GroupAIStateBase:register_AI_attention_object(unit, handler, nav_tracke
 	self:on_AI_attention_changed(unit:key())
 end
 
--- Lines 5482-5494
+-- Lines 5512-5524
 function GroupAIStateBase:on_AI_attention_changed(unit_key)
 	local att_info = self._attention_objects.all[unit_key]
 
@@ -4821,19 +4838,19 @@ function GroupAIStateBase:on_AI_attention_changed(unit_key)
 	end
 end
 
--- Lines 5498-5502
+-- Lines 5528-5532
 function GroupAIStateBase:unregister_AI_attention_object(unit_key)
 	for cat_filter, list in pairs(self._attention_objects) do
 		list[unit_key] = nil
 	end
 end
 
--- Lines 5506-5508
+-- Lines 5536-5538
 function GroupAIStateBase:get_all_AI_attention_objects()
 	return self._attention_objects.all
 end
 
--- Lines 5512-5525
+-- Lines 5542-5555
 function GroupAIStateBase:get_AI_attention_objects_by_filter(filter)
 	if not self._attention_objects[filter] then
 		local filter_num = managers.navigation:convert_access_filter_to_number({
@@ -4853,7 +4870,7 @@ function GroupAIStateBase:get_AI_attention_objects_by_filter(filter)
 	return self._attention_objects[filter]
 end
 
--- Lines 5529-5538
+-- Lines 5559-5568
 function GroupAIStateBase:_get_new_group_id(group_type)
 	local all_groups = self._groups
 	local i = 1
@@ -4867,7 +4884,7 @@ function GroupAIStateBase:_get_new_group_id(group_type)
 	return id
 end
 
--- Lines 5542-5559
+-- Lines 5572-5589
 function GroupAIStateBase:_create_group(group_desc)
 	local id = self:_get_new_group_id(group_desc.type)
 	local all_groups = self._groups
@@ -4886,7 +4903,7 @@ function GroupAIStateBase:_create_group(group_desc)
 	return group
 end
 
--- Lines 5563-5620
+-- Lines 5593-5650
 function GroupAIStateBase:_remove_group_member(group, u_key, is_casualty)
 	if group.size <= 1 and group.has_spawned then
 		local respawn_data = group.respawn_data
@@ -4946,7 +4963,7 @@ function GroupAIStateBase:_remove_group_member(group, u_key, is_casualty)
 	group.units[u_key] = nil
 end
 
--- Lines 5624-5631
+-- Lines 5654-5661
 function GroupAIStateBase:unit_leave_group(unit, is_casualty)
 	if alive(unit) then
 		local brain = unit:brain()
@@ -4957,7 +4974,7 @@ function GroupAIStateBase:unit_leave_group(unit, is_casualty)
 	end
 end
 
--- Lines 5635-5647
+-- Lines 5665-5677
 function GroupAIStateBase:_add_group_member(group, u_key)
 	group.size = group.size + 1
 
@@ -4974,7 +4991,7 @@ function GroupAIStateBase:_add_group_member(group, u_key)
 	u_data.unit:brain():set_group(group)
 end
 
--- Lines 5651-5743
+-- Lines 5681-5773
 function GroupAIStateBase:add_area(area_id, nav_segs, area_pos)
 	if not area_id or not nav_segs then
 		return
@@ -5038,7 +5055,7 @@ function GroupAIStateBase:add_area(area_id, nav_segs, area_pos)
 	all_areas[area_id] = new_area
 end
 
--- Lines 5831-5843
+-- Lines 5861-5873
 function GroupAIStateBase:_empty_area_data()
 	return {
 		police = {
@@ -5053,7 +5070,7 @@ function GroupAIStateBase:_empty_area_data()
 	}
 end
 
--- Lines 5851-5898
+-- Lines 5881-5928
 function GroupAIStateBase:_create_area_data()
 	local all_areas = {}
 
@@ -5098,7 +5115,7 @@ function GroupAIStateBase:_create_area_data()
 	end
 end
 
--- Lines 5902-5907
+-- Lines 5932-5937
 function GroupAIStateBase:get_area_from_nav_seg_id(nav_seg_id)
 	if not self._nav_seg_to_area_map[nav_seg_id] then
 		debug_pause("[GroupAIStateBase:get_area_from_nav_seg_id]", nav_seg_id, inspect(self._nav_seg_to_area_map))
@@ -5107,7 +5124,7 @@ function GroupAIStateBase:get_area_from_nav_seg_id(nav_seg_id)
 	return self._nav_seg_to_area_map[nav_seg_id]
 end
 
--- Lines 5911-5920
+-- Lines 5941-5950
 function GroupAIStateBase:get_areas_from_nav_seg_id(nav_seg_id)
 	local areas = {}
 
@@ -5120,7 +5137,7 @@ function GroupAIStateBase:get_areas_from_nav_seg_id(nav_seg_id)
 	return areas
 end
 
--- Lines 5924-5934
+-- Lines 5954-5964
 function GroupAIStateBase.get_nav_seg_id_from_area(area)
 	local all_nav_segs = managers.navigation:get_all_nav_segments()
 
@@ -5135,7 +5152,7 @@ function GroupAIStateBase.get_nav_seg_id_from_area(area)
 	return table.random_key(area.nav_segs)
 end
 
--- Lines 5938-5945
+-- Lines 5968-5975
 function GroupAIStateBase:is_area_safe(area)
 	for u_key, u_data in pairs(self._criminals) do
 		if area.nav_segs[u_data.tracker:nav_segment()] then
@@ -5146,7 +5163,7 @@ function GroupAIStateBase:is_area_safe(area)
 	return true
 end
 
--- Lines 5949-5956
+-- Lines 5979-5986
 function GroupAIStateBase:is_area_safe_assault(area)
 	for u_key, u_data in pairs(self._criminals) do
 		if not u_data.is_deployable and area.nav_segs[u_data.tracker:nav_segment()] then
@@ -5157,14 +5174,14 @@ function GroupAIStateBase:is_area_safe_assault(area)
 	return true
 end
 
--- Lines 5960-5963
+-- Lines 5990-5993
 function GroupAIStateBase:is_nav_seg_safe(nav_seg)
 	local area = self:get_area_from_nav_seg_id(nav_seg)
 
 	return self:is_area_safe(area)
 end
 
--- Lines 5967-5986
+-- Lines 5997-6016
 function GroupAIStateBase:_on_area_safety_status(area, event)
 	if self:whisper_mode() then
 		return
@@ -5188,7 +5205,7 @@ function GroupAIStateBase:_on_area_safety_status(area, event)
 	end
 end
 
--- Lines 5990-6048
+-- Lines 6020-6078
 function GroupAIStateBase:on_nav_segment_state_change(changed_seg_id, state)
 	local all_nav_segs = managers.navigation:get_all_nav_segments()
 	local changed_seg = all_nav_segs[changed_seg_id]
@@ -5245,7 +5262,7 @@ function GroupAIStateBase:on_nav_segment_state_change(changed_seg_id, state)
 	end
 end
 
--- Lines 6052-6090
+-- Lines 6082-6120
 function GroupAIStateBase:on_nav_seg_neighbour_state(start_seg_id, end_seg_id, state)
 	local all_nav_segs = managers.navigation:get_all_nav_segments()
 
@@ -5282,7 +5299,7 @@ function GroupAIStateBase:on_nav_seg_neighbour_state(start_seg_id, end_seg_id, s
 	end
 end
 
--- Lines 6095-6108
+-- Lines 6125-6138
 function GroupAIStateBase:set_enemy_assigned(area, unit_key)
 	local u_data = self._police[unit_key]
 
@@ -5298,7 +5315,7 @@ function GroupAIStateBase:set_enemy_assigned(area, unit_key)
 	end
 end
 
--- Lines 6166-6210
+-- Lines 6196-6240
 function GroupAIStateBase.clone_objective(objective)
 	local cmpl_clbk = objective.complete_clbk
 	local fail_clbk = objective.fail_clbk
@@ -5344,7 +5361,7 @@ function GroupAIStateBase.clone_objective(objective)
 	return new_objective
 end
 
--- Lines 6214-6313
+-- Lines 6244-6343
 function GroupAIStateBase:convert_hostage_to_criminal(unit, peer_unit)
 	local player_unit = peer_unit or managers.player:player_unit()
 
@@ -5452,7 +5469,7 @@ function GroupAIStateBase:convert_hostage_to_criminal(unit, peer_unit)
 	managers.modifiers:run_func("OnMinionAdded")
 end
 
--- Lines 6317-6327
+-- Lines 6347-6357
 function GroupAIStateBase:clbk_minion_destroyed(player_key, minion_unit)
 	local minion_key = minion_unit:key()
 	local owner_data = self._player_criminals[player_key]
@@ -5468,7 +5485,7 @@ function GroupAIStateBase:clbk_minion_destroyed(player_key, minion_unit)
 	self:remove_minion(minion_key, player_key)
 end
 
--- Lines 6331-6351
+-- Lines 6361-6381
 function GroupAIStateBase:clbk_minion_dies(player_key, minion_unit, damage_info)
 	if not self._criminals[player_key] then
 		Application:error("GroupAIStateBase:clbk_minion_dies", "Minion dies, but master do not exist", player_key, minion_unit:key(), inspect(damage_info))
@@ -5497,7 +5514,7 @@ function GroupAIStateBase:clbk_minion_dies(player_key, minion_unit, damage_info)
 	self:remove_minion(minion_key, player_key)
 end
 
--- Lines 6355-6411
+-- Lines 6385-6441
 function GroupAIStateBase:remove_minion(minion_key, player_key)
 	local minion_unit = self._converted_police[minion_key]
 
@@ -5559,7 +5576,7 @@ function GroupAIStateBase:remove_minion(minion_key, player_key)
 	managers.modifiers:run_func("OnMinionRemoved")
 end
 
--- Lines 6414-6445
+-- Lines 6444-6475
 function GroupAIStateBase:check_converted_achievements()
 	local converted_enemies = {}
 
@@ -5577,7 +5594,7 @@ function GroupAIStateBase:check_converted_achievements()
 		filtered_list = converted_enemies
 
 		if achievement_data.unit_filter_list then
-			-- Lines 6429-6431
+			-- Lines 6459-6461
 			local function filter_function(unit)
 				return table.contains(achievement_data.unit_filter_list, unit:name())
 			end
@@ -5596,7 +5613,7 @@ function GroupAIStateBase:check_converted_achievements()
 	end
 end
 
--- Lines 6447-6461
+-- Lines 6477-6491
 function GroupAIStateBase:_set_converted_police(u_key, unit, owner_unit)
 	self._converted_police[u_key] = unit
 
@@ -5611,7 +5628,7 @@ function GroupAIStateBase:_set_converted_police(u_key, unit, owner_unit)
 	end
 end
 
--- Lines 6463-6474
+-- Lines 6493-6504
 function GroupAIStateBase:sync_converted_enemy(converted_enemy, owner_peer_id)
 	local u_data = self._police[converted_enemy:key()]
 
@@ -5626,7 +5643,7 @@ function GroupAIStateBase:sync_converted_enemy(converted_enemy, owner_peer_id)
 	u_data.is_converted = true
 end
 
--- Lines 6478-6485
+-- Lines 6508-6515
 function GroupAIStateBase:chk_enemy_calling_in_area(area, except_key)
 	local area_nav_segs = area.nav_segs
 
@@ -5637,7 +5654,7 @@ function GroupAIStateBase:chk_enemy_calling_in_area(area, except_key)
 	end
 end
 
--- Lines 6491-6553
+-- Lines 6521-6583
 function GroupAIStateBase:_chk_spawn_point_camped(spawn_point, unit_pos)
 	if not spawn_point then
 		return
@@ -5700,12 +5717,12 @@ function GroupAIStateBase:_chk_spawn_point_camped(spawn_point, unit_pos)
 	end
 end
 
--- Lines 6557-6559
+-- Lines 6587-6589
 function GroupAIStateBase:register_security_camera(unit, state)
 	self._security_cameras[unit:key()] = state and unit or nil
 end
 
--- Lines 6563-6580
+-- Lines 6593-6610
 function GroupAIStateBase:register_ecm_jammer(unit, jam_settings)
 	if not self._is_server then
 		return
@@ -5729,7 +5746,7 @@ function GroupAIStateBase:register_ecm_jammer(unit, jam_settings)
 	end
 end
 
--- Lines 6584-6590
+-- Lines 6614-6620
 function GroupAIStateBase:is_ecm_jammer_active(medium)
 	for u_key, data in pairs(self._ecm_jammers) do
 		if data.settings[medium] then
@@ -5738,7 +5755,7 @@ function GroupAIStateBase:is_ecm_jammer_active(medium)
 	end
 end
 
--- Lines 6594-6651
+-- Lines 6624-6681
 function GroupAIStateBase:_init_unit_type_filters()
 	local nav_manager = managers.navigation
 	local convert_f = nav_manager.convert_access_filter_to_number
@@ -5907,12 +5924,12 @@ function GroupAIStateBase:_init_unit_type_filters()
 	}
 end
 
--- Lines 6657-6659
+-- Lines 6687-6689
 function GroupAIStateBase:get_unit_type_filter(filter_name)
 	return self._unit_type_filter[filter_name]
 end
 
--- Lines 6663-6690
+-- Lines 6693-6720
 function GroupAIStateBase:sync_event(event_id, blame_id)
 	local event_name = self.EVENT_SYNC[event_id]
 	local blame_name = self.BLAME_SYNC[blame_id]
@@ -5936,7 +5953,7 @@ function GroupAIStateBase:sync_event(event_id, blame_id)
 	end
 end
 
--- Lines 6695-6717
+-- Lines 6725-6747
 function GroupAIStateBase:notify_bain_weapons_hot(called_reason)
 	if called_reason == "empty" then
 		return
@@ -6004,7 +6021,7 @@ GroupAIStateBase.unique_triggers = {
 	police_alerted = "sys_police_alerted"
 }
 
--- Lines 6791-6808
+-- Lines 6821-6838
 function GroupAIStateBase:fetch_highest_giveaway(...)
 	local giveaways = {
 		...
@@ -6026,7 +6043,7 @@ function GroupAIStateBase:fetch_highest_giveaway(...)
 	return highest_giveaway
 end
 
--- Lines 6810-6849
+-- Lines 6840-6879
 function GroupAIStateBase.analyse_giveaway(trigger_string, giveaway_unit, additional_info)
 	if managers.groupai:state():enemy_weapons_hot() then
 		return nil
@@ -6065,14 +6082,14 @@ function GroupAIStateBase.analyse_giveaway(trigger_string, giveaway_unit, additi
 	return false
 end
 
--- Lines 6851-6854
+-- Lines 6881-6884
 function GroupAIStateBase.investigate_trigger(trigger_string)
 	local trigger_prefix = GroupAIStateBase.blame_triggers[trigger_string]
 
 	return trigger_prefix
 end
 
--- Lines 6856-6976
+-- Lines 6886-7006
 function GroupAIStateBase.investigate_unit(giveaway_unit, additional_info)
 	local investigate_coolness = false
 	local investigate_criminals = true
@@ -6178,7 +6195,7 @@ function GroupAIStateBase.investigate_unit(giveaway_unit, additional_info)
 	return "distress"
 end
 
--- Lines 6980-6986
+-- Lines 7010-7016
 function GroupAIStateBase:get_sync_event_id(event_name)
 	for i, test_event_name in ipairs(self.EVENT_SYNC) do
 		if event_name == test_event_name then
@@ -6187,7 +6204,7 @@ function GroupAIStateBase:get_sync_event_id(event_name)
 	end
 end
 
--- Lines 6990-6997
+-- Lines 7020-7027
 function GroupAIStateBase:get_sync_blame_id(blame_name)
 	for i, test_blame_name in ipairs(self.BLAME_SYNC) do
 		if blame_name == test_blame_name then
@@ -6198,7 +6215,7 @@ function GroupAIStateBase:get_sync_blame_id(blame_name)
 	return #self.BLAME_SYNC
 end
 
--- Lines 7001-7018
+-- Lines 7031-7048
 function GroupAIStateBase:_count_police_force(task_name)
 	local amount = 0
 
@@ -6219,7 +6236,7 @@ function GroupAIStateBase:_count_police_force(task_name)
 	return amount
 end
 
--- Lines 7022-7033
+-- Lines 7052-7063
 function GroupAIStateBase:_merge_coarse_path_by_area(coarse_path)
 	local i_nav_seg = #coarse_path
 	local last_area
@@ -6236,7 +6253,7 @@ function GroupAIStateBase:_merge_coarse_path_by_area(coarse_path)
 	end
 end
 
--- Lines 7037-7095
+-- Lines 7067-7125
 function GroupAIStateBase:on_nav_seg_neighbours_state(changed_seg_id, neighbours, state)
 	local all_nav_segs = managers.navigation:get_all_nav_segments()
 	local changed_seg = all_nav_segs[changed_seg_id]
@@ -6293,7 +6310,7 @@ function GroupAIStateBase:on_nav_seg_neighbours_state(changed_seg_id, neighbours
 	end
 end
 
--- Lines 7099-7111
+-- Lines 7129-7141
 function GroupAIStateBase:register_loot(loot_unit, pickup_area)
 	local loot_u_key = loot_unit:key()
 
@@ -6310,7 +6327,7 @@ function GroupAIStateBase:register_loot(loot_unit, pickup_area)
 	pickup_area.loot[loot_u_key] = loot_unit
 end
 
--- Lines 7115-7126
+-- Lines 7145-7156
 function GroupAIStateBase:register_loot_no_unit(loot_key, pickup_area)
 	for area_id, area in pairs(self._area_data) do
 		if area.loot and area.loot[loot_key] then
@@ -6325,7 +6342,7 @@ function GroupAIStateBase:register_loot_no_unit(loot_key, pickup_area)
 	pickup_area.loot[loot_key] = true
 end
 
--- Lines 7130-7140
+-- Lines 7160-7170
 function GroupAIStateBase:unregister_loot(loot_key)
 	for area_id, area in pairs(self._area_data) do
 		if area.loot and area.loot[loot_key] then
@@ -6340,7 +6357,7 @@ function GroupAIStateBase:unregister_loot(loot_key)
 	end
 end
 
--- Lines 7144-7158
+-- Lines 7174-7188
 function GroupAIStateBase:register_rescueable_hostage(unit, rescue_area)
 	local u_key = unit:key()
 	local rescue_area = rescue_area or self:get_area_from_nav_seg_id(unit:movement():nav_tracker():nav_segment())
@@ -6358,7 +6375,7 @@ function GroupAIStateBase:register_rescueable_hostage(unit, rescue_area)
 	rescue_area.hostages[u_key] = unit
 end
 
--- Lines 7162-7172
+-- Lines 7192-7202
 function GroupAIStateBase:unregister_rescueable_hostage(u_key)
 	for area_id, area in pairs(self._area_data) do
 		if area.hostages and area.hostages[u_key] then
@@ -6373,7 +6390,7 @@ function GroupAIStateBase:unregister_rescueable_hostage(u_key)
 	end
 end
 
--- Lines 7176-7190
+-- Lines 7206-7220
 function GroupAIStateBase._create_hud_suspicion_icon(obs_key, u_observer, icon_name, color, icon_id)
 	local icon_pos = mvector3.copy(math.UP)
 
@@ -6404,7 +6421,7 @@ function GroupAIStateBase._create_hud_suspicion_icon(obs_key, u_observer, icon_n
 	return icon_pos
 end
 
--- Lines 7195-7361
+-- Lines 7225-7391
 function GroupAIStateBase:on_criminal_suspicion_progress(u_suspect, u_observer, status)
 	if not self._ai_enabled or not self._whisper_mode or self._stealth_hud_disabled then
 		return
@@ -6426,7 +6443,7 @@ function GroupAIStateBase:on_criminal_suspicion_progress(u_suspect, u_observer, 
 	local susp_data = self._suspicion_hud_data
 	local susp_key = u_suspect and u_suspect:key()
 
-	-- Lines 7216-7220
+	-- Lines 7246-7250
 	local function _sync_status(sync_status_code)
 		if self._is_server then
 			managers.network:send_to_peers_synched("suspicion_hud", u_observer, sync_status_code)
@@ -6607,7 +6624,7 @@ function GroupAIStateBase:on_criminal_suspicion_progress(u_suspect, u_observer, 
 	end
 end
 
--- Lines 7365-7399
+-- Lines 7395-7429
 function GroupAIStateBase:_upd_criminal_suspicion_progress()
 	local susp_data = self._suspicion_hud_data
 
@@ -6646,7 +6663,7 @@ function GroupAIStateBase:_upd_criminal_suspicion_progress()
 	end
 end
 
--- Lines 7403-7413
+-- Lines 7433-7443
 function GroupAIStateBase:_clear_criminal_suspicion_data()
 	for obs_key, obs_susp_data in pairs(self._suspicion_hud_data) do
 		if not obs_susp_data.persistent then
@@ -6661,7 +6678,7 @@ function GroupAIStateBase:_clear_criminal_suspicion_data()
 	end
 end
 
--- Lines 7417-7428
+-- Lines 7447-7458
 function GroupAIStateBase:_clear_character_criminal_suspicion_data(obs_key)
 	local obs_susp_data = self._suspicion_hud_data[obs_key]
 
@@ -6678,22 +6695,22 @@ function GroupAIStateBase:_clear_character_criminal_suspicion_data(obs_key)
 	self._suspicion_hud_data[obs_key] = nil
 end
 
--- Lines 7432-7434
+-- Lines 7462-7464
 function GroupAIStateBase:get_nr_successful_alarm_pager_bluffs()
 	return self._nr_successful_alarm_pager_bluffs
 end
 
--- Lines 7438-7440
+-- Lines 7468-7470
 function GroupAIStateBase:on_successful_alarm_pager_bluff()
 	self._nr_successful_alarm_pager_bluffs = self._nr_successful_alarm_pager_bluffs + 1
 end
 
--- Lines 7442-7445
+-- Lines 7472-7475
 function GroupAIStateBase:sync_alarm_pager_bluff()
 	self._nr_successful_alarm_pager_bluffs = self._nr_successful_alarm_pager_bluffs + 1
 end
 
--- Lines 7449-7468
+-- Lines 7479-7498
 function GroupAIStateBase:trim_coarse_path_to_areas(coarse_path)
 	local all_areas = self._area_data
 	local i = 1
@@ -6715,13 +6732,13 @@ function GroupAIStateBase:trim_coarse_path_to_areas(coarse_path)
 	end
 end
 
--- Lines 7472-7475
+-- Lines 7502-7505
 function GroupAIStateBase:on_editor_sim_unit_spawned(unit)
 	self._editor_sim_rem_units = self._editor_sim_rem_units or {}
 	self._editor_sim_rem_units[unit:key()] = unit
 end
 
--- Lines 7479-7515
+-- Lines 7509-7545
 function GroupAIStateBase:_get_balancing_multiplier(balance_multipliers)
 	local nr_players = 0
 
@@ -6748,7 +6765,7 @@ function GroupAIStateBase:_get_balancing_multiplier(balance_multipliers)
 	return balance_multipliers[nr_players]
 end
 
--- Lines 7519-7528
+-- Lines 7549-7558
 function GroupAIStateBase:draw_attention_objects_by_preset_name(wanted_preset_name)
 	if wanted_preset_name then
 		self._attention_debug_draw_data = {
@@ -6760,7 +6777,7 @@ function GroupAIStateBase:draw_attention_objects_by_preset_name(wanted_preset_na
 	end
 end
 
--- Lines 7532-7544
+-- Lines 7562-7574
 function GroupAIStateBase:_upd_debug_draw_attentions()
 	if not self._attention_debug_draw_data then
 		return
@@ -6776,12 +6793,12 @@ function GroupAIStateBase:_upd_debug_draw_attentions()
 	end
 end
 
--- Lines 7548-7550
+-- Lines 7578-7580
 function GroupAIStateBase:is_enemy_converted_to_criminal(unit)
 	return self._converted_police[unit:key()] and true or false
 end
 
--- Lines 7554-7560
+-- Lines 7584-7590
 function GroupAIStateBase:get_amount_enemies_converted_to_criminals()
 	local num = self._converted_police and table.size(self._converted_police)
 
@@ -6792,12 +6809,12 @@ function GroupAIStateBase:get_amount_enemies_converted_to_criminals()
 	return num
 end
 
--- Lines 7564-7566
+-- Lines 7594-7596
 function GroupAIStateBase:all_converted_enemies()
 	return self._converted_police
 end
 
--- Lines 7570-7581
+-- Lines 7600-7611
 function GroupAIStateBase._get_group_acces_mask(group)
 	local quadfield = managers.navigation._quad_field
 	local union_mask = quadfield:convert_access_filter_to_number("0")
@@ -6811,7 +6828,7 @@ function GroupAIStateBase._get_group_acces_mask(group)
 	return union_mask
 end
 
--- Lines 7585-7667
+-- Lines 7615-7697
 function GroupAIStateBase:on_hostage_follow(owner, follower, state)
 	if state then
 		owner = alive(owner) and owner or nil
@@ -6892,7 +6909,7 @@ function GroupAIStateBase:on_hostage_follow(owner, follower, state)
 	end
 end
 
--- Lines 7671-7678
+-- Lines 7701-7708
 function GroupAIStateBase:get_following_hostages(owner)
 	local owner_data = self:criminal_record(owner:key())
 
@@ -6903,7 +6920,7 @@ function GroupAIStateBase:get_following_hostages(owner)
 	return owner_data.following_hostages
 end
 
--- Lines 7682-7692
+-- Lines 7712-7722
 function GroupAIStateBase:check_criminals_dead()
 	local all_criminals = self:all_char_criminals()
 	local total_count = #all_criminals
@@ -6918,59 +6935,59 @@ function GroupAIStateBase:check_criminals_dead()
 	return count == total_count
 end
 
--- Lines 7696-7698
+-- Lines 7726-7728
 function GroupAIStateBase:register_turret(unit)
 	self._turret_units[unit:key()] = unit
 end
 
--- Lines 7700-7702
+-- Lines 7730-7732
 function GroupAIStateBase:unregister_turret(unit)
 	self._turret_units[unit:key()] = nil
 end
 
--- Lines 7704-7706
+-- Lines 7734-7736
 function GroupAIStateBase:turrets()
 	return self._turret_units
 end
 
--- Lines 7708-7710
+-- Lines 7738-7740
 function GroupAIStateBase:is_unit_turret(unit)
 	return self._turret_units[unit:key()] and true or false
 end
 
--- Lines 7714-7716
+-- Lines 7744-7746
 function GroupAIStateBase:phalanx_minions()
 	return self._phalanx_data.minions
 end
 
--- Lines 7720-7722
+-- Lines 7750-7752
 function GroupAIStateBase:phalanx_vip()
 	return self._phalanx_data.vip
 end
 
--- Lines 7726-7728
+-- Lines 7756-7758
 function GroupAIStateBase:get_phalanx_minion_count()
 	return table.size(self._phalanx_data.minions or {})
 end
 
--- Lines 7732-7734
+-- Lines 7762-7764
 function GroupAIStateBase:register_phalanx_minion(unit)
 	self._phalanx_data.minions[unit:key()] = unit
 end
 
--- Lines 7738-7742
+-- Lines 7768-7772
 function GroupAIStateBase:register_phalanx_vip(unit)
 	self._phalanx_data.vip = unit
 
 	print("[PHALANX] register vip", unit)
 end
 
--- Lines 7746-7748
+-- Lines 7776-7778
 function GroupAIStateBase:unregister_phalanx_minion(unit_key)
 	self._phalanx_data.minions[unit_key] = nil
 end
 
--- Lines 7752-7760
+-- Lines 7782-7790
 function GroupAIStateBase:unregister_phalanx_vip()
 	self._phalanx_data.vip = nil
 
@@ -6979,17 +6996,17 @@ function GroupAIStateBase:unregister_phalanx_vip()
 	end
 end
 
--- Lines 7764-7766
+-- Lines 7794-7796
 function GroupAIStateBase:is_unit_in_phalanx_minion_data(unit_key)
 	return self._phalanx_data and self._phalanx_data.minions and self._phalanx_data.minions[unit_key] and true
 end
 
--- Lines 7770-7772
+-- Lines 7800-7802
 function GroupAIStateBase:is_unit_team_AI(unit)
 	return self._ai_criminals[unit:key()] and true or false
 end
 
--- Lines 7776-7784
+-- Lines 7806-7814
 function GroupAIStateBase:set_force_attention(data)
 	if data then
 		self._force_attention_data = deep_clone(data)
@@ -7000,7 +7017,7 @@ function GroupAIStateBase:set_force_attention(data)
 	end
 end
 
--- Lines 7786-7792
+-- Lines 7816-7822
 function GroupAIStateBase:add_affected_force_attention_unit(unit)
 	if not self._force_attention_data or not alive(unit) then
 		return
@@ -7009,7 +7026,7 @@ function GroupAIStateBase:add_affected_force_attention_unit(unit)
 	self._force_attention_data.included_units[unit:key()] = true
 end
 
--- Lines 7794-7800
+-- Lines 7824-7830
 function GroupAIStateBase:add_excluded_force_attention_unit(unit)
 	if not self._force_attention_data or not alive(unit) then
 		return
@@ -7018,7 +7035,7 @@ function GroupAIStateBase:add_excluded_force_attention_unit(unit)
 	self._force_attention_data.excluded_units[unit:key()] = true
 end
 
--- Lines 7803-7819
+-- Lines 7833-7849
 function GroupAIStateBase:force_attention_data(unit)
 	if not self._force_attention_data or not alive(unit) then
 		return nil
@@ -7035,7 +7052,7 @@ function GroupAIStateBase:force_attention_data(unit)
 	end
 end
 
--- Lines 7821-7829
+-- Lines 7851-7859
 function GroupAIStateBase:get_AI_attention_object_by_unit(unit)
 	local new_data = {}
 

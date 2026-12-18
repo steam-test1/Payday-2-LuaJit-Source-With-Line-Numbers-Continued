@@ -12,21 +12,25 @@ require("lib/managers/menu/HybridMenuHandler")
 
 ModWorkshopMenuGui = ModWorkshopMenuGui or class(MenuGuiComponentGeneric)
 
--- Lines 16-18
+-- Lines 16-21
 function ModWorkshopMenuGui:_setup(is_start_page)
 	ModWorkshopMenuGui.super._setup(self, is_start_page, {
 		topic_id = "menu_mws_title"
 	})
+
+	local installed_mods = self:get_tab("menu_mws_mods")
+
+	installed_mods.page:update_tab_text()
 end
 
--- Lines 20-25
+-- Lines 23-28
 function ModWorkshopMenuGui:close(...)
 	ModWorkshopMenuGui.super.close(self, ...)
 	ModWorkshop:clear_image_cache()
 	ModWorkshop:abort_callbacks()
 end
 
--- Lines 27-40
+-- Lines 30-43
 function ModWorkshopMenuGui:populate_tabs_data(tabs_data)
 	table.insert(tabs_data, {
 		name_id = "menu_mws_highlighted",

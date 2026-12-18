@@ -1,6 +1,6 @@
 TweakDataVR = TweakDataVR or class()
 
--- Lines 4-6496
+-- Lines 4-6521
 function TweakDataVR:init(tweak_data)
 	self.melee_offsets = {
 		default = {
@@ -1479,6 +1479,10 @@ function TweakDataVR:init(tweak_data)
 			position = Vector3(0, 3, 5),
 			rotation = Rotation(88, 100, 28)
 		},
+		perry = {
+			position = Vector3(0, 3, 5),
+			rotation = Rotation(88, 100, 28)
+		},
 		hk21 = {
 			position = Vector3(12, 0, 0)
 		},
@@ -1857,6 +1861,10 @@ function TweakDataVR:init(tweak_data)
 			victor = {
 				grip = "idle_wpn",
 				position = Vector3(0, 26.5, 2)
+			},
+			perry = {
+				grip = "idle_wpn",
+				position = Vector3(-1, 15, 0)
 			},
 			olympic = {
 				grip = "idle_wpn",
@@ -5366,6 +5374,42 @@ function TweakDataVR:init(tweak_data)
 							}
 						}
 					}
+				}
+			}
+		},
+		perry = {
+			start = {
+				{
+					sound = "wp_perry_reload_mag_out",
+					time = 0
+				},
+				{
+					drop_mag = true,
+					time = 0.05,
+					visible = false,
+					pos = Vector3(0, 5, -20),
+					rot = Rotation(0, 30, 0)
+				}
+			},
+			finish = {
+				{
+					sound = "wp_perry_reload_mag_in",
+					time = 0,
+					visible = true,
+					pos = Vector3(0, 0, -20)
+				},
+				{
+					time = 0.1,
+					pos = Vector3(0, 0, -4.5)
+				},
+				{
+					time = 0.56,
+					pos = Vector3(0, 0, -4)
+				},
+				{
+					sound = "wp_perry_reload_push_bolt",
+					time = 0.62,
+					pos = Vector3()
 				}
 			}
 		},
@@ -11284,7 +11328,7 @@ function TweakDataVR:init(tweak_data)
 	}
 end
 
--- Lines 6502-6613
+-- Lines 6527-6638
 function TweakDataVR:init_specializations(tweak_data)
 	local addon_indices = {
 		"health",
@@ -11505,7 +11549,7 @@ function TweakDataVR:init_specializations(tweak_data)
 	end
 end
 
--- Lines 6617-6677
+-- Lines 6642-6702
 function TweakDataVR:init_skills(tweak_data)
 	self.post_warp = {}
 	self.post_warp.min = 1
@@ -11585,7 +11629,7 @@ function TweakDataVR:init_skills(tweak_data)
 	}
 end
 
--- Lines 6680-6692
+-- Lines 6705-6717
 function TweakDataVR:is_locked(category, id, ...)
 	local locked = self.locked[category] and self.locked[category][id]
 
@@ -11606,7 +11650,7 @@ function TweakDataVR:is_locked(category, id, ...)
 	return locked
 end
 
--- Lines 6694-6720
+-- Lines 6719-6745
 function TweakDataVR:get_offset_by_id(id, ...)
 	if id == "magazine" then
 		return self:_get_magazine_offsets_by_id(...)
@@ -11627,14 +11671,14 @@ function TweakDataVR:get_offset_by_id(id, ...)
 	return {}
 end
 
--- Lines 6722-6726
+-- Lines 6747-6751
 local function combine_offset(offset, new)
 	for key, value in pairs(new) do
 		offset[key] = offset[key] or value
 	end
 end
 
--- Lines 6728-6740
+-- Lines 6753-6765
 function TweakDataVR:_get_melee_offset_by_id(id)
 	local offset = {}
 	local tweak = tweak_data.blackmarket.melee_weapons[id]
@@ -11652,7 +11696,7 @@ function TweakDataVR:_get_melee_offset_by_id(id)
 	return offset
 end
 
--- Lines 6742-6750
+-- Lines 6767-6775
 function TweakDataVR:_get_weapon_offset_by_id(id)
 	local offset = {}
 
@@ -11665,7 +11709,7 @@ function TweakDataVR:_get_weapon_offset_by_id(id)
 	return offset
 end
 
--- Lines 6752-6756
+-- Lines 6777-6781
 function TweakDataVR:_get_mask_offsets_by_id(id)
 	local offset = {}
 
@@ -11674,7 +11718,7 @@ function TweakDataVR:_get_mask_offsets_by_id(id)
 	return offset
 end
 
--- Lines 6758-6766
+-- Lines 6783-6791
 function TweakDataVR:_get_throwable_offsets_by_id(id)
 	local offset = {}
 
@@ -11689,7 +11733,7 @@ function TweakDataVR:_get_throwable_offsets_by_id(id)
 	return offset
 end
 
--- Lines 6768-6775
+-- Lines 6793-6800
 function TweakDataVR:_get_magazine_offsets_by_id(id)
 	local offset = {}
 
@@ -11702,7 +11746,7 @@ function TweakDataVR:_get_magazine_offsets_by_id(id)
 	return offset
 end
 
--- Lines 6777-6784
+-- Lines 6802-6809
 function TweakDataVR:_get_bow_offsets_by_id(id)
 	local offset = {}
 

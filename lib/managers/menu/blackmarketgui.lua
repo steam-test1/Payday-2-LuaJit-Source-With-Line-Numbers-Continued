@@ -7010,7 +7010,7 @@ function BlackMarketGui:key_press(o, k)
 	end
 end
 
--- Lines 5155-6799
+-- Lines 5155-6802
 function BlackMarketGui:update_info_text()
 	local slot_data = self._slot_data
 	local tab_data = self._tabs[self._selected]._data
@@ -7179,6 +7179,8 @@ function BlackMarketGui:update_info_text()
 
 			if slot_data.last_weapon then
 				updated_texts[UTS_WARN].text = updated_texts[UTS_WARN].text .. managers.localization:to_upper_text("bm_menu_last_weapon_warning") .. "\n"
+			elseif slot_data.invalid_unusable_locked then
+				update_info_text_invalid_unusable()
 			end
 
 			if slot_data.global_value and slot_data.global_value ~= "normal" then
@@ -7653,16 +7655,22 @@ function BlackMarketGui:update_info_text()
 			end
 
 			if mask_id and mask_id ~= "empty" then
-				local desc_id = tweak_data.blackmarket.masks[mask_id].desc_id
+				if slot_data.invalid_unusable_locked then
+					update_info_text_invalid_unusable()
+				else
+					local tweak_data_masks = tweak_data.blackmarket.masks
+					local mask_tweak = tweak_data_masks[mask_id] or tweak_data_masks.dallas
+					local desc_id = mask_tweak.desc_id
 
-				updated_texts[UTS_SELECTED].text = desc_id and managers.localization:text(desc_id) or Application:production_build() and "Add ##desc_id## to ##" .. mask_id .. "## in tweak_data.blackmarket.masks" or ""
+					updated_texts[UTS_SELECTED].text = desc_id and managers.localization:text(desc_id) or Application:production_build() and "Add ##desc_id## to ##" .. mask_id .. "## in tweak_data.blackmarket.masks" or ""
 
-				if slot_data.global_value and slot_data.global_value ~= "normal" then
-					local gvalue_tweak = tweak_data.lootdrop.global_values[slot_data.global_value]
+					if slot_data.global_value and slot_data.global_value ~= "normal" then
+						local gvalue_tweak = tweak_data.lootdrop.global_values[slot_data.global_value]
 
-					if gvalue_tweak.desc_id then
-						updated_texts[UTS_SELECTED].text = updated_texts[UTS_SELECTED].text .. "\n##" .. managers.localization:to_upper_text(gvalue_tweak.desc_id) .. "##"
-						updated_texts[UTS_SELECTED].resource_color = gvalue_tweak.color
+						if gvalue_tweak.desc_id then
+							updated_texts[UTS_SELECTED].text = updated_texts[UTS_SELECTED].text .. "\n##" .. managers.localization:to_upper_text(gvalue_tweak.desc_id) .. "##"
+							updated_texts[UTS_SELECTED].resource_color = gvalue_tweak.color
+						end
 					end
 				end
 			end
@@ -7845,7 +7853,7 @@ function BlackMarketGui:update_info_text()
 
 		local weapon_id = managers.weapon_factory:get_factory_id_by_weapon_id(prev_data.name)
 
-		-- Lines 6054-6109
+		-- Lines 6057-6112
 		local function get_forbids(weapon_id, part_id)
 			local weapon_data = tweak_data.weapon.factory[weapon_id]
 
@@ -8563,7 +8571,7 @@ function BlackMarketGui:update_info_text()
 	end
 end
 
--- Lines 6801-6856
+-- Lines 6804-6859
 function BlackMarketGui.create_safe_content_text(safe_entry)
 	local safe_td = tweak_data.economy.safes[safe_entry]
 
@@ -8592,7 +8600,7 @@ function BlackMarketGui.create_safe_content_text(safe_entry)
 
 	local x_td, y_td, xr_td, yr_td
 
-	-- Lines 6826-6837
+	-- Lines 6829-6840
 	local function sort_func(x, y)
 		x_td = (tweak_data.economy[x.category] or tweak_data.blackmarket[x.category])[x.entry]
 		y_td = (tweak_data.economy[y.category] or tweak_data.blackmarket[y.category])[y.entry]
@@ -8629,7 +8637,7 @@ function BlackMarketGui.create_safe_content_text(safe_entry)
 	return text, color_ranges
 end
 
--- Lines 6858-6873
+-- Lines 6861-6876
 function BlackMarketGui:animate_text_bounce(bounce_panel)
 	local dt = 0
 	local bounce_dir_up = true
@@ -8647,7 +8655,7 @@ function BlackMarketGui:animate_text_bounce(bounce_panel)
 	end
 end
 
--- Lines 6876-6935
+-- Lines 6879-6938
 function BlackMarketGui:set_info_text(id, new_string, resource_color)
 	local info_text = self._info_texts[id]
 	local text = new_string
@@ -8711,7 +8719,7 @@ function BlackMarketGui:set_info_text(id, new_string, resource_color)
 	end
 end
 
--- Lines 6937-6949
+-- Lines 6940-6952
 function BlackMarketGui:_round_everything()
 	if alive(self._panel) then
 		for i, d in ipairs(self._panel:children()) do
@@ -8726,7 +8734,7 @@ function BlackMarketGui:_round_everything()
 	end
 end
 
--- Lines 6951-6960
+-- Lines 6954-6963
 function BlackMarketGui:_rec_round_object(object)
 	local x, y, w, h = object:shape()
 
@@ -8739,7 +8747,7 @@ function BlackMarketGui:_rec_round_object(object)
 	end
 end
 
--- Lines 6962-7328
+-- Lines 6965-7331
 function BlackMarketGui:mouse_moved(o, x, y)
 	if managers.menu_scene and managers.menu_scene:input_focus() then
 		return false
@@ -9149,7 +9157,7 @@ function BlackMarketGui:mouse_moved(o, x, y)
 	return used, pointer
 end
 
--- Lines 7330-7616
+-- Lines 7333-7619
 function BlackMarketGui:mouse_pressed(button, x, y)
 	if alive(self._context_panel) and not self._context_panel:inside(x, y) then
 		self:destroy_context_menu()
@@ -9443,7 +9451,7 @@ function BlackMarketGui:mouse_pressed(button, x, y)
 	end
 end
 
--- Lines 7618-7645
+-- Lines 7621-7648
 function BlackMarketGui:mouse_released(button, x, y)
 	if not self._enabled then
 		return
@@ -9473,7 +9481,7 @@ function BlackMarketGui:mouse_released(button, x, y)
 	end
 end
 
--- Lines 7647-7666
+-- Lines 7650-7669
 function BlackMarketGui:mouse_clicked(o, button, x, y)
 	if not self._enabled then
 		return
@@ -9492,7 +9500,7 @@ function BlackMarketGui:mouse_clicked(o, button, x, y)
 	self._mouse_click[self._mouse_click_index].selected_slot = self._selected_slot
 end
 
--- Lines 7668-7723
+-- Lines 7671-7726
 function BlackMarketGui:mouse_double_click(o, button, x, y)
 	if not self._enabled then
 		return
@@ -9523,7 +9531,7 @@ function BlackMarketGui:mouse_double_click(o, button, x, y)
 	end
 end
 
--- Lines 7725-7763
+-- Lines 7728-7766
 function BlackMarketGui:update(t, dt)
 	if self._input_wait_t then
 		self._input_wait_t = self._input_wait_t - dt
@@ -9567,7 +9575,7 @@ function BlackMarketGui:update(t, dt)
 	end
 end
 
--- Lines 7765-7820
+-- Lines 7768-7823
 function BlackMarketGui:press_first_btn(button)
 	local first_btn_callback
 	local first_btn_prio = 999
@@ -9613,7 +9621,7 @@ function BlackMarketGui:press_first_btn(button)
 	return false
 end
 
--- Lines 7822-7880
+-- Lines 7825-7883
 function BlackMarketGui:press_second_btn(button)
 	local second_btn_callback
 	local second_btn_prio = 999
@@ -9661,7 +9669,7 @@ function BlackMarketGui:press_second_btn(button)
 	return false
 end
 
--- Lines 7882-7954
+-- Lines 7885-7957
 function BlackMarketGui:set_selected_tab(tab, no_sound)
 	local selected_slot
 
@@ -9752,7 +9760,7 @@ function BlackMarketGui:set_selected_tab(tab, no_sound)
 	end
 end
 
--- Lines 7956-8002
+-- Lines 7959-8005
 function BlackMarketGui:set_tab_positions()
 	local first_x = self._tab_scroll_table[1]:left()
 	local diff_x = self._tab_scroll_table[self._selected]:left()
@@ -9810,7 +9818,7 @@ function BlackMarketGui:set_tab_positions()
 	end
 end
 
--- Lines 8004-8039
+-- Lines 8007-8042
 function BlackMarketGui:on_slot_selected(selected_slot)
 	if selected_slot then
 		local x, y = self._tabs[self._selected]:selected_slot_center()
@@ -9852,7 +9860,7 @@ function BlackMarketGui:on_slot_selected(selected_slot)
 	end
 end
 
--- Lines 8041-8071
+-- Lines 8044-8074
 function BlackMarketGui:move(mx, my)
 	if not self._tabs[self._selected] then
 		return
@@ -9887,7 +9895,7 @@ function BlackMarketGui:move(mx, my)
 	end
 end
 
--- Lines 8073-8089
+-- Lines 8076-8092
 function BlackMarketGui:move_up()
 	if not self._enabled then
 		return
@@ -9908,7 +9916,7 @@ function BlackMarketGui:move_up()
 	self:move(0, -1)
 end
 
--- Lines 8091-8107
+-- Lines 8094-8110
 function BlackMarketGui:move_down()
 	if not self._enabled then
 		return
@@ -9929,7 +9937,7 @@ function BlackMarketGui:move_down()
 	self:move(0, 1)
 end
 
--- Lines 8109-8125
+-- Lines 8112-8128
 function BlackMarketGui:move_left()
 	if not self._enabled then
 		return
@@ -9950,7 +9958,7 @@ function BlackMarketGui:move_left()
 	self:move(-1, 0)
 end
 
--- Lines 8127-8143
+-- Lines 8130-8146
 function BlackMarketGui:move_right()
 	if not self._enabled then
 		return
@@ -9971,7 +9979,7 @@ function BlackMarketGui:move_right()
 	self:move(1, 0)
 end
 
--- Lines 8145-8166
+-- Lines 8148-8169
 function BlackMarketGui:next_page(no_sound)
 	if not self._enabled then
 		return
@@ -9997,7 +10005,7 @@ function BlackMarketGui:next_page(no_sound)
 	end
 end
 
--- Lines 8168-8189
+-- Lines 8171-8192
 function BlackMarketGui:previous_page(no_sound)
 	if not self._enabled then
 		return
@@ -10023,7 +10031,7 @@ function BlackMarketGui:previous_page(no_sound)
 	end
 end
 
--- Lines 8191-8205
+-- Lines 8194-8208
 function BlackMarketGui:press_pc_button(button)
 	if not self._enabled then
 		return
@@ -10043,7 +10051,7 @@ function BlackMarketGui:press_pc_button(button)
 	return false
 end
 
--- Lines 8207-8237
+-- Lines 8210-8240
 function BlackMarketGui:press_button(button)
 	if not self._enabled then
 		return
@@ -10075,11 +10083,11 @@ function BlackMarketGui:press_button(button)
 	return false
 end
 
--- Lines 8239-8254
+-- Lines 8242-8257
 function BlackMarketGui:flash()
 	local box = self._select_rect_box
 
-	-- Lines 8242-8250
+	-- Lines 8245-8253
 	local function flash_anim(panel)
 		local b_color = Color.white
 		local s = 0
@@ -10096,7 +10104,7 @@ function BlackMarketGui:flash()
 	self._select_rect:animate(flash_anim)
 end
 
--- Lines 8256-8296
+-- Lines 8259-8299
 function BlackMarketGui:confirm_pressed()
 	if not self._enabled then
 		return
@@ -10138,7 +10146,7 @@ function BlackMarketGui:confirm_pressed()
 	end
 end
 
--- Lines 8298-8381
+-- Lines 8301-8384
 function BlackMarketGui:special_btn_pressed(button)
 	if not self._enabled then
 		return
@@ -10231,7 +10239,7 @@ function BlackMarketGui:special_btn_pressed(button)
 	return self:press_pc_button(button)
 end
 
--- Lines 8383-8451
+-- Lines 8386-8454
 function BlackMarketGui:input_focus()
 	if self._one_frame_input_delay then
 		self._one_frame_input_delay = nil
@@ -10302,12 +10310,12 @@ function BlackMarketGui:input_focus()
 	return self._renaming_item and true or not self._no_input and self._enabled and (#self._data > -1 and 1 or true) or 2
 end
 
--- Lines 8453-8455
+-- Lines 8456-8458
 function BlackMarketGui:visible()
 	return self._visible
 end
 
--- Lines 8457-8521
+-- Lines 8460-8524
 function BlackMarketGui:show_btns(slot)
 	local data = slot._data
 	local btn_show_funcs = data.btn_show_funcs or {}
@@ -10382,8 +10390,12 @@ function BlackMarketGui:show_btns(slot)
 	self:_update_borders()
 end
 
--- Lines 8524-8594
+-- Lines 8527-8597
 function BlackMarketGui:get_lock_icon(data, default)
+	if data.invalid_unusable_locked then
+		return "guis/dlcs/bmk/textures/faulty_data_icon"
+	end
+
 	if _G.IS_VR and data.vr_locked then
 		return "units/pd2_dlc_vr/player/lock_vr"
 	end
@@ -10430,7 +10442,7 @@ function BlackMarketGui:get_lock_icon(data, default)
 	return default or "guis/textures/pd2/lock_level"
 end
 
--- Lines 8597-8639
+-- Lines 8600-8642
 function BlackMarketGui:get_lock_color(data, default)
 	local category = data.category
 	local global_value = data.global_value
@@ -10467,12 +10479,12 @@ function BlackMarketGui:get_lock_color(data, default)
 	return nil
 end
 
--- Lines 8641-8643
+-- Lines 8644-8646
 function BlackMarketGui.get_func_based(func_based)
 	return managers.blackmarket[func_based](managers.blackmarket)
 end
 
--- Lines 8650-8867
+-- Lines 8653-8870
 function BlackMarketGui:populate_weapon_category(category, data)
 	managers.blackmarket:clear_temporary()
 	managers.blackmarket:clear_preview_blueprint()
@@ -10733,17 +10745,17 @@ function BlackMarketGui:populate_weapon_category(category, data)
 	end
 end
 
--- Lines 8869-8871
+-- Lines 8872-8874
 function BlackMarketGui:populate_primaries(data)
 	self:populate_weapon_category("primaries", data)
 end
 
--- Lines 8873-8875
+-- Lines 8876-8878
 function BlackMarketGui:populate_secondaries(data)
 	self:populate_weapon_category("secondaries", data)
 end
 
--- Lines 8877-9003
+-- Lines 8880-9006
 function BlackMarketGui:populate_characters(data)
 	local new_data = {}
 	local max_items = self:calc_max_items(math.max(#data, CriminalsManager.get_num_characters()), data.override_slots)
@@ -10854,7 +10866,7 @@ function BlackMarketGui:populate_characters(data)
 	end
 end
 
--- Lines 9005-9137
+-- Lines 9008-9140
 function BlackMarketGui:populate_preferred_character_options(panel)
 	local list = managers.blackmarket:get_preferred_characters_list()
 	local data = {}
@@ -11036,7 +11048,7 @@ function BlackMarketGui:populate_preferred_character_options(panel)
 	return data
 end
 
--- Lines 9139-9257
+-- Lines 9142-9260
 function BlackMarketGui:populate_grenades(data)
 	local new_data = {}
 	local sort_data = managers.blackmarket:get_sorted_grenades()
@@ -11157,7 +11169,7 @@ function BlackMarketGui:populate_grenades(data)
 	end
 end
 
--- Lines 9259-9407
+-- Lines 9262-9410
 function BlackMarketGui:populate_melee_weapons(data)
 	local new_data = {}
 	local sort_data = {}
@@ -11321,7 +11333,7 @@ function BlackMarketGui:populate_melee_weapons(data)
 	end
 end
 
--- Lines 9409-9530
+-- Lines 9412-9533
 function BlackMarketGui:populate_deployables(data)
 	local new_data = {}
 	local sort_data = managers.blackmarket:get_sorted_deployables()
@@ -11441,12 +11453,12 @@ function BlackMarketGui:populate_deployables(data)
 	end
 end
 
--- Lines 9532-9534
+-- Lines 9535-9537
 function BlackMarketGui:populate_masks(data)
 	Application:stack_dump_error("[Deprecated] Remove me from whatever is using me!")
 end
 
--- Lines 9536-9604
+-- Lines 9539-9607
 function BlackMarketGui:populate_armors(data)
 	local new_data = {}
 	local sort_data, armor_level_data = managers.blackmarket:get_sorted_armors()
@@ -11521,7 +11533,7 @@ function BlackMarketGui:populate_armors(data)
 	end
 end
 
--- Lines 9607-9732
+-- Lines 9610-9735
 function BlackMarketGui:populate_armor_skins(data)
 	local new_data = {}
 	local sort_data = {}
@@ -11651,7 +11663,7 @@ function BlackMarketGui:populate_armor_skins(data)
 	end
 end
 
--- Lines 9736-9948
+-- Lines 9739-9951
 function BlackMarketGui:populate_player_styles(data)
 	for i = 1, #data do
 		data[i] = nil
@@ -11690,7 +11702,7 @@ function BlackMarketGui:populate_player_styles(data)
 
 	local x_data, y_data
 
-	-- Lines 9780-9795
+	-- Lines 9783-9798
 	local function sort_func(x, y)
 		x_data = sort_table[x]
 		y_data = sort_table[y]
@@ -11830,7 +11842,7 @@ function BlackMarketGui:populate_player_styles(data)
 	end
 end
 
--- Lines 9950-10076
+-- Lines 9953-10079
 function BlackMarketGui:populate_suit_variations(data)
 	for i = 1, #data do
 		data[i] = nil
@@ -11937,14 +11949,14 @@ function BlackMarketGui:populate_suit_variations(data)
 	end
 end
 
--- Lines 10078-10082
+-- Lines 10081-10085
 function BlackMarketGui:equip_player_style_callback(data)
 	managers.blackmarket:set_equipped_player_style(data.name)
 	managers.blackmarket:release_preloaded_category("player_style")
 	self:reload()
 end
 
--- Lines 10084-10089
+-- Lines 10087-10092
 function BlackMarketGui:equip_suit_variation_callback(data)
 	local player_style = self._data.prev_node_data.name
 	local material_variation = data.name
@@ -11953,9 +11965,9 @@ function BlackMarketGui:equip_suit_variation_callback(data)
 	self:reload()
 end
 
--- Lines 10091-10120
+-- Lines 10094-10123
 function BlackMarketGui:customize_player_style_callback(data)
-	-- Lines 10092-10115
+	-- Lines 10095-10118
 	local function open_node_clbk()
 		local new_node_data = {}
 
@@ -11989,12 +12001,12 @@ function BlackMarketGui:customize_player_style_callback(data)
 	self:_preview_player_style(player_style, material_variation, open_node_clbk)
 end
 
--- Lines 10123-10125
+-- Lines 10126-10128
 function BlackMarketGui:_preview_player_style(player_style, material_variation, done_clbk)
 	managers.blackmarket:view_player_style(player_style, material_variation, done_clbk)
 end
 
--- Lines 10127-10132
+-- Lines 10130-10135
 function BlackMarketGui:preview_player_style_callback(data)
 	local player_style = data.name
 	local material_variation = managers.blackmarket:get_suit_variation(player_style)
@@ -12002,7 +12014,7 @@ function BlackMarketGui:preview_player_style_callback(data)
 	self:_preview_player_style(player_style, material_variation, callback(self, self, "reload"))
 end
 
--- Lines 10134-10139
+-- Lines 10137-10142
 function BlackMarketGui:preview_suit_variation_callback(data)
 	local player_style = self._data.prev_node_data.name
 	local material_variation = data.name
@@ -12010,7 +12022,7 @@ function BlackMarketGui:preview_suit_variation_callback(data)
 	self:_preview_player_style(player_style, material_variation, callback(self, self, "reload"))
 end
 
--- Lines 10143-10329
+-- Lines 10146-10332
 function BlackMarketGui:populate_gloves(data)
 	for i = 1, #data do
 		data[i] = nil
@@ -12049,7 +12061,7 @@ function BlackMarketGui:populate_gloves(data)
 
 	local x_data, y_data
 
-	-- Lines 10184-10199
+	-- Lines 10187-10202
 	local function sort_func(x, y)
 		x_data = sort_table[x]
 		y_data = sort_table[y]
@@ -12168,24 +12180,24 @@ function BlackMarketGui:populate_gloves(data)
 	end
 end
 
--- Lines 10331-10335
+-- Lines 10334-10338
 function BlackMarketGui:equip_gloves_callback(data)
 	managers.blackmarket:set_equipped_glove_id(data.name)
 	managers.blackmarket:release_preloaded_category("gloves")
 	self:reload()
 end
 
--- Lines 10337-10339
+-- Lines 10340-10342
 function BlackMarketGui:_preview_gloves(glove_id, done_clbk)
 	managers.blackmarket:view_gloves(glove_id, done_clbk)
 end
 
--- Lines 10340-10342
+-- Lines 10343-10345
 function BlackMarketGui:preview_gloves_callback(data)
 	self:_preview_gloves(data.name, callback(self, self, "reload"))
 end
 
--- Lines 10345-10778
+-- Lines 10348-10782
 function BlackMarketGui:populate_masks_new(data)
 	local new_data = {}
 	local crafted_category = managers.blackmarket:get_crafted_category("masks") or {}
@@ -12221,10 +12233,21 @@ function BlackMarketGui:populate_masks_new(data)
 			new_data.custom_name_text_right = crafted.modded and -55 or -20
 			new_data.custom_name_text_width = crafted.modded and 0.6
 
-			do
-				local guis_mask_id = crafted.mask_id
+			if crafted.invalid_unusable then
+				self:_setup_new_data_with_invalid_unusable(crafted, data, new_data)
 
-				mask_tweak = tweak_data.blackmarket.masks[guis_mask_id]
+				if index ~= 1 then
+					if managers.money:get_mask_sell_value(new_data.name, new_data.global_value) > 0 then
+						table.insert(new_data, "m_sell")
+					else
+						table.insert(new_data, "m_remove")
+					end
+				end
+			else
+				local guis_mask_id = crafted.mask_id
+				local tweak_data_masks = tweak_data.blackmarket.masks
+
+				mask_tweak = tweak_data_masks[guis_mask_id] or tweak_data_masks.dallas
 				new_data.name_localized = managers.blackmarket:get_mask_name_by_category_slot("masks", index)
 				new_data.raw_name_localized = managers.localization:text(mask_tweak.name_id)
 				new_data.dlc = mask_tweak.dlc or managers.dlc:global_value_to_dlc(new_data.global_value)
@@ -12569,7 +12592,47 @@ function BlackMarketGui:populate_masks_new(data)
 	end
 end
 
--- Lines 10837-11285
+-- Lines 10790-10837
+function BlackMarketGui:_setup_new_data_with_invalid_unusable(crafted, data, new_data)
+	new_data.invalid_unusable_locked = crafted.invalid_unusable
+
+	local bitmap_texture_id = new_data.category == "masks" and "1x1" or "2x1"
+
+	new_data.bitmap_texture = "guis/dlcs/bmk/textures/pd2/blackmarket/icons/blackmarket_invalid_" .. bitmap_texture_id
+	new_data.bg_texture = nil
+	new_data.unlocked = true
+	new_data.lock_text_id = ""
+	new_data.lock_texture = self:get_lock_icon(new_data)
+	new_data.lock_shape = {
+		h = 32,
+		w = 32,
+		x = 0,
+		y = -32
+	}
+	new_data.custom_name_text = managers.blackmarket:get_crafted_custom_name(new_data.category, new_data.slot, true)
+
+	local unusable_weapon_string_id = managers.localization:to_upper_text("bm_invalid_unusable_kit")
+
+	new_data.mid_text = {}
+	new_data.mid_text.noselected_text = unusable_weapon_string_id
+	new_data.mid_text.noselected_color = tweak_data.screen_colors.important_1
+	new_data.mid_text.selected_text = unusable_weapon_string_id
+	new_data.mid_text.selected_color = tweak_data.screen_colors.important_1
+
+	if not new_data.name_localized or new_data.name_localized == "" then
+		new_data.name_localized = managers.localization:to_upper_text("bm_invalid_unusable_kit")
+	end
+
+	if not new_data.raw_name_localized or new_data.raw_name_localized == "" then
+		new_data.raw_name_localized = managers.localization:to_upper_text("bm_invalid_unusable_kit")
+	end
+
+	if managers.blackmarket:new_invalid_unusable_crafted_item() then
+		managers.features:announce_feature("blackmarket_invalid_unusable_new")
+	end
+end
+
+-- Lines 10841-11289
 function BlackMarketGui:populate_weapon_category_new(data)
 	managers.blackmarket:clear_temporary()
 	managers.blackmarket:clear_preview_blueprint()
@@ -12628,131 +12691,136 @@ function BlackMarketGui:populate_weapon_category_new(data)
 			new_data.price = managers.money:get_weapon_slot_sell_value(category, index)
 			new_data.ignore_slot = data.equip_weapon_cosmetics and data.equip_weapon_cosmetics.weapon_id ~= crafted.weapon_id
 			new_data.custom_name_text = not new_data.ignore_slot and managers.blackmarket:get_crafted_custom_name(category, index, true)
-			unlocked, part_dlc_lock = managers.blackmarket:weapon_unlocked_by_crafted(category, new_data.slot)
-			new_data.unlocked = unlocked
-			new_data.level = managers.blackmarket:weapon_level(crafted.weapon_id)
-			new_data.equipped = crafted.equipped
-			new_data.skill_based = crafted_weapon_data and crafted_weapon_data.skill_based
-			new_data.skill_name = new_data.skill_based and "bm_menu_skill_locked_" .. new_data.name
-			new_data.func_based = crafted_weapon_data and crafted_weapon_data.func_based
 
-			local bitmap_texture, bg_texture = managers.blackmarket:get_weapon_icon_path(crafted.weapon_id, crafted.cosmetics)
+			if crafted.invalid_unusable then
+				self:_setup_new_data_with_invalid_unusable(crafted, data, new_data)
+			else
+				unlocked, part_dlc_lock = managers.blackmarket:weapon_unlocked_by_crafted(category, new_data.slot)
+				new_data.unlocked = unlocked
+				new_data.level = managers.blackmarket:weapon_level(crafted.weapon_id)
+				new_data.equipped = crafted.equipped
+				new_data.skill_based = crafted_weapon_data and crafted_weapon_data.skill_based
+				new_data.skill_name = new_data.skill_based and "bm_menu_skill_locked_" .. new_data.name
+				new_data.func_based = crafted_weapon_data and crafted_weapon_data.func_based
 
-			new_data.bitmap_texture = bitmap_texture
-			new_data.bg_texture = bg_texture
-			new_data.customize_locked = crafted.customize_locked
-			new_data.locked_name = crafted.locked_name
-			new_data.name_color = new_data.locked_name and crafted.cosmetics and tweak_data.economy.rarities[tweak_data.blackmarket.weapon_skins[crafted.cosmetics.id].rarity or "common"].color
-			new_data.stream = true
-			new_data.comparision_data = not new_data.ignore_slot and managers.blackmarket:get_weapon_stats(category, index)
+				local bitmap_texture, bg_texture = managers.blackmarket:get_weapon_icon_path(crafted.weapon_id, crafted.cosmetics)
 
-			if _G.IS_VR then
-				local vr_is_locked = tweak_data.vr:is_locked("weapons", crafted.weapon_id)
+				new_data.bitmap_texture = bitmap_texture
+				new_data.bg_texture = bg_texture
+				new_data.customize_locked = crafted.customize_locked
+				new_data.locked_name = crafted.locked_name
+				new_data.name_color = new_data.locked_name and crafted.cosmetics and tweak_data.economy.rarities[tweak_data.blackmarket.weapon_skins[crafted.cosmetics.id].rarity or "common"].color
+				new_data.stream = true
+				new_data.comparision_data = not new_data.ignore_slot and managers.blackmarket:get_weapon_stats(category, index)
 
-				new_data.vr_locked = vr_is_locked
-				new_data.unlocked = new_data.unlocked and not vr_is_locked
-			end
+				if _G.IS_VR then
+					local vr_is_locked = tweak_data.vr:is_locked("weapons", crafted.weapon_id)
 
-			new_data.global_value = tweak_data.weapon[new_data.name] and tweak_data.weapon[new_data.name].global_value or "normal"
-			new_data.dlc = tweak_data.weapon[crafted.weapon_id] and tweak_data.weapon[crafted.weapon_id].dlc or managers.dlc:global_value_to_dlc(new_data.global_value)
-			new_data.unlock_dlc = tweak_data.weapon[crafted.weapon_id] and tweak_data.weapon[crafted.weapon_id].unlock_dlc or new_data.dlc
-			dlc_global_value = managers.dlc:dlc_to_global_value(new_data.unlock_dlc)
-			locked_global_value = part_dlc_lock or dlc_global_value or "normal"
-			dlc_unlock_id = tweak_data.lootdrop.global_values[locked_global_value] and tweak_data.lootdrop.global_values[locked_global_value].unlock_id or part_dlc_lock or nil
-			hide_unavailable = managers.dlc:should_hide_unavailable(new_data.dlc)
-			new_data.dlc_locked = hide_unavailable and managers.dlc:get_unavailable_id(new_data.global_value) or dlc_unlock_id
-			new_data.holding = currently_holding and hold_crafted_item.slot == index
-			new_data.part_dlc_lock = part_dlc_lock
-			new_data.lock_texture = new_data.part_dlc_lock and "guis/textures/pd2/lock_incompatible" or new_data.ignore_slot or self:get_lock_icon(new_data)
+					new_data.vr_locked = vr_is_locked
+					new_data.unlocked = new_data.unlocked and not vr_is_locked
+				end
 
-			if data.equip_weapon_cosmetics then
-				new_data.equipped_slot = new_data.slot
-				new_data.equipped_name = new_data.name
-			end
+				new_data.global_value = tweak_data.weapon[new_data.name] and tweak_data.weapon[new_data.name].global_value or "normal"
+				new_data.dlc = tweak_data.weapon[crafted.weapon_id] and tweak_data.weapon[crafted.weapon_id].dlc or managers.dlc:global_value_to_dlc(new_data.global_value)
+				new_data.unlock_dlc = tweak_data.weapon[crafted.weapon_id] and tweak_data.weapon[crafted.weapon_id].unlock_dlc or new_data.dlc
+				dlc_global_value = managers.dlc:dlc_to_global_value(new_data.unlock_dlc)
+				locked_global_value = part_dlc_lock or dlc_global_value or "normal"
+				dlc_unlock_id = tweak_data.lootdrop.global_values[locked_global_value] and tweak_data.lootdrop.global_values[locked_global_value].unlock_id or part_dlc_lock or nil
+				hide_unavailable = managers.dlc:should_hide_unavailable(new_data.dlc)
+				new_data.dlc_locked = hide_unavailable and managers.dlc:get_unavailable_id(new_data.global_value) or dlc_unlock_id
+				new_data.holding = currently_holding and hold_crafted_item.slot == index
+				new_data.part_dlc_lock = part_dlc_lock
+				new_data.lock_texture = new_data.part_dlc_lock and "guis/textures/pd2/lock_incompatible" or new_data.ignore_slot or self:get_lock_icon(new_data)
 
-			local icon_list = managers.menu_component:create_weapon_mod_icon_list(crafted.weapon_id, category, crafted.factory_id, index)
-			local icon_index = 1
-			local new_parts = {}
+				if data.equip_weapon_cosmetics then
+					new_data.equipped_slot = new_data.slot
+					new_data.equipped_name = new_data.name
+				end
 
-			for _, part in pairs(managers.blackmarket:get_weapon_new_part_drops(crafted.factory_id) or {}) do
-				local type = tweak_data.weapon.factory.parts[part].type
+				local icon_list = managers.menu_component:create_weapon_mod_icon_list(crafted.weapon_id, category, crafted.factory_id, index)
+				local icon_index = 1
+				local new_parts = {}
 
-				new_parts[type] = true
-			end
+				for _, part in pairs(managers.blackmarket:get_weapon_new_part_drops(crafted.factory_id) or {}) do
+					local type = tweak_data.weapon.factory.parts[part].type
 
-			if table.size(new_parts) > 0 then
-				new_data.new_drop_data = {}
-			end
+					new_parts[type] = true
+				end
 
-			local override_color = Color.white
+				if table.size(new_parts) > 0 then
+					new_data.new_drop_data = {}
+				end
 
-			new_data.search_rect = self:get_global_value_search(new_data)
-			new_data.bitmap_color = override_color
-			new_data.mini_icons = {}
+				local override_color = Color.white
 
-			if not new_data.ignore_slot and icon_list then
-				for _, icon in ipairs(icon_list) do
-					table.insert(new_data.mini_icons, {
-						h = 16,
-						layer = 1,
-						stream = false,
-						w = 16,
-						color = override_color,
-						texture = icon.texture,
-						right = (icon_index - 1) % 11 * 18,
-						bottom = math.floor((icon_index - 1) / 11) * 25,
-						alpha = icon.equipped and 1 or 0.25
-					})
+				new_data.search_rect = self:get_global_value_search(new_data)
+				new_data.bitmap_color = override_color
+				new_data.mini_icons = {}
 
-					if new_parts[icon.type] then
+				if not new_data.ignore_slot and icon_list then
+					for _, icon in ipairs(icon_list) do
 						table.insert(new_data.mini_icons, {
-							alpha = 1,
-							h = 8,
+							h = 16,
 							layer = 1,
 							stream = false,
-							texture = "guis/textures/pd2/blackmarket/inv_mod_new",
 							w = 16,
 							color = override_color,
+							texture = icon.texture,
 							right = (icon_index - 1) % 11 * 18,
-							bottom = math.floor((icon_index - 1) / 11) * 25 + 16
+							bottom = math.floor((icon_index - 1) / 11) * 25,
+							alpha = icon.equipped and 1 or 0.25
 						})
+
+						if new_parts[icon.type] then
+							table.insert(new_data.mini_icons, {
+								alpha = 1,
+								h = 8,
+								layer = 1,
+								stream = false,
+								texture = "guis/textures/pd2/blackmarket/inv_mod_new",
+								w = 16,
+								color = override_color,
+								right = (icon_index - 1) % 11 * 18,
+								bottom = math.floor((icon_index - 1) / 11) * 25 + 16
+							})
+						end
+
+						icon_index = icon_index + 1
+					end
+				end
+
+				new_data.hide_unselected_mini_icons = true
+				color_tweak = crafted.cosmetics and tweak_data.blackmarket.weapon_skins[crafted.cosmetics.id]
+
+				if color_tweak and color_tweak.is_a_color_skin then
+					guis_catalog = "guis/"
+					bundle_folder = color_tweak.texture_bundle_folder
+
+					if bundle_folder then
+						guis_catalog = guis_catalog .. "dlcs/" .. tostring(bundle_folder) .. "/"
 					end
 
-					icon_index = icon_index + 1
-				end
-			end
-
-			new_data.hide_unselected_mini_icons = true
-			color_tweak = crafted.cosmetics and tweak_data.blackmarket.weapon_skins[crafted.cosmetics.id]
-
-			if color_tweak and color_tweak.is_a_color_skin then
-				guis_catalog = "guis/"
-				bundle_folder = color_tweak.texture_bundle_folder
-
-				if bundle_folder then
-					guis_catalog = guis_catalog .. "dlcs/" .. tostring(bundle_folder) .. "/"
+					table.insert(new_data.mini_icons, {
+						h = 32,
+						layer = 0,
+						right = -16,
+						stream = true,
+						w = 64,
+						texture = guis_catalog .. "textures/pd2/blackmarket/icons/weapon_color/" .. crafted.cosmetics.id,
+						bottom = math.floor((#icon_list - 1) / 11) * 25 + 24
+					})
 				end
 
-				table.insert(new_data.mini_icons, {
-					h = 32,
-					layer = 0,
-					right = -16,
-					stream = true,
-					w = 64,
-					texture = guis_catalog .. "textures/pd2/blackmarket/icons/weapon_color/" .. crafted.cosmetics.id,
-					bottom = math.floor((#icon_list - 1) / 11) * 25 + 24
-				})
-			end
+				if not new_data.unlocked then
+					new_data.last_weapon = last_weapon
+				else
+					new_data.last_weapon = last_weapon or last_unlocked_weapon
+				end
 
-			if not new_data.unlocked then
-				new_data.last_weapon = last_weapon
-			else
-				new_data.last_weapon = last_weapon or last_unlocked_weapon
-			end
-
-			if new_data.equipped then
-				self._equipped_comparision_data = self._equipped_comparision_data or {}
-				self._equipped_comparision_data[category] = new_data.comparision_data
+				if new_data.equipped then
+					self._equipped_comparision_data = self._equipped_comparision_data or {}
+					self._equipped_comparision_data[category] = new_data.comparision_data
+				end
 			end
 
 			local active = true
@@ -12772,6 +12840,10 @@ function BlackMarketGui:populate_weapon_category_new(data)
 					end
 
 					table.insert(new_data, "i_stop_move")
+				elseif crafted.invalid_unusable then
+					if data.allow_sell ~= false and not new_data.last_weapon then
+						table.insert(new_data, "w_sell")
+					end
 				else
 					local has_mods = managers.weapon_factory:has_weapon_more_than_default_parts(crafted.factory_id)
 
@@ -12932,7 +13004,7 @@ function BlackMarketGui:populate_weapon_category_new(data)
 	end
 end
 
--- Lines 11287-11451
+-- Lines 11291-11455
 function BlackMarketGui:populate_melee_weapons_new(data)
 	local max_items = math.ceil(#data.on_create_data / (data.override_slots[1] or 3)) * (data.override_slots[1] or 3)
 	local new_data = {}
@@ -13093,7 +13165,7 @@ function BlackMarketGui:populate_melee_weapons_new(data)
 	end
 end
 
--- Lines 11453-11486
+-- Lines 11457-11490
 function BlackMarketGui:populate_mod_types(data)
 	local new_data = {}
 	local index = 1
@@ -13131,7 +13203,7 @@ function BlackMarketGui:populate_mod_types(data)
 	end
 end
 
--- Lines 11490-11621
+-- Lines 11494-11625
 local function make_cosmetic_data(data, cosmetic_id, unlocked, quality, bonus, equipped)
 	local crafted = managers.blackmarket:get_crafted_category(data.category)[data.prev_node_data and data.prev_node_data.slot]
 	local cosmetic_data = tweak_data.blackmarket.weapon_skins[cosmetic_id]
@@ -13240,7 +13312,7 @@ local function make_cosmetic_data(data, cosmetic_id, unlocked, quality, bonus, e
 	return new_data
 end
 
--- Lines 11624-11880
+-- Lines 11628-11884
 function BlackMarketGui:populate_weapon_cosmetics(data)
 	local cosmetics_instances = data.on_create_data.instances or {}
 	local all_cosmetics = data.on_create_data.cosmetics or {}
@@ -13417,7 +13489,7 @@ function BlackMarketGui:populate_weapon_cosmetics(data)
 	end
 end
 
--- Lines 11882-12544
+-- Lines 11886-12548
 function BlackMarketGui:populate_mods(data)
 	local new_data = {}
 	local default_mod = data.on_create_data.default_mod
@@ -13629,7 +13701,7 @@ function BlackMarketGui:populate_mods(data)
 				})
 			end
 
-			local show_stats = not new_data.conflict and new_data.unlocked and not new_data.dlc_locked and weapon_factory_tweak[new_data.name].type ~= "charm"
+			local show_stats = not new_data.conflict and new_data.unlocked and not new_data.dlc_locked and not new_data.invalid_unusable and weapon_factory_tweak[new_data.name].type ~= "charm"
 
 			if show_stats then
 				new_data.comparision_data = managers.blackmarket:get_weapon_stats_with_mod(new_data.category, new_data.slot, mod_name)
@@ -13748,7 +13820,7 @@ function BlackMarketGui:populate_mods(data)
 	local weapon_blueprint = managers.blackmarket:get_weapon_blueprint(data.prev_node_data.category, data.prev_node_data.slot) or {}
 	local equipped
 
-	-- Lines 12321-12517
+	-- Lines 12325-12521
 	local function update_equipped()
 		if equipped then
 			local equipped_data = data[equipped]
@@ -13907,7 +13979,7 @@ function BlackMarketGui:populate_mods(data)
 	update_equipped()
 end
 
--- Lines 12546-12556
+-- Lines 12550-12560
 function BlackMarketGui:set_equipped_comparision(data)
 	local category = data.category
 	local slot = data.slot
@@ -13916,7 +13988,7 @@ function BlackMarketGui:set_equipped_comparision(data)
 	self._equipped_comparision_data[category] = managers.blackmarket:get_weapon_stats(category, slot) or {}
 end
 
--- Lines 12558-12729
+-- Lines 12562-12733
 function BlackMarketGui:populate_buy_weapon(data)
 	managers.blackmarket:clear_temporary()
 	managers.blackmarket:clear_preview_blueprint()
@@ -14059,7 +14131,7 @@ function BlackMarketGui:populate_buy_weapon(data)
 	end
 end
 
--- Lines 12732-12770
+-- Lines 12736-12774
 function BlackMarketGui:populate_mask_global_value(data)
 	local new_data = {}
 
@@ -14103,7 +14175,7 @@ function BlackMarketGui:populate_mask_global_value(data)
 	end
 end
 
--- Lines 12773-12781
+-- Lines 12777-12785
 function BlackMarketGui:on_search_item(search_string)
 	if self._data then
 		local old_search = self._data.search_string
@@ -14116,7 +14188,7 @@ function BlackMarketGui:on_search_item(search_string)
 	end
 end
 
--- Lines 12784-12824
+-- Lines 12788-12828
 function BlackMarketGui:get_filtered_search_list(item_list, td, id_identifier)
 	if self._data.search_string then
 		local filtered_list = {}
@@ -14157,7 +14229,7 @@ function BlackMarketGui:get_filtered_search_list(item_list, td, id_identifier)
 	end
 end
 
--- Lines 12828-12847
+-- Lines 12832-12851
 function BlackMarketGui:get_global_value_search(item_data)
 	if not self._data.search_string or self._data.search_string == "" then
 		return
@@ -14178,7 +14250,7 @@ function BlackMarketGui:get_global_value_search(item_data)
 	end
 end
 
--- Lines 12850-13021
+-- Lines 12854-13025
 function BlackMarketGui:populate_buy_mask(data)
 	local new_data = {}
 	local mask_list = data.on_create_data
@@ -14339,7 +14411,7 @@ function BlackMarketGui:populate_buy_mask(data)
 	end
 end
 
--- Lines 13023-13175
+-- Lines 13027-13179
 function BlackMarketGui:populate_mask_mod_types(data)
 	local new_data = {}
 	local max_page = data.override_slots[1] * data.override_slots[2]
@@ -14496,7 +14568,7 @@ function BlackMarketGui:populate_mask_mod_types(data)
 	end
 end
 
--- Lines 13177-13367
+-- Lines 13181-13371
 function BlackMarketGui:populate_choose_mask_mod(data)
 	local new_data = {}
 	local index = 1
@@ -14662,7 +14734,7 @@ function BlackMarketGui:populate_choose_mask_mod(data)
 	end
 end
 
--- Lines 13370-13392
+-- Lines 13374-13396
 function BlackMarketGui:_cleanup_blackmarket()
 	local blackmarket_tweak_data = tweak_data.blackmarket
 	local blackmarket_inventory = Global.blackmarket_manager.inventory
@@ -14686,7 +14758,7 @@ function BlackMarketGui:_cleanup_blackmarket()
 	end
 end
 
--- Lines 13399-13506
+-- Lines 13403-13510
 function BlackMarketGui:create_steam_inventory(data)
 	local inventory_tradable = managers.blackmarket:get_inventory_tradable()
 	local inventory_categories = managers.blackmarket:get_inventory_tradable_by_category()
@@ -14794,7 +14866,7 @@ function BlackMarketGui:create_steam_inventory(data)
 	end
 end
 
--- Lines 13509-13525
+-- Lines 13513-13529
 function BlackMarketGui:_start_page_data()
 	local data = {
 		add_market_panel = true,
@@ -14812,7 +14884,7 @@ function BlackMarketGui:_start_page_data()
 	return data
 end
 
--- Lines 13528-13760
+-- Lines 13532-13764
 function BlackMarketGui:populate_inventory_tradable(data)
 	local inventory_tradable = managers.blackmarket:get_inventory_tradable()
 	local sort_func = tweak_data.gui:tradable_inventory_sort_func(Global.blackmarket_manager.tradable_inventory_sort)
@@ -15011,13 +15083,13 @@ function BlackMarketGui:populate_inventory_tradable(data)
 	end
 end
 
--- Lines 13763-13766
+-- Lines 13767-13770
 function BlackMarketGui:preview_weapon_mods_callback(data)
 	managers.blackmarket:craft_temporary(data.category, data.name, data.slot)
 	self:choose_weapon_mods_callback(data)
 end
 
--- Lines 13770-13989
+-- Lines 13774-13993
 function BlackMarketGui:choose_weapon_mods_callback(data)
 	local new_node_data = {}
 	local dropable_mods = managers.blackmarket:get_dropable_mods_by_weapon_id(data.name, {
@@ -15055,7 +15127,7 @@ function BlackMarketGui:choose_weapon_mods_callback(data)
 		local rtd = tweak_data.economy.rarities
 		local x_td, y_td, x_rar, y_rar, x_quality, y_quality, weapon_skin_id
 
-		-- Lines 13818-13841
+		-- Lines 13822-13845
 		local function sort_func_instances(x, y)
 			x_td = td[inventory_tradable[x].entry]
 			y_td = td[inventory_tradable[y].entry]
@@ -15080,7 +15152,7 @@ function BlackMarketGui:choose_weapon_mods_callback(data)
 			return y < x
 		end
 
-		-- Lines 13843-13855
+		-- Lines 13847-13859
 		local function sort_func_cosmetics(x, y)
 			x_td = td[x.id]
 			x_rar = rtd[x_td.rarity or "common"]
@@ -15234,9 +15306,9 @@ function BlackMarketGui:choose_weapon_mods_callback(data)
 	self:_start_crafting_weapon(data, new_node_data)
 end
 
--- Lines 13992-13999
+-- Lines 13996-14003
 function BlackMarketGui:edit_weapon_skin_callback(data)
-	-- Lines 13993-13995
+	-- Lines 13997-13999
 	local function cb()
 		managers.menu:open_node("skin_editor", {
 			data
@@ -15248,7 +15320,7 @@ function BlackMarketGui:edit_weapon_skin_callback(data)
 	managers.blackmarket:view_weapon(data.category, data.slot, cb, true, BlackMarketGui.get_crafting_custom_data())
 end
 
--- Lines 14002-14025
+-- Lines 14006-14029
 function BlackMarketGui:choose_mod_type_callback(data)
 	local mods = managers.blackmarket:get_dropable_mods_by_weapon_id(data.name)
 	local new_node_data = {}
@@ -15289,13 +15361,13 @@ function BlackMarketGui:choose_mod_type_callback(data)
 	})
 end
 
--- Lines 14027-14030
+-- Lines 14031-14034
 function BlackMarketGui:set_preferred_character_callback(data)
 	managers.blackmarket:set_preferred_character(data.name)
 	self:reload()
 end
 
--- Lines 14032-14074
+-- Lines 14036-14078
 function BlackMarketGui:extra_option_key_press(panel, s)
 	if not self._extra_options_data then
 		return
@@ -15345,7 +15417,7 @@ function BlackMarketGui:extra_option_key_press(panel, s)
 	end
 end
 
--- Lines 14076-14088
+-- Lines 14080-14092
 function BlackMarketGui:can_swap_character(data)
 	local index
 	local preferred_characters = managers.blackmarket:get_preferred_characters_list()
@@ -15363,7 +15435,7 @@ function BlackMarketGui:can_swap_character(data)
 	return index and self._extra_options_data and (#preferred_characters == CriminalsManager.MAX_NR_CRIMINALS or selected ~= self._extra_options_data.num_panels)
 end
 
--- Lines 14090-14105
+-- Lines 14094-14109
 function BlackMarketGui:swap_preferred_character_to_slot_callback(data)
 	local index
 	local preferred_characters = managers.blackmarket:get_preferred_characters_list()
@@ -15384,47 +15456,47 @@ function BlackMarketGui:swap_preferred_character_to_slot_callback(data)
 	end
 end
 
--- Lines 14107-14110
+-- Lines 14111-14114
 function BlackMarketGui:set_preferred_character_to_slot_callback(data)
 	managers.blackmarket:set_preferred_character(data.name, self._extra_options_data and self._extra_options_data.selected or 1)
 	self:reload()
 end
 
--- Lines 14112-14115
+-- Lines 14116-14119
 function BlackMarketGui:clear_preferred_characters_callback(data)
 	managers.blackmarket:clear_preferred_characters()
 	self:reload()
 end
 
--- Lines 14117-14119
+-- Lines 14121-14123
 function BlackMarketGui.get_crafting_custom_data()
 	return managers.menu_scene:get_crafting_custom_data()
 end
 
--- Lines 14121-14123
+-- Lines 14125-14127
 function BlackMarketGui.get_screenshot_custom_data()
 	return managers.menu_scene:get_screenshot_custom_data()
 end
 
--- Lines 14126-14129
+-- Lines 14130-14133
 function BlackMarketGui:pickup_crafted_item_callback(data)
 	managers.blackmarket:pickup_crafted_item(data.category, data.slot)
 	self:reload()
 end
 
--- Lines 14131-14134
+-- Lines 14135-14138
 function BlackMarketGui:place_crafted_item_callback(data)
 	managers.blackmarket:place_crafted_item(data.category, data.slot)
 	self:reload()
 end
 
--- Lines 14136-14139
+-- Lines 14140-14143
 function BlackMarketGui:drop_hold_crafted_item_callback(data)
 	managers.blackmarket:drop_hold_crafted_item()
 	self:reload()
 end
 
--- Lines 14141-14160
+-- Lines 14145-14164
 function BlackMarketGui:rename_item_with_gamepad_callback(data)
 	print("[BlackMarketGui:rename_item_with_gamepad_callback]", inspect(data))
 
@@ -15458,7 +15530,7 @@ function BlackMarketGui:rename_item_with_gamepad_callback(data)
 	end
 end
 
--- Lines 14162-14171
+-- Lines 14166-14175
 function BlackMarketGui:_rename_gamepad_callback(submitted, submitted_text)
 	print("BlackMarketGui:_rename_gamepad_callback", "submitted", submitted, "submitted_text", submitted_text)
 
@@ -15473,7 +15545,7 @@ function BlackMarketGui:_rename_gamepad_callback(submitted, submitted_text)
 	end
 end
 
--- Lines 14173-14191
+-- Lines 14177-14195
 function BlackMarketGui:equip_weapon_callback(data)
 	if managers.job and managers.job:current_real_job_id() == "chill" and (not managers.menu:active_menu() or managers.menu:active_menu().id ~= "kit_menu") then
 		managers.custom_safehouse:register_equipped_weapon(data)
@@ -15485,7 +15557,7 @@ function BlackMarketGui:equip_weapon_callback(data)
 	end
 end
 
--- Lines 14193-14200
+-- Lines 14197-14204
 function BlackMarketGui:overridable_callback(original, data)
 	local func = self._data.custom_callback and self._data.custom_callback[original.button] or data.custom_callback and data.custom_callback[original.button]
 
@@ -15496,14 +15568,14 @@ function BlackMarketGui:overridable_callback(original, data)
 	end
 end
 
--- Lines 14202-14206
+-- Lines 14206-14210
 function BlackMarketGui:equip_armor_callback(data)
 	managers.blackmarket:equip_armor(data.name)
 	managers.blackmarket:release_preloaded_category("armor_skin")
 	self:reload()
 end
 
--- Lines 14209-14235
+-- Lines 14213-14239
 function BlackMarketGui:open_armor_skins_menu_callback(data)
 	local new_node_data = {}
 
@@ -15531,20 +15603,20 @@ function BlackMarketGui:open_armor_skins_menu_callback(data)
 	managers.blackmarket:release_preloaded_category("player_style")
 end
 
--- Lines 14237-14240
+-- Lines 14241-14244
 function BlackMarketGui:equip_armor_skin_callback(data)
 	managers.blackmarket:set_equipped_armor_skin(data.name)
 	self:reload()
 end
 
--- Lines 14242-14245
+-- Lines 14246-14249
 function BlackMarketGui:preview_armor_skin_callback(data)
 	local skin = tweak_data.economy:get_armor_skin_id(data.name)
 
 	managers.blackmarket:view_armor_skin(skin, callback(self, self, "reload"))
 end
 
--- Lines 14249-14256
+-- Lines 14253-14260
 function BlackMarketGui:edit_armor_skin_callback(data)
 	managers.workshop:_init_items()
 	managers.blackmarket:armor_skin_editor():init_items()
@@ -15553,7 +15625,7 @@ function BlackMarketGui:edit_armor_skin_callback(data)
 	})
 end
 
--- Lines 14270-14280
+-- Lines 14274-14284
 function BlackMarketGui:_character_preview_textures_retrieved(assets)
 	self._preloading_list = {}
 	assets = assets or {}
@@ -15566,12 +15638,12 @@ function BlackMarketGui:_character_preview_textures_retrieved(assets)
 	end
 end
 
--- Lines 14282-14284
+-- Lines 14286-14288
 function BlackMarketGui:_character_preview_texture_loaded(asset_type, asset_name)
 	table.remove(self._preloading_list, 1)
 end
 
--- Lines 14286-14298
+-- Lines 14290-14302
 function MenuCallbackHandler:_reset_character_armor_skin()
 	local henchmen_player_override = managers.menu_scene:henchmen_player_override()
 
@@ -15586,7 +15658,7 @@ function MenuCallbackHandler:_reset_character_armor_skin()
 	managers.menu_scene:set_character_armor_skin(managers.blackmarket:equipped_armor_skin())
 end
 
--- Lines 14301-14340
+-- Lines 14305-14344
 function MenuCallbackHandler:reset_character_outfit()
 	local henchmen_player_override = managers.menu_scene:henchmen_player_override()
 
@@ -15613,28 +15685,28 @@ function MenuCallbackHandler:reset_character_outfit()
 	managers.blackmarket:release_preloaded_category("gloves")
 end
 
--- Lines 14342-14345
+-- Lines 14346-14349
 function BlackMarketGui:equip_mask_callback(data)
 	managers.blackmarket:equip_mask(data.slot)
 	self:reload()
 end
 
--- Lines 14347-14349
+-- Lines 14351-14353
 function BlackMarketGui:open_inventory_list_node()
 	managers.menu:open_node("inventory_list_node", {})
 end
 
--- Lines 14350-14352
+-- Lines 14354-14356
 function BlackMarketGui:_open_preview_node()
 	managers.menu:open_node(self._preview_node_name, {})
 end
 
--- Lines 14353-14355
+-- Lines 14357-14359
 function BlackMarketGui:_open_crafting_node(data)
 	managers.menu:open_node(self._crafting_node_name, data)
 end
 
--- Lines 14356-14368
+-- Lines 14360-14372
 function BlackMarketGui:_open_preview_weapon_cosmetics_node()
 	managers.menu:open_node("inventory_tradable_container_preview_node", {
 		{
@@ -15648,17 +15720,17 @@ function BlackMarketGui:_open_preview_weapon_cosmetics_node()
 	managers.menu_component:hide_blackmarket_gui()
 end
 
--- Lines 14369-14370
+-- Lines 14373-14374
 function BlackMarketGui:_update_crafting_node(data)
 	return
 end
 
--- Lines 14372-14374
+-- Lines 14376-14378
 function BlackMarketGui:_preview_weapon(data)
 	managers.blackmarket:view_weapon(data.category, data.slot, callback(self, self, "_open_preview_node"))
 end
 
--- Lines 14376-14380
+-- Lines 14380-14384
 function BlackMarketGui:_start_crafting_weapon(data, new_node_data)
 	self:set_enabled(false)
 	managers.blackmarket:view_weapon(data.category, data.slot, callback(self, self, "_open_crafting_node", {
@@ -15666,24 +15738,24 @@ function BlackMarketGui:_start_crafting_weapon(data, new_node_data)
 	}), true, BlackMarketGui.get_crafting_custom_data())
 end
 
--- Lines 14382-14384
+-- Lines 14386-14388
 function BlackMarketGui:preview_weapon_callback(data)
 	self:_preview_weapon(data)
 end
 
--- Lines 14387-14389
+-- Lines 14391-14393
 function BlackMarketGui:preview_weapon_mod_callback(data)
 	managers.blackmarket:view_weapon(data.category, data.slot, callback(self, self, "_update_crafting_node"), nil, BlackMarketGui.get_crafting_custom_data())
 end
 
--- Lines 14391-14395
+-- Lines 14395-14399
 function BlackMarketGui:clear_weapon_mod_preview_callback(data)
 	managers.blackmarket:view_weapon(data.category, data.slot, callback(self, self, "_update_crafting_node"), nil, BlackMarketGui.get_crafting_custom_data())
 	managers.blackmarket:clear_preview_blueprint()
 	self:reload()
 end
 
--- Lines 14398-14406
+-- Lines 14402-14410
 function BlackMarketGui:start_open_tradable_container_callback(data)
 	if data.category == "drills" and not managers.blackmarket:have_inventory_tradable_item("safes", data.container.safe) then
 		managers.menu:show_no_safe_for_this_drill(data)
@@ -15694,7 +15766,7 @@ function BlackMarketGui:start_open_tradable_container_callback(data)
 	end
 end
 
--- Lines 14408-14500
+-- Lines 14412-14504
 function BlackMarketGui:choose_equip_weapon_cosmetics_callback(data)
 	local weapon_id = data.weapon_id
 
@@ -15789,7 +15861,7 @@ function BlackMarketGui:choose_equip_weapon_cosmetics_callback(data)
 	})
 end
 
--- Lines 14502-14509
+-- Lines 14506-14513
 function BlackMarketGui:sell_tradable_item(data)
 	if IS_STEAM then
 		MenuCallbackHandler:steam_sell_item(data)
@@ -15798,7 +15870,7 @@ function BlackMarketGui:sell_tradable_item(data)
 	end
 end
 
--- Lines 14524-14537
+-- Lines 14528-14541
 function BlackMarketGui:preview_weapon_cosmetics_callback(data)
 	managers.blackmarket:view_weapon_platform_with_cosmetics(data.weapon_id, {
 		id = data.cosmetic_id,
@@ -15808,7 +15880,7 @@ function BlackMarketGui:preview_weapon_cosmetics_callback(data)
 	}, callback(self, self, "_open_preview_weapon_cosmetics_node"))
 end
 
--- Lines 14541-14560
+-- Lines 14545-14564
 function BlackMarketGui:preview_cosmetic_on_weapon_callback(data)
 	managers.blackmarket:view_weapon_with_cosmetics(data.category, data.slot, {
 		id = data.cosmetic_id,
@@ -15819,7 +15891,7 @@ function BlackMarketGui:preview_cosmetic_on_weapon_callback(data)
 	self:reload()
 end
 
--- Lines 14562-14565
+-- Lines 14566-14569
 function BlackMarketGui:cancel_preview_cosmetic_on_weapon_callback(data)
 	managers.blackmarket:view_weapon(data.category, data.slot, function()
 		return
@@ -15827,21 +15899,21 @@ function BlackMarketGui:cancel_preview_cosmetic_on_weapon_callback(data)
 	self:reload()
 end
 
--- Lines 14567-14570
+-- Lines 14571-14574
 function BlackMarketGui:purchase_market_cosmetic_on_weapon_callback(data)
 	local weapon = managers.blackmarket:get_crafted_category_slot(data.category, data.slot)
 
 	managers.network.account:overlay_activate("url", tweak_data.economy:create_weapon_skin_market_search_url(weapon.weapon_id, data.cosmetic_id))
 end
 
--- Lines 14572-14574
+-- Lines 14576-14578
 function BlackMarketGui:choose_weapon_cosmetics_callback(data)
 	managers.menu:open_node("choose_weapon_cosmetic", {
 		data
 	})
 end
 
--- Lines 14576-14582
+-- Lines 14580-14586
 function BlackMarketGui:remove_weapon_cosmetics_callback(data)
 	if self._item_bought then
 		return
@@ -15850,7 +15922,7 @@ function BlackMarketGui:remove_weapon_cosmetics_callback(data)
 	self:_weapon_cosmetics_callback(data, false, callback(self, self, "_remove_weapon_cosmetics_callback", data))
 end
 
--- Lines 14589-14604
+-- Lines 14593-14608
 function BlackMarketGui:buy_equip_weapon_cosmetics_callback(data)
 	if self._item_bought then
 		return
@@ -15869,13 +15941,13 @@ function BlackMarketGui:buy_equip_weapon_cosmetics_callback(data)
 	managers.menu:show_confirm_blackmarket_buy(params)
 end
 
--- Lines 14606-14610
+-- Lines 14610-14614
 function BlackMarketGui:_buy_equip_weapon_cosmetics_callback(data)
 	managers.blackmarket:on_buy_weapon_platform(data.category, data.equip_weapon_cosmetics.weapon_id, data.slot)
 	self:_equip_weapon_cosmetics_callback(data)
 end
 
--- Lines 14613-14620
+-- Lines 14617-14624
 function BlackMarketGui:equip_weapon_cosmetics_callback(data)
 	if self._item_bought then
 		return
@@ -15884,7 +15956,7 @@ function BlackMarketGui:equip_weapon_cosmetics_callback(data)
 	self:_weapon_cosmetics_callback(data, true, callback(self, self, "_equip_weapon_cosmetics_callback", data))
 end
 
--- Lines 14622-14628
+-- Lines 14626-14632
 function BlackMarketGui:equip_weapon_color_callback(data)
 	if self._item_bought then
 		return
@@ -15893,7 +15965,7 @@ function BlackMarketGui:equip_weapon_color_callback(data)
 	self:_weapon_cosmetics_callback(data, true, callback(self, self, "_equip_weapon_color_callback", data))
 end
 
--- Lines 14630-14649
+-- Lines 14634-14653
 function BlackMarketGui:_equip_weapon_color_callback(data)
 	self._item_bought = true
 
@@ -15916,7 +15988,7 @@ function BlackMarketGui:_equip_weapon_color_callback(data)
 	self:reload()
 end
 
--- Lines 14652-14687
+-- Lines 14656-14691
 function BlackMarketGui:_weapon_cosmetics_callback(data, add, yes_clbk)
 	local cosmetic_id = data.equip_weapon_cosmetics and data.equip_weapon_cosmetics.entry
 	local cosmetic_data = cosmetic_id and tweak_data.blackmarket.weapon_skins[cosmetic_id]
@@ -15947,7 +16019,7 @@ function BlackMarketGui:_weapon_cosmetics_callback(data, add, yes_clbk)
 	managers.menu:show_confirm_weapon_cosmetics(params)
 end
 
--- Lines 14689-14695
+-- Lines 14693-14699
 function BlackMarketGui:_remove_weapon_cosmetics_callback(data)
 	self._item_bought = true
 
@@ -15956,7 +16028,7 @@ function BlackMarketGui:_remove_weapon_cosmetics_callback(data)
 	self:reload()
 end
 
--- Lines 14698-14712
+-- Lines 14702-14716
 function BlackMarketGui:_equip_weapon_cosmetics_callback(data)
 	self._item_bought = true
 
@@ -15971,7 +16043,7 @@ function BlackMarketGui:_equip_weapon_cosmetics_callback(data)
 	self:reload()
 end
 
--- Lines 14714-14721
+-- Lines 14718-14725
 function BlackMarketGui:_preview_character_mask(data)
 	local mask_id = tweak_data:get_raw_value("blackmarket", "masks", "character_locked", CriminalsManager.convert_old_to_new_character_workname(data.name))
 
@@ -15981,23 +16053,23 @@ function BlackMarketGui:_preview_character_mask(data)
 	end
 end
 
--- Lines 14723-14725
+-- Lines 14727-14729
 function BlackMarketGui:preview_character_mask_callback(data)
 	self:_preview_character_mask(data)
 end
 
--- Lines 14727-14731
+-- Lines 14731-14735
 function BlackMarketGui:_preview_mask(data)
 	managers.blackmarket:view_mask(data.slot)
 	managers.menu:open_node("blackmarket_preview_mask_node", {})
 end
 
--- Lines 14733-14735
+-- Lines 14737-14739
 function BlackMarketGui:preview_mask_callback(data)
 	self:_preview_mask(data)
 end
 
--- Lines 14737-14748
+-- Lines 14741-14752
 function BlackMarketGui:sell_item_callback(data)
 	print("sell_item_callback", inspect(data))
 
@@ -16013,7 +16085,7 @@ function BlackMarketGui:sell_item_callback(data)
 	managers.menu:show_confirm_blackmarket_sell(params)
 end
 
--- Lines 14750-14766
+-- Lines 14754-14770
 function BlackMarketGui:sell_stashed_mask_callback(data)
 	local blueprint = {}
 
@@ -16041,7 +16113,7 @@ function BlackMarketGui:sell_stashed_mask_callback(data)
 	managers.menu:show_confirm_blackmarket_sell_no_slot(params)
 end
 
--- Lines 14768-14775
+-- Lines 14772-14779
 function BlackMarketGui:_sell_inventory_mask_callback(data)
 	managers.menu_component:post_event("item_sell")
 	managers.blackmarket:on_sell_inventory_mask(data.name, data.global_value)
@@ -16051,7 +16123,7 @@ function BlackMarketGui:_sell_inventory_mask_callback(data)
 	self:reload()
 end
 
--- Lines 14777-14811
+-- Lines 14781-14815
 function BlackMarketGui:remove_mask_callback(data)
 	local value = managers.money:get_mask_slot_sell_value(data.slot)
 	local crafted = managers.blackmarket:get_crafted_category_slot("masks", data.slot)
@@ -16093,7 +16165,7 @@ function BlackMarketGui:remove_mask_callback(data)
 	managers.menu:show_confirm_blackmarket_mask_remove(params)
 end
 
--- Lines 14813-14846
+-- Lines 14817-14850
 function BlackMarketGui:sell_mask_callback(data)
 	local value = managers.money:get_mask_slot_sell_value(data.slot)
 	local crafted = managers.blackmarket:get_crafted_category_slot("masks", data.slot)
@@ -16135,42 +16207,42 @@ function BlackMarketGui:sell_mask_callback(data)
 	managers.menu:show_confirm_blackmarket_mask_sell(params)
 end
 
--- Lines 14848-14853
+-- Lines 14852-14857
 function BlackMarketGui:_sell_weapon_callback(data)
 	managers.menu_component:post_event("item_sell")
 	managers.blackmarket:on_sell_weapon(data.category, data.slot)
 	self:reload()
 end
 
--- Lines 14855-14859
+-- Lines 14859-14863
 function BlackMarketGui:_remove_mask_callback(data)
 	managers.menu_component:post_event("item_sell")
 	managers.blackmarket:on_sell_mask(data.slot)
 	self:reload()
 end
 
--- Lines 14861-14866
+-- Lines 14865-14870
 function BlackMarketGui:_sell_mask_callback(data)
 	managers.menu_component:post_event("item_sell")
 	managers.blackmarket:on_sell_mask(data.slot)
 	self:reload()
 end
 
--- Lines 14868-14870
+-- Lines 14872-14874
 function BlackMarketGui:open_reticle_switch_menu(data)
 	managers.menu:open_node("blackmarket_reticle_switch", {
 		data
 	})
 end
 
--- Lines 14873-14875
+-- Lines 14877-14879
 function BlackMarketGui:open_customize_gadget_menu(data)
 	managers.menu:open_node("blackmarket_customize_gadget", {
 		data
 	})
 end
 
--- Lines 14879-14891
+-- Lines 14883-14895
 function BlackMarketGui:open_customize_weapon_color_menu(data)
 	local new_node_data = {}
 
@@ -16188,7 +16260,7 @@ function BlackMarketGui:open_customize_weapon_color_menu(data)
 	})
 end
 
--- Lines 14908-14919
+-- Lines 14912-14923
 function BlackMarketGui:sell_weapon_mods_callback(data)
 	local params = {}
 
@@ -16202,14 +16274,14 @@ function BlackMarketGui:sell_weapon_mods_callback(data)
 	managers.menu:show_confirm_blackmarket_sell(params)
 end
 
--- Lines 14921-14925
+-- Lines 14925-14929
 function BlackMarketGui:_sell_weapon_mod_callback(data)
 	managers.menu_component:post_event("item_sell")
 	managers.blackmarket:on_sell_weapon_part(data.name, data.global_value)
 	self:reload()
 end
 
--- Lines 14928-14943
+-- Lines 14932-14947
 function BlackMarketGui:get_weapon_mod_coin_cost(mod_id)
 	local weapon_mod_tweak = tweak_data.weapon.factory.parts[mod_id]
 
@@ -16220,7 +16292,7 @@ function BlackMarketGui:get_weapon_mod_coin_cost(mod_id)
 	return tweak_data.safehouse.prices.weapon_mod
 end
 
--- Lines 14945-15001
+-- Lines 14949-15005
 function BlackMarketGui:purchase_weapon_mod_callback(data)
 	data.cc_cost = self:get_weapon_mod_coin_cost(data.name)
 
@@ -16281,7 +16353,7 @@ function BlackMarketGui:purchase_weapon_mod_callback(data)
 	managers.menu:show_confirm_blackmarket_weapon_mod_purchase(params)
 end
 
--- Lines 15003-15012
+-- Lines 15007-15016
 function BlackMarketGui:_confirm_purchase_weapon_mod_callback(data)
 	managers.menu_component:post_event("item_sell")
 	managers.blackmarket:add_to_inventory(data.global_value, "weapon_mods", data.name, true)
@@ -16289,12 +16361,12 @@ function BlackMarketGui:_confirm_purchase_weapon_mod_callback(data)
 	self:reload()
 end
 
--- Lines 15069-15071
+-- Lines 15073-15075
 function BlackMarketGui:choose_weapon_buy_callback(data)
 	self:open_weapon_buy_menu(data)
 end
 
--- Lines 15074-15276
+-- Lines 15078-15280
 function BlackMarketGui:open_weapon_buy_menu(data, check_allowed_item_func)
 	local blackmarket_items = managers.blackmarket:get_weapon_category(data.category) or {}
 	local new_node_data = {}
@@ -16308,7 +16380,7 @@ function BlackMarketGui:open_weapon_buy_menu(data, check_allowed_item_func)
 		table.insert(item_categories, {})
 	end
 
-	-- Lines 15098-15105
+	-- Lines 15102-15109
 	local function test_weapon_categories(weapon_categories, gui_weapon_categories)
 		for i, weapon_category in ipairs(gui_weapon_categories) do
 			if weapon_category ~= (tweak_data.gui.buy_weapon_category_aliases[weapon_categories[i]] or weapon_categories[i]) then
@@ -16319,7 +16391,7 @@ function BlackMarketGui:open_weapon_buy_menu(data, check_allowed_item_func)
 		return true
 	end
 
-	-- Lines 15107-15125
+	-- Lines 15111-15129
 	local function test_weapon_available(weapon_data)
 		if not weapon_data.unlocked then
 			local def_data = tweak_data.upgrades.definitions[weapon_data.weapon_id]
@@ -16468,7 +16540,7 @@ function BlackMarketGui:open_weapon_buy_menu(data, check_allowed_item_func)
 	})
 end
 
--- Lines 15278-15338
+-- Lines 15282-15342
 function BlackMarketGui:choose_weapon_buy_callback2(data)
 	local items = managers.blackmarket:get_weapon_category(data.category) or {}
 	local new_node_data = {}
@@ -16540,7 +16612,7 @@ function BlackMarketGui:choose_weapon_buy_callback2(data)
 	})
 end
 
--- Lines 15342-15380
+-- Lines 15346-15384
 function BlackMarketGui:choose_mask_global_value_callback(data)
 	local masks = managers.blackmarket:get_inventory_masks() or {}
 	local new_node_data = {}
@@ -16604,7 +16676,7 @@ function BlackMarketGui:choose_mask_global_value_callback(data)
 	})
 end
 
--- Lines 15384-15392
+-- Lines 15388-15396
 function BlackMarketGui:choose_weapon_slot_unlock_callback(data)
 	local params = {}
 
@@ -16615,7 +16687,7 @@ function BlackMarketGui:choose_weapon_slot_unlock_callback(data)
 	managers.menu:show_confirm_blackmarket_buy_weapon_slot(params)
 end
 
--- Lines 15396-15403
+-- Lines 15400-15407
 function BlackMarketGui:choose_mask_slot_unlock_callback(data)
 	local params = {}
 
@@ -16626,7 +16698,7 @@ function BlackMarketGui:choose_mask_slot_unlock_callback(data)
 	managers.menu:show_confirm_blackmarket_buy_mask_slot(params)
 end
 
--- Lines 15407-15657
+-- Lines 15411-15661
 function BlackMarketGui:choose_mask_buy_callback(data)
 	local masks_data = tweak_data.blackmarket.masks
 	local masks = managers.blackmarket:get_inventory_masks() or {}
@@ -16634,7 +16706,7 @@ function BlackMarketGui:choose_mask_buy_callback(data)
 	local items = {}
 	local itemids = {}
 
-	-- Lines 15414-15441
+	-- Lines 15418-15445
 	local function func_add_item(global_value, item_id, item)
 		if not masks_data[item_id] or masks_data[item_id].inaccessible or not tweak_data.lootdrop.global_values[global_value] then
 			return
@@ -16717,7 +16789,7 @@ function BlackMarketGui:choose_mask_buy_callback(data)
 	local saved_locs = {}
 	local sort_cached_mask_data = {}
 
-	-- Lines 15513-15550
+	-- Lines 15517-15554
 	local function cache_mask_data(item)
 		local mask_id = item.mask_id
 		local td = sort_td[mask_id]
@@ -16752,7 +16824,7 @@ function BlackMarketGui:choose_mask_buy_callback(data)
 
 	local x_data, y_data
 
-	-- Lines 15553-15600
+	-- Lines 15557-15604
 	local function sort_func(x, y)
 		x_data = sort_cached_mask_data[x.mask_id]
 		y_data = sort_cached_mask_data[y.mask_id]
@@ -16851,7 +16923,7 @@ function BlackMarketGui:choose_mask_buy_callback(data)
 	})
 end
 
--- Lines 15660-15673
+-- Lines 15664-15677
 function BlackMarketGui:buy_mask_callback(data)
 	if self._item_bought then
 		return
@@ -16869,7 +16941,7 @@ function BlackMarketGui:buy_mask_callback(data)
 	managers.menu:show_confirm_blackmarket_assemble(params)
 end
 
--- Lines 15677-15885
+-- Lines 15681-15889
 function BlackMarketGui:mask_mods_callback(data)
 	local all_mods_by_type = {
 		materials = managers.blackmarket:get_inventory_category("materials"),
@@ -17071,17 +17143,17 @@ function BlackMarketGui:mask_mods_callback(data)
 	})
 end
 
--- Lines 15887-15889
+-- Lines 15891-15893
 function BlackMarketGui:start_customize_mask(params)
 	managers.blackmarket:start_customize_mask(params.slot)
 end
 
--- Lines 15891-15893
+-- Lines 15895-15897
 function BlackMarketGui:choose_mask_mod_callback(type_category, data, prev_node_params)
 	self:choose_mask_type_callback(data, prev_node_params, type_category)
 end
 
--- Lines 15895-16008
+-- Lines 15899-16012
 function BlackMarketGui:choose_mask_type_callback(data, prev_node_params, type_category)
 	if not managers.blackmarket:currently_customizing_mask() then
 		return
@@ -17205,7 +17277,7 @@ function BlackMarketGui:choose_mask_type_callback(data, prev_node_params, type_c
 	})
 end
 
--- Lines 16010-16018
+-- Lines 16014-16022
 function BlackMarketGui:preview_customized_mask_callback(data)
 	if not managers.blackmarket:can_view_customized_mask() then
 		return
@@ -17215,7 +17287,7 @@ function BlackMarketGui:preview_customized_mask_callback(data)
 	managers.blackmarket:view_customized_mask()
 end
 
--- Lines 16020-16028
+-- Lines 16024-16032
 function BlackMarketGui:preview_customized_mask_with_mod_callback(data)
 	if not managers.blackmarket:can_view_customized_mask_with_mod(data.category, data.name, data.global_value) then
 		return
@@ -17225,18 +17297,18 @@ function BlackMarketGui:preview_customized_mask_with_mod_callback(data)
 	managers.blackmarket:view_customized_mask_with_mod(data.category, data.name)
 end
 
--- Lines 16030-16032
+-- Lines 16034-16036
 function BlackMarketGui:_warn_abort_customized_mask_callback(params)
 	return managers.blackmarket:warn_abort_customize_mask(params)
 end
 
--- Lines 16034-16037
+-- Lines 16038-16041
 function BlackMarketGui:_abort_customized_mask_callback()
 	managers.blackmarket:abort_customize_mask()
 	managers.menu:back(true)
 end
 
--- Lines 16039-16053
+-- Lines 16043-16057
 function BlackMarketGui:buy_customized_mask_callback(data)
 	if self._item_bought then
 		return
@@ -17254,7 +17326,7 @@ function BlackMarketGui:buy_customized_mask_callback(data)
 	managers.menu:show_confirm_blackmarket_finalize(params)
 end
 
--- Lines 16055-16060
+-- Lines 16059-16064
 function BlackMarketGui:_buy_customized_mask_callback(data)
 	self._item_bought = true
 
@@ -17263,7 +17335,7 @@ function BlackMarketGui:_buy_customized_mask_callback(data)
 	managers.menu:back(true)
 end
 
--- Lines 16062-16075
+-- Lines 16066-16079
 function BlackMarketGui:choose_mask_part_callback(data)
 	local category = data.category
 
@@ -17274,7 +17346,7 @@ function BlackMarketGui:choose_mask_part_callback(data)
 	end
 end
 
--- Lines 16077-16290
+-- Lines 16081-16294
 function BlackMarketGui:populate_customize_mask_info(panel)
 	local overwritten_alpha = 0.33
 	local mask_mod_info = managers.blackmarket:info_customize_mask()
@@ -17466,28 +17538,28 @@ function BlackMarketGui:populate_customize_mask_info(panel)
 	return data
 end
 
--- Lines 16292-16296
+-- Lines 16296-16300
 function BlackMarketGui:choose_mask_color_a_callback(data)
 	if managers.blackmarket:select_customize_mask("color_a", data.name, data.global_value) then
 		self:reload()
 	end
 end
 
--- Lines 16298-16302
+-- Lines 16302-16306
 function BlackMarketGui:choose_mask_color_b_callback(data)
 	if managers.blackmarket:select_customize_mask("color_b", data.name, data.global_value) then
 		self:reload()
 	end
 end
 
--- Lines 16304-16308
+-- Lines 16308-16312
 function BlackMarketGui:choose_mask_color_c_callback(data)
 	if managers.blackmarket:select_customize_mask("color_c", data.name, data.global_value) then
 		self:reload()
 	end
 end
 
--- Lines 16311-16326
+-- Lines 16315-16330
 function BlackMarketGui:buy_weapon_callback(data)
 	if self._item_bought then
 		return
@@ -17506,7 +17578,7 @@ function BlackMarketGui:buy_weapon_callback(data)
 	managers.menu:show_confirm_blackmarket_buy(params)
 end
 
--- Lines 16328-16428
+-- Lines 16332-16432
 function BlackMarketGui:show_available_mask_mods_callback(data)
 	local mask_components = {}
 	local masks = deep_clone(managers.blackmarket:get_inventory_masks() or {})
@@ -17621,12 +17693,12 @@ function BlackMarketGui:show_available_mask_mods_callback(data)
 	end
 end
 
--- Lines 16430-16432
+-- Lines 16434-16436
 function BlackMarketGui:show_buy_dlc_callback(data)
 	MenuCallbackHandler:open_dlc_store_page(data and data.global_value, "inventory")
 end
 
--- Lines 16434-16519
+-- Lines 16438-16523
 function BlackMarketGui:show_available_mods_callback(data)
 	local dropable_mods = managers.blackmarket:get_dropable_mods_by_weapon_id(data.name)
 	local text_block = ""
@@ -17645,7 +17717,7 @@ function BlackMarketGui:show_available_mods_callback(data)
 	local sort_td = tweak_data.blackmarket.weapon_mods
 	local x_td, y_td, x_pc, y_pc
 
-	-- Lines 16451-16466
+	-- Lines 16455-16470
 	local function sort_func(x, y)
 		x_td = sort_td[x[1]]
 		y_td = sort_td[y[1]]
@@ -17721,7 +17793,7 @@ function BlackMarketGui:show_available_mods_callback(data)
 	end
 end
 
--- Lines 16522-16527
+-- Lines 16526-16531
 function BlackMarketGui:_buy_mask_slot_callback(data)
 	self._item_bought = true
 
@@ -17730,7 +17802,7 @@ function BlackMarketGui:_buy_mask_slot_callback(data)
 	self:reload()
 end
 
--- Lines 16529-16534
+-- Lines 16533-16538
 function BlackMarketGui:_buy_weapon_slot_callback(data)
 	self._item_bought = true
 
@@ -17739,7 +17811,7 @@ function BlackMarketGui:_buy_weapon_slot_callback(data)
 	self:reload()
 end
 
--- Lines 16536-16541
+-- Lines 16540-16545
 function BlackMarketGui:_buy_mask_callback(data)
 	self._item_bought = true
 
@@ -17748,7 +17820,7 @@ function BlackMarketGui:_buy_mask_callback(data)
 	managers.menu:back(true, math.max(data.num_backs - 1, 0))
 end
 
--- Lines 16544-16550
+-- Lines 16548-16554
 function BlackMarketGui:_buy_weapon_callback(data)
 	self._item_bought = true
 
@@ -17758,18 +17830,18 @@ function BlackMarketGui:_buy_weapon_callback(data)
 	managers.mission:call_global_event(Message.OnWeaponBought)
 end
 
--- Lines 16552-16555
+-- Lines 16556-16559
 function BlackMarketGui:preview_buy_weapon_callback(data)
 	managers.blackmarket:view_weapon_platform(data.name, callback(self, self, "_open_preview_node"))
 end
 
--- Lines 16557-16560
+-- Lines 16561-16564
 function BlackMarketGui:preview_buy_mask_callback(data)
 	managers.menu:open_node("blackmarket_preview_mask_node", {})
 	managers.blackmarket:view_mask_with_mask_id(data.name)
 end
 
--- Lines 16564-16584
+-- Lines 16568-16588
 function BlackMarketGui:choose_mod_callback(data, prev_node_params)
 	local mods = deep_clone(data.mods) or {}
 	local new_node_data = {}
@@ -17808,7 +17880,7 @@ function BlackMarketGui:choose_mod_callback(data, prev_node_params)
 	})
 end
 
--- Lines 16588-16616
+-- Lines 16592-16620
 function BlackMarketGui:buy_mod_callback(data)
 	if self._item_bought then
 		return
@@ -17844,7 +17916,7 @@ function BlackMarketGui:buy_mod_callback(data)
 	managers.menu:show_confirm_blackmarket_mod(params)
 end
 
--- Lines 16618-16637
+-- Lines 16622-16641
 function BlackMarketGui:_buy_mod_callback(data)
 	self._item_bought = true
 
@@ -17866,13 +17938,13 @@ function BlackMarketGui:_buy_mod_callback(data)
 	self:reload()
 end
 
--- Lines 16639-16643
+-- Lines 16643-16647
 function BlackMarketGui:preview_weapon_with_mod_callback(data)
 	managers.blackmarket:view_weapon_with_mod(data.category, data.slot, data.name, callback(self, self, "_update_crafting_node"), nil, BlackMarketGui.get_crafting_custom_data())
 	self:reload()
 end
 
--- Lines 16645-16666
+-- Lines 16649-16670
 function BlackMarketGui:remove_mod_callback(data)
 	local params = {}
 
@@ -17907,7 +17979,7 @@ function BlackMarketGui:remove_mod_callback(data)
 	managers.menu:show_confirm_blackmarket_mod(params)
 end
 
--- Lines 16668-16687
+-- Lines 16672-16691
 function BlackMarketGui:_remove_mod_callback(data)
 	managers.menu_component:post_event("item_sell")
 
@@ -17932,7 +18004,7 @@ function BlackMarketGui:_remove_mod_callback(data)
 	self:reload()
 end
 
--- Lines 16689-16697
+-- Lines 16693-16701
 function BlackMarketGui:preview_weapon_without_mod_callback(data)
 	if data.default_mod then
 		managers.blackmarket:view_weapon_with_mod(data.category, data.slot, data.default_mod, callback(self, self, "_update_crafting_node"), nil, BlackMarketGui.get_crafting_custom_data())
@@ -17943,7 +18015,7 @@ function BlackMarketGui:preview_weapon_without_mod_callback(data)
 	self:reload()
 end
 
--- Lines 16701-16705
+-- Lines 16705-16709
 function BlackMarketGui:lo_equip_deployable_callback(data)
 	data.target_slot = 1
 
@@ -17951,7 +18023,7 @@ function BlackMarketGui:lo_equip_deployable_callback(data)
 	self:reload()
 end
 
--- Lines 16707-16711
+-- Lines 16711-16715
 function BlackMarketGui:lo_equip_deployable_callback_secondary(data)
 	data.target_slot = 2
 
@@ -17959,7 +18031,7 @@ function BlackMarketGui:lo_equip_deployable_callback_secondary(data)
 	self:reload()
 end
 
--- Lines 16713-16734
+-- Lines 16717-16738
 function BlackMarketGui:lo_unequip_deployable_callback(data)
 	data.target_slot = managers.blackmarket:equipped_deployable_slot(data.name)
 
@@ -17986,55 +18058,55 @@ function BlackMarketGui:lo_unequip_deployable_callback(data)
 	self:reload()
 end
 
--- Lines 16737-16742
+-- Lines 16741-16746
 function BlackMarketGui:set_sentry_ap_rounds_callback(data)
 	managers.player:set_equipment_setting(data.name, "fire_mode", 2)
 	managers.menu_component:post_event("menu_enter")
 	self:reload()
 end
 
--- Lines 16744-16749
+-- Lines 16748-16753
 function BlackMarketGui:set_sentry_default_rounds_callback(data)
 	managers.player:set_equipment_setting(data.name, "fire_mode", 1)
 	managers.menu_component:post_event("menu_enter")
 	self:reload()
 end
 
--- Lines 16752-16755
+-- Lines 16756-16759
 function BlackMarketGui:lo_equip_grenade_callback(data)
 	managers.blackmarket:equip_grenade(data.name)
 	self:reload()
 end
 
--- Lines 16756-16759
+-- Lines 16760-16763
 function BlackMarketGui:preview_grenade_callback(data)
 	managers.menu:open_node(self._preview_node_name, {})
 	managers.blackmarket:preview_grenade(data.name)
 end
 
--- Lines 16762-16765
+-- Lines 16766-16769
 function BlackMarketGui:lo_equip_melee_weapon_callback(data)
 	managers.blackmarket:equip_melee_weapon(data.name)
 	self:reload()
 end
 
--- Lines 16766-16769
+-- Lines 16770-16773
 function BlackMarketGui:preview_melee_weapon_callback(data)
 	managers.menu:open_node(self._preview_node_name, {})
 	managers.blackmarket:preview_melee_weapon(data.name)
 end
 
--- Lines 16771-16773
+-- Lines 16775-16777
 function BlackMarketGui:add_melee_weapon_favorite(data)
 	self:_set_melee_weapon_favorite(data.name, true, data)
 end
 
--- Lines 16774-16776
+-- Lines 16778-16780
 function BlackMarketGui:remove_melee_weapon_favorite(data)
 	self:_set_melee_weapon_favorite(data.name, false, data)
 end
 
--- Lines 16777-16796
+-- Lines 16781-16800
 function BlackMarketGui:_set_melee_weapon_favorite(melee_weapon_id, favorite, data)
 	managers.blackmarket:set_melee_weapon_favorite(melee_weapon_id, favorite)
 	self:reload()
@@ -18059,7 +18131,7 @@ function BlackMarketGui:_set_melee_weapon_favorite(melee_weapon_id, favorite, da
 	end
 end
 
--- Lines 16798-16804
+-- Lines 16802-16808
 function BlackMarketGui:update_mod_mask()
 	if not managers.blackmarket:currently_customizing_mask() then
 		managers.menu:back(true)
@@ -18068,21 +18140,21 @@ function BlackMarketGui:update_mod_mask()
 	end
 end
 
--- Lines 16990-16994
+-- Lines 16994-16998
 function BlackMarketGui:_dialog_yes(clbk)
 	if clbk and type(clbk) == "function" then
 		clbk()
 	end
 end
 
--- Lines 16996-17000
+-- Lines 17000-17004
 function BlackMarketGui:_dialog_no(clbk)
 	if clbk and type(clbk) == "function" then
 		clbk()
 	end
 end
 
--- Lines 17010-17017
+-- Lines 17014-17021
 function BlackMarketGui:request_texture(texture_path, panel, keep_aspect_ratio, blend_mode)
 	if not managers.menu_component then
 		return
@@ -18100,7 +18172,7 @@ function BlackMarketGui:request_texture(texture_path, panel, keep_aspect_ratio, 
 	})
 end
 
--- Lines 17019-17027
+-- Lines 17023-17031
 function BlackMarketGui:unretrieve_textures()
 	if self._requested_textures then
 		for i, data in pairs(self._requested_textures) do
@@ -18111,7 +18183,7 @@ function BlackMarketGui:unretrieve_textures()
 	self._requested_textures = {}
 end
 
--- Lines 17029-17067
+-- Lines 17033-17071
 function BlackMarketGui:texture_done_clbk(params, texture_ids)
 	params = params or {}
 
@@ -18159,7 +18231,7 @@ function BlackMarketGui:texture_done_clbk(params, texture_ids)
 	end
 end
 
--- Lines 17069-17085
+-- Lines 17073-17089
 function BlackMarketGui:set_tradable_loaded(error)
 	MenuCallbackHandler:refresh_node()
 
@@ -18178,7 +18250,7 @@ function BlackMarketGui:set_tradable_loaded(error)
 	end
 end
 
--- Lines 17087-17093
+-- Lines 17091-17097
 function BlackMarketGui:hide()
 	self._old_enabled = self._enabled
 	self._enabled = false
@@ -18187,7 +18259,7 @@ function BlackMarketGui:hide()
 	self._fullscreen_ws:panel():hide()
 end
 
--- Lines 17095-17101
+-- Lines 17099-17105
 function BlackMarketGui:show()
 	self._enabled = self._old_enabled
 	self._old_enabled = nil
@@ -18196,7 +18268,7 @@ function BlackMarketGui:show()
 	self._fullscreen_ws:panel():show()
 end
 
--- Lines 17104-17117
+-- Lines 17108-17121
 function BlackMarketGui:destroy()
 	self:unretrieve_textures()
 
@@ -18213,7 +18285,7 @@ function BlackMarketGui:destroy()
 	end
 end
 
--- Lines 17119-17147
+-- Lines 17123-17151
 function BlackMarketGui:close()
 	if self._rename_clbk_id then
 		managers.network.account:remove_gamepad_text_listener(self._rename_clbk_id)
@@ -18241,7 +18313,7 @@ function BlackMarketGui:close()
 	managers.blackmarket:verfify_crew_loadout()
 end
 
--- Lines 17149-17170
+-- Lines 17153-17174
 function BlackMarketGui:_pre_reload()
 	self._temp_panel = self._panel
 	self._temp_fullscreen_panel = self._fullscreen_panel
@@ -18261,7 +18333,7 @@ function BlackMarketGui:_pre_reload()
 	end
 end
 
--- Lines 17172-17178
+-- Lines 17176-17182
 function BlackMarketGui:_post_reload()
 	self._ws:panel():remove(self._temp_panel)
 	self._fullscreen_ws:panel():remove(self._temp_fullscreen_panel)
@@ -18270,7 +18342,7 @@ function BlackMarketGui:_post_reload()
 	self._temp_fullscreen_panel = nil
 end
 
--- Lines 17180-17199
+-- Lines 17184-17203
 function BlackMarketGui:reload()
 	if self._rename_clbk_id then
 		managers.network.account:remove_gamepad_text_listener(self._rename_clbk_id)
@@ -18295,9 +18367,9 @@ function BlackMarketGui:reload()
 	self:_post_reload()
 end
 
--- Lines 17201-17225
+-- Lines 17205-17229
 function BlackMarketGui:get_safe_for_economy_item(id)
-	-- Lines 17203-17215
+	-- Lines 17207-17219
 	local function find_safe_name(id)
 		for safe_id, safe_data in pairs(tweak_data.economy.contents) do
 			if safe_data and not safe_data.rarity then
@@ -18323,7 +18395,7 @@ function BlackMarketGui:get_safe_for_economy_item(id)
 	return tweak_data.economy.safes[safe_id], safe_id
 end
 
--- Lines 17228-17315
+-- Lines 17232-17319
 function BlackMarketGui:create_preload_ws()
 	if self._preload_ws then
 		return
@@ -18339,12 +18411,12 @@ function BlackMarketGui:create_preload_ws()
 
 	new_script.progress = 1
 
-	-- Lines 17238-17240
+	-- Lines 17242-17244
 	function new_script.step_progress()
 		new_script.set_progress(new_script.progress + 1)
 	end
 
-	-- Lines 17241-17255
+	-- Lines 17245-17259
 	function new_script.set_progress(progress)
 		new_script.progress = progress
 
@@ -18443,7 +18515,7 @@ function BlackMarketGui:create_preload_ws()
 	})
 	panel:script().set_progress(1)
 
-	-- Lines 17309-17313
+	-- Lines 17313-17317
 	local function fade_in_animation(panel)
 		panel:hide()
 		coroutine.yield()
@@ -18453,7 +18525,7 @@ function BlackMarketGui:create_preload_ws()
 	panel:animate(fade_in_animation)
 end
 
--- Lines 17317-17336
+-- Lines 17321-17340
 function BlackMarketGui.blur_panel(panel, bg_alpha)
 	panel:bitmap({
 		alpha = 1,
@@ -18473,7 +18545,7 @@ function BlackMarketGui.blur_panel(panel, bg_alpha)
 	})
 end
 
--- Lines 17340-17381
+-- Lines 17344-17385
 function BlackMarketGui:buy_crew_item_callback(data)
 	local cost = managers.blackmarket:crew_item_cost(data.name)
 	local macros = {
@@ -18527,14 +18599,14 @@ function BlackMarketGui:buy_crew_item_callback(data)
 	end
 end
 
--- Lines 17383-17387
+-- Lines 17387-17391
 function BlackMarketGui:_confirm_buy_crew_item_callback(data)
 	managers.menu_component:post_event("item_sell")
 	managers.blackmarket:buy_crew_item(data.name)
 	self:reload()
 end
 
--- Lines 17391-17426
+-- Lines 17395-17430
 function BlackMarketGui:create_context_menu(x, y)
 	self:destroy_context_menu()
 
@@ -18597,7 +18669,7 @@ function BlackMarketGui:create_context_menu(x, y)
 	end
 end
 
--- Lines 17428-17437
+-- Lines 17432-17441
 function BlackMarketGui:destroy_context_menu()
 	self._context_menu_btns = {}
 

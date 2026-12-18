@@ -11,8 +11,19 @@ local MOUSEOVER_COLOR = tweak_data.screen_colors.button_stage_2
 local BUTTON_COLOR = tweak_data.screen_colors.button_stage_3
 
 InfamyTreeItem = InfamyTreeItem or class(ListItem)
+InfamyTreeItem.previewable_items = {
+	gloves = true,
+	masks = true,
+	player_styles = true,
+	weapon_mods = true,
+	weapon_skins = true
+}
+InfamyTreeItem.category_converts = {
+	weapon_mods = "mods",
+	weapon_skins = "weapon_color"
+}
 
--- Lines 15-20
+-- Lines 37-50
 function InfamyTreeItem:init(parent, data)
 	InfamyTreeItem.super.init(self, parent, {
 		input = false,
@@ -26,7 +37,7 @@ function InfamyTreeItem:init(parent, data)
 	self:setup_panel()
 end
 
--- Lines 22-27
+-- Lines 52-57
 function InfamyTreeItem:setup_panel()
 	self._select_panel = self._panel:panel({
 		layer = 5,
@@ -44,22 +55,30 @@ function InfamyTreeItem:setup_panel()
 	self:setup_content_panel()
 end
 
--- Lines 29-125
+-- Lines 59-266
 function InfamyTreeItem:setup_content_panel()
 	self._content_panel:stop()
 	self._content_panel:clear()
 
 	local margin = 10
+	local current_rank = managers.experience:current_rank()
+	local required_rank = self.data.rank_requirement
+	local infamy_owned = managers.infamy:owned(self.data.tier_id)
 
-	self.locked = not managers.infamy:owned(self.data.tier_id) and self.data.rank_requirement > managers.experience:current_rank()
-	self.can_unlock = not managers.infamy:owned(self.data.tier_id) and self.data.rank_requirement <= managers.experience:current_rank()
+	do
+		local not_infamy_owned = not infamy_owned
 
-	if self.locked and not self.can_unlock then
+		self.locked = not_infamy_owned and current_rank < required_rank
+		self.can_unlock = not_infamy_owned and required_rank <= current_rank
+	end
+
+	if self.locked and not self.can_unlock or not self.locked and self.can_unlock then
 		self.name_id = "menu_infamy_box_title"
 		self.desc_id = "menu_infamy_box_description"
-	elseif not self.locked and self.can_unlock then
-		self.name_id = "menu_infamy_box_title"
-		self.desc_id = "menu_infamy_box_description"
+
+		if self.locked then
+			self._content_panel:set_alpha(0.5)
+		end
 	else
 		self.name_id = self.data.tier_data.name_id
 		self.desc_id = self.data.tier_data.desc_id
@@ -68,29 +87,37 @@ function InfamyTreeItem:setup_content_panel()
 	local main_image_texture, main_image_texture_rect, blend_mode = self:get_item_texture_and_rect()
 	local main_image_panel = self._content_panel:panel({
 		name = "image",
-		w = self._content_panel:w() - 50,
-		h = self._content_panel:h() - 50
+		w = self._content_panel:w() - margin,
+		h = self._content_panel:h() - 50,
+		y = margin
 	})
 
 	main_image_panel:set_center_x(self._content_panel:w() / 2)
-	main_image_panel:set_center_y(self._content_panel:w() / 2 - 20)
 
 	if DB:has(Idstring("texture"), main_image_texture) then
 		local main_image = main_image_panel:bitmap({
-			layer = 7,
+			layer = 4,
 			texture = main_image_texture,
 			texture_rect = main_image_texture_rect,
 			blend_mode = blend_mode
 		})
-		local proportion = main_image:w() / main_image:h()
+		local scale = 1
 
-		main_image:set_size(main_image_panel:w() * proportion, main_image_panel:h())
+		if main_image_panel:w() < main_image:w() then
+			scale = math.min(scale, main_image_panel:w() / main_image:w())
+		end
+
+		if main_image_panel:h() < main_image:h() then
+			scale = math.min(scale, main_image_panel:h() / main_image:h())
+		end
+
+		main_image:set_size(main_image:w() * scale, main_image:h() * scale)
 		main_image:set_center(main_image_panel:w() / 2, main_image_panel:h() / 2)
 	end
 
 	local number_text = self._content_panel:text({
 		layer = 5,
-		text = tostring(self.data.rank_requirement),
+		text = tostring(required_rank),
 		font_size = FONT_SIZE,
 		font = FONT,
 		color = self.can_unlock and MOUSEOVER_COLOR or TEXT_COLOR
@@ -100,7 +127,8 @@ function InfamyTreeItem:setup_content_panel()
 	number_text:set_center_x(self._content_panel:w() / 2)
 	number_text:set_bottom(self._content_panel:bottom() - margin)
 
-	if self.data.rank_requirement <= managers.experience:current_rank() then
+	if required_rank <= current_rank then
+		local uses_glow = not infamy_owned
 		local at_level = self:is_current_unlockable() and 0.5 or 1
 		local item_height = 16
 		local line_panel = self._content_panel:panel()
@@ -115,39 +143,43 @@ function InfamyTreeItem:setup_content_panel()
 
 		line_image:set_center_y(number_text:center_y())
 
-		local glow_size = math.min(self._content_panel:h(), self._content_panel:w())
-		local glow_panel = self._content_panel:panel({
-			w = glow_size,
-			h = glow_size,
-			visible = not self.locked and self.can_unlock
-		})
+		local glow_panel, glow1, glow2, glow_size
 
-		glow_panel:set_center(main_image_panel:center())
+		if uses_glow then
+			glow_size = math.min(self._content_panel:h(), self._content_panel:w()) * 1.25
+			glow_panel = self._content_panel:panel({
+				w = glow_size,
+				h = glow_size,
+				visible = not self.locked and self.can_unlock
+			})
 
-		local glow1 = glow_panel:bitmap({
-			blend_mode = "add",
-			halign = "scale",
-			layer = 5,
-			name = "glow1",
-			rotation = 360,
-			texture = "guis/dlcs/infamous/textures/pd2/infamous_tree/spinner_01_df",
-			valign = "scale",
-			w = glow_size,
-			h = glow_size,
-			color = tweak_data.screen_colors.text
-		})
-		local glow2 = glow_panel:bitmap({
-			blend_mode = "add",
-			halign = "scale",
-			layer = 5,
-			name = "glow2",
-			rotation = 360,
-			texture = "guis/dlcs/infamous/textures/pd2/infamous_tree/spinner_02_df",
-			valign = "scale",
-			w = glow_size,
-			h = glow_size,
-			color = tweak_data.screen_colors.text
-		})
+			glow_panel:set_center(main_image_panel:center())
+
+			glow1 = glow_panel:bitmap({
+				blend_mode = "add",
+				halign = "scale",
+				layer = 2,
+				name = "glow1",
+				rotation = 360,
+				texture = "guis/dlcs/infamous/textures/pd2/infamous_tree/spinner_01_df",
+				valign = "scale",
+				w = glow_size,
+				h = glow_size,
+				color = tweak_data.screen_colors.text
+			})
+			glow2 = glow_panel:bitmap({
+				blend_mode = "add",
+				halign = "scale",
+				layer = 2,
+				name = "glow2",
+				rotation = 360,
+				texture = "guis/dlcs/infamous/textures/pd2/infamous_tree/spinner_02_df",
+				valign = "scale",
+				w = glow_size,
+				h = glow_size,
+				color = tweak_data.screen_colors.text
+			})
+		end
 
 		self._content_panel:animate(function()
 			local t = 0
@@ -158,21 +190,25 @@ function InfamyTreeItem:setup_content_panel()
 			local r1 = (0.5 + math.rand(0.3)) * 95
 			local r2 = -(0.5 + math.rand(0.3)) * 95
 			local scroll_right = self.data.scroll_right - self._panel:w()
-			local cx, cy, s, gs
+			local cx, cy, s, glow_scale
 
 			while true do
 				dt = coroutine.yield()
 				t = (t + dt * speed) % 1
-				gs = math.min(math.clamp(math.inverse_lerp(-self._panel:w() / 2, 0, self._panel:world_x()), 0.01, 1), math.clamp(math.inverse_lerp(scroll_right + self._panel:w() / 2, scroll_right, self._panel:world_x()), 0.01, 1))
 
-				glow1:rotate(dt * r1)
-				glow2:rotate(dt * r2)
+				if uses_glow and glow_panel and glow1 and glow2 then
+					glow_scale = math.min(math.clamp(math.inverse_lerp(-self._panel:w() / 2, 0, self._panel:world_x()), 0.01, 1), math.clamp(math.inverse_lerp(scroll_right + self._panel:w() / 2, scroll_right, self._panel:world_x()), 0.01, 1))
 
-				cx, cy = glow_panel:center()
-				s = (math.sin(t * 180) * 0.1 + 0.9) * glow_size * 1.05 * gs
+					glow1:rotate(dt * r1)
+					glow2:rotate(dt * r2)
 
-				glow_panel:set_size(s, s)
-				glow_panel:set_center(cx, cy)
+					cx, cy = glow_panel:center()
+					s = (math.sin(t * 180) * 0.1 + 0.9) * glow_size * 1.05 * glow_scale
+
+					glow_panel:set_size(s, s)
+					glow_panel:set_center(cx, cy)
+					glow_panel:set_alpha(glow_scale)
+				end
 
 				movement = (movement + dt * 10 * 0.5) % line_image:texture_width()
 
@@ -188,28 +224,22 @@ function InfamyTreeItem:setup_content_panel()
 	end
 end
 
--- Lines 127-137
+-- Lines 269-281
 function InfamyTreeItem:set_backlight(state)
 	if self._backlight then
 		self._panel:remove(self._backlight)
 	end
 
-	if state then
-		self._backlight = self._panel:rect({
-			layer = 1,
-			name = "backlight",
-			color = Color(125, 0, 0, 0) / 255
-		})
-	else
-		self._backlight = self._panel:rect({
-			layer = 1,
-			name = "backlight",
-			color = Color(175, 0, 0, 0) / 255
-		})
-	end
+	local backlight_color = (state and Color(125, 0, 0, 0) or Color(175, 0, 0, 0)) / 255
+
+	self._backlight = self._panel:rect({
+		layer = 1,
+		name = "backlight",
+		color = backlight_color
+	})
 end
 
--- Lines 139-176
+-- Lines 283-329
 function InfamyTreeItem:get_item_texture_and_rect()
 	local texture_id, texture_rect
 	local blend_mode = "normal"
@@ -217,20 +247,17 @@ function InfamyTreeItem:get_item_texture_and_rect()
 	if self:is_open() and self:is_previewable() then
 		local item_id = self:get_previewable_id()
 		local category_id = self:get_preview_category()
-		local td = tweak_data.blackmarket[category_id][item_id]
+		local tweak_data_blackmarket = tweak_data.blackmarket[category_id][item_id]
 
 		texture_id = "guis/"
 
-		local bundle_folder = td.texture_bundle_folder
+		local bundle_folder = tweak_data_blackmarket.texture_bundle_folder
 
 		if bundle_folder then
 			texture_id = texture_id .. "dlcs/" .. tostring(bundle_folder) .. "/"
 		end
 
-		if category_id == "weapon_skins" then
-			category_id = "weapon_color"
-		end
-
+		category_id = InfamyTreeItem.category_converts[category_id] or category_id
 		texture_id = texture_id .. "textures/pd2/blackmarket/icons/" .. category_id .. "/" .. item_id
 	else
 		local xy = (self.locked or self.can_unlock) and {
@@ -255,15 +282,17 @@ function InfamyTreeItem:get_item_texture_and_rect()
 		texture_rect = nil
 	end
 
+	Application:debug("[InfamyTreeItem:get_item_texture_and_rect]", texture_id, texture_rect, blend_mode)
+
 	return texture_id, texture_rect, blend_mode
 end
 
--- Lines 178-180
+-- Lines 331-333
 function InfamyTreeItem:get_child(name)
 	return self._content_panel:child(name)
 end
 
--- Lines 182-193
+-- Lines 335-349
 function InfamyTreeItem:is_current_unlockable()
 	local list = tweak_data.infamy.tree
 
@@ -280,59 +309,82 @@ function InfamyTreeItem:is_current_unlockable()
 	return false
 end
 
--- Lines 195-197
+-- Lines 351-354
 function InfamyTreeItem:is_open()
 	return not self.locked and not self.can_unlock
 end
 
--- Lines 199-201
+-- Lines 356-358
 function InfamyTreeItem:get_infamy_item()
 	return tweak_data.infamy.items[self.data.tier_id]
 end
 
--- Lines 203-205
+-- Lines 360-362
 function InfamyTreeItem:get_infamy_upgrades()
 	return self:get_infamy_item().upgrades
 end
 
--- Lines 207-210
+-- Lines 366-374
 function InfamyTreeItem:is_previewable()
-	local tdu = self:get_infamy_upgrades()
+	for _, upgrade in ipairs(self:get_infamy_upgrades()) do
+		local category_id = upgrade[2]
 
-	return tdu and tdu[1] and tdu[1][2] and (tdu[1][2] == "masks" or tdu[1][2] == "weapon_skins" or tdu[1][2] == "gloves" or tdu[1][2] == "player_styles")
+		if InfamyTreeItem.previewable_items[category_id] then
+			return upgrade
+		end
+	end
 end
 
--- Lines 212-215
+-- Lines 377-385
 function InfamyTreeItem:get_previewable_id()
-	return self:is_previewable() and self:get_infamy_upgrades()[1][3]
+	local previewable_data = self:is_previewable()
+
+	if previewable_data then
+		return previewable_data[3]
+	end
+
+	return nil
 end
 
--- Lines 217-220
+-- Lines 387-395
 function InfamyTreeItem:get_preview_category()
-	return self:is_previewable() and self:get_infamy_upgrades()[1][2]
+	local previewable_data = self:is_previewable()
+
+	if previewable_data then
+		return previewable_data[2]
+	end
+
+	return nil
 end
 
--- Lines 222-226
+-- Lines 397-403
 function InfamyTreeItem:mouse_moved(button, x, y)
 	if self:inside(x, y) and not self:is_open() then
 		return true, "link"
 	end
 end
 
--- Lines 228-246
+-- Lines 405-436
 function InfamyTreeItem:spawn_preview()
 	if self:is_previewable() then
+		local previewable_id = self:get_previewable_id()
+
 		if self:get_preview_category() == "masks" then
-			managers.menu_scene:spawn_mask(self:get_previewable_id(), nil, Vector3(-50, 0, 10))
+			managers.menu_scene:spawn_mask(previewable_id, nil, Vector3(-50, 0, 10))
 		elseif self:get_preview_category() == "player_styles" then
-			managers.menu_scene:spawn_infamy_outfit_preview(self:get_previewable_id(), self:get_infamy_upgrades()[1][4] or nil)
+			managers.menu_scene:spawn_infamy_outfit_preview(previewable_id, self:get_infamy_upgrades()[1][4] or nil)
 		elseif self:get_preview_category() == "gloves" then
-			managers.menu_scene:spawn_infamy_gloves_preview(self:get_previewable_id())
+			managers.menu_scene:spawn_infamy_gloves_preview(previewable_id)
 		elseif self:get_preview_category() == "weapon_skins" then
-			managers.menu_scene:spawn_infamy_weapon_preview(self:get_previewable_id())
+			managers.menu_scene:spawn_infamy_weapon_preview(previewable_id)
+		elseif self:get_preview_category() == "weapon_mods" then
+			managers.menu_scene:spawn_infamy_weapon_mod_preview(previewable_id)
 		end
 	elseif self:is_open() then
 		if self:get_infamy_upgrades().join_stingers then
+			local join_stinger = self:get_infamy_upgrades().join_stingers[1]
+
+			managers.menu:play_join_stinger_by_index(join_stinger)
 			managers.menu_scene:spawn_infamy_card_preview("enable_card_sound", true)
 		elseif self:get_infamy_upgrades().infamous_xp then
 			managers.menu_scene:spawn_infamy_card_preview("enable_card_exp", true)
@@ -340,7 +392,7 @@ function InfamyTreeItem:spawn_preview()
 	end
 end
 
--- Lines 248-272
+-- Lines 438-462
 function InfamyTreeItem:_selected_changed(state)
 	InfamyTreeItem.super._selected_changed(self, state)
 
@@ -367,7 +419,7 @@ end
 
 ComingSoonItem = ComingSoonItem or class(ListItem)
 
--- Lines 276-288
+-- Lines 468-500
 function ComingSoonItem:init(parent)
 	ComingSoonItem.super.init(self, parent, {
 		input = false,
@@ -409,22 +461,19 @@ function ComingSoonItem:init(parent)
 	})
 end
 
--- Lines 290-292
+-- Lines 502-504
 function ComingSoonItem:is_previewable()
 	return false
 end
 
--- Lines 294-296
+-- Lines 506-508
 function ComingSoonItem:is_open()
 	return false
 end
 
-local is_win_32 = IS_PC
-local WIDTH_MULTIPLIER = is_win_32 and 0.65 or 0.5
-
 InfamyTreeGui = InfamyTreeGui or class(ExtendedPanel)
 
--- Lines 304-338
+-- Lines 514-552
 function InfamyTreeGui:init(ws, fullscreen_ws, node)
 	if InfamyTreeGui.panel_crash_protection then
 		InfamyTreeGui.panel_crash_protection:remove_self()
@@ -445,18 +494,13 @@ function InfamyTreeGui:init(ws, fullscreen_ws, node)
 	managers.menu_scene:on_setup_infamy_menu()
 	self:_setup()
 
-	local player_rank = managers.experience:current_rank()
-	local closest_difference = 1000
-	local closest_rank = self.scroll:items()[1]
+	local closest_rank = self.scroll:items()[#self.scroll:items()]
 
 	for index, item in ipairs(self.scroll:items()) do
-		if getmetatable(item) == InfamyTreeItem then
-			local difference = math.abs(item.data.rank_requirement - player_rank)
+		if getmetatable(item) == InfamyTreeItem and (item.can_unlock or item.locked) then
+			closest_rank = item
 
-			if difference < closest_difference then
-				closest_difference = difference
-				closest_rank = item
-			end
+			break
 		end
 	end
 
@@ -464,7 +508,7 @@ function InfamyTreeGui:init(ws, fullscreen_ws, node)
 	self.scroll:scroll_to_show_item_at_world(self.scroll:selected_item(), self.scroll:world_center_x())
 end
 
--- Lines 340-567
+-- Lines 554-769
 function InfamyTreeGui:_setup()
 	if alive(self._panel) then
 		self._ws:panel():remove(self._panel)
@@ -941,7 +985,7 @@ function InfamyTreeGui:_setup()
 	end
 end
 
--- Lines 569-604
+-- Lines 771-789
 function InfamyTreeGui:close()
 	if self._panel then
 		self:remove_self()
@@ -963,7 +1007,7 @@ function InfamyTreeGui:close()
 	end
 end
 
--- Lines 606-747
+-- Lines 791-954
 function InfamyTreeGui:update_detail_panels()
 	local item = self.scroll:selected_item()
 
@@ -979,6 +1023,14 @@ function InfamyTreeGui:update_detail_panels()
 		overlap_panel:set_center_y(self.main_display_panel:h() / 2)
 		overlap_panel:rect({
 			color = Color(200, 0, 0, 0) / 255
+		})
+		BoxGuiObject:new(overlap_panel, {
+			sides = {
+				1,
+				1,
+				1,
+				1
+			}
 		})
 
 		local reason_text = item.locked and "menu_infamy_banner_unlock" or "menu_infamy_banner_already_unlocked"
@@ -1032,7 +1084,6 @@ function InfamyTreeGui:update_detail_panels()
 	detail_desc:set_w(self.detail_panel_content:w() - margin * 2)
 	detail_desc:set_top(detail_title:bottom())
 	detail_desc:set_left(margin)
-	detail_desc:set_align("justified")
 	managers.menu_component:add_colors_to_text_object(detail_desc, tweak_data.screen_colors.resource)
 
 	if item:is_open() then
@@ -1051,7 +1102,7 @@ function InfamyTreeGui:update_detail_panels()
 		for _, upgrade in ipairs(infamy_tweak.upgrades) do
 			local category = upgrade[2]
 
-			if category == "colors" or category == "textures" or category == "materials" or category == "masks" or category == "weapon_skins" or category == "gloves" or category == "player_styles" or category == "weapon_mods" then
+			if category == "textures" or category == "materials" or category == "masks" or category == "weapon_skins" or category == "gloves" or category == "player_styles" or category == "weapon_mods" then
 				item_amount = item_amount + 1
 			end
 		end
@@ -1065,54 +1116,76 @@ function InfamyTreeGui:update_detail_panels()
 			local global_value = item[1]
 			local category = item[2]
 			local item_id = item[3]
+			local item_tweak_data = tweak_data.blackmarket[category][item_id]
+			local guis_catalog = "guis/"
+			local bundle_folder = item_tweak_data and item_tweak_data.texture_bundle_folder
 
-			if category == "join_stingers" == false then
-				local item_tweak_data = tweak_data.blackmarket[category][item_id]
-				local guis_catalog = "guis/"
-				local bundle_folder = item_tweak_data and item_tweak_data.texture_bundle_folder
+			if category == "player_styles" and item[4] then
+				local material_variation = tweak_data.blackmarket[category][item_id].material_variations
 
-				if category == "player_styles" and item[4] then
-					local material_variation = tweak_data.blackmarket[category][item_id].material_variations
+				item_tweak_data = material_variation and material_variation[item[4]] or tweak_data.blackmarket[category][item_id]
+				bundle_folder = item_tweak_data and item_tweak_data.texture_bundle_folder or bundle_folder
+				item_id = item_id .. "_" .. item[4]
+			end
 
-					item_tweak_data = material_variation and material_variation[item[4]] or tweak_data.blackmarket[category][item_id]
-					bundle_folder = item_tweak_data and item_tweak_data.texture_bundle_folder or bundle_folder
-					item_id = item_id .. "_" .. item[4]
-				end
+			if bundle_folder then
+				guis_catalog = guis_catalog .. "dlcs/" .. tostring(bundle_folder) .. "/"
+			end
 
-				if bundle_folder then
-					guis_catalog = guis_catalog .. "dlcs/" .. tostring(bundle_folder) .. "/"
-				end
+			if category == "textures" then
+				local icon_texture = tweak_data.blackmarket.textures[item_id].texture
 
-				if category == "colors" then
-					local colors_panel = desc_upgrade:panel({
-						name = item_id .. "_color_panel",
+				if DB:has(Idstring("texture"), icon_texture) then
+					local panel = desc_upgrade:panel({
+						layer = 1,
+						name = item_id .. "_image",
 						x = x - icon_size / 2,
 						y = y_pos,
 						w = icon_size,
 						h = icon_size
 					})
+					local texture_count = managers.menu_component:request_texture(icon_texture, callback(self, self, "_texture_done_clbk", {
+						render_template = "VertexColorTexturedPatterns",
+						panel = panel
+					}))
 
-					colors_panel:bitmap({
-						layer = 2,
-						texture = "guis/textures/pd2/blackmarket/icons/colors/color_bg",
-						name = item_id .. "_color_bg"
+					self:add_loading_animation(panel)
+					table.insert(self._requested_textures, {
+						texture_count = texture_count,
+						texture = icon_texture
 					})
-					colors_panel:bitmap({
-						layer = 1,
-						texture = "guis/textures/pd2/blackmarket/icons/colors/color_02",
-						name = item_id .. "_color_1",
-						color = tweak_data.blackmarket.colors[item_id].colors[1]
-					})
-					colors_panel:bitmap({
-						layer = 1,
-						texture = "guis/textures/pd2/blackmarket/icons/colors/color_01",
-						name = item_id .. "_color_2",
-						color = tweak_data.blackmarket.colors[item_id].colors[2]
-					})
-				elseif category == "textures" then
-					local icon_texture = tweak_data.blackmarket.textures[item_id].texture
+				end
+			elseif category == "weapon_skins" then
+				local icon_texture = guis_catalog .. "textures/pd2/blackmarket/icons/weapon_color/" .. item_id
 
-					if DB:has(Idstring("texture"), icon_texture) then
+				if DB:has(Idstring("texture"), icon_texture) then
+					desc_upgrade:bitmap({
+						layer = 1,
+						name = item_id .. "_image",
+						x = x - icon_size / 2,
+						y = y_pos,
+						w = icon_size,
+						h = icon_size,
+						texture = icon_texture,
+						texture_rect = {
+							62,
+							10,
+							132,
+							108
+						}
+					})
+				end
+			else
+				local gui_category = category
+
+				if gui_category == "weapon_mods" then
+					gui_category = "mods"
+				end
+
+				local icon_texture = guis_catalog .. "textures/pd2/blackmarket/icons/" .. gui_category .. "/" .. item_id
+
+				if DB:has(Idstring("texture"), icon_texture) then
+					if category == "materials" then
 						local panel = desc_upgrade:panel({
 							layer = 1,
 							name = item_id .. "_image",
@@ -1122,7 +1195,6 @@ function InfamyTreeGui:update_detail_panels()
 							h = icon_size
 						})
 						local texture_count = managers.menu_component:request_texture(icon_texture, callback(self, self, "_texture_done_clbk", {
-							render_template = "VertexColorTexturedPatterns",
 							panel = panel
 						}))
 
@@ -1131,93 +1203,43 @@ function InfamyTreeGui:update_detail_panels()
 							texture_count = texture_count,
 							texture = icon_texture
 						})
-					end
-				elseif category == "weapon_skins" then
-					local icon_texture = guis_catalog .. "textures/pd2/blackmarket/icons/weapon_color/" .. item_id
-
-					if DB:has(Idstring("texture"), icon_texture) then
-						desc_upgrade:bitmap({
+					else
+						local bm = desc_upgrade:bitmap({
 							layer = 1,
 							name = item_id .. "_image",
-							x = x - icon_size / 2,
-							y = y_pos,
-							w = icon_size,
-							h = icon_size,
-							texture = icon_texture,
-							texture_rect = {
-								62,
-								10,
-								132,
-								108
-							}
+							texture = icon_texture
 						})
-					end
-				else
-					local gui_category = category
+						local proportion = bm:w() / bm:h()
 
-					if gui_category == "weapon_mods" then
-						gui_category = "mods"
-					end
-
-					local icon_texture = guis_catalog .. "textures/pd2/blackmarket/icons/" .. gui_category .. "/" .. item_id
-
-					if DB:has(Idstring("texture"), icon_texture) then
-						if category == "materials" then
-							local panel = desc_upgrade:panel({
-								layer = 1,
-								name = item_id .. "_image",
-								x = x - icon_size / 2,
-								y = y_pos,
-								w = icon_size,
-								h = icon_size
-							})
-							local texture_count = managers.menu_component:request_texture(icon_texture, callback(self, self, "_texture_done_clbk", {
-								panel = panel
-							}))
-
-							self:add_loading_animation(panel)
-							table.insert(self._requested_textures, {
-								texture_count = texture_count,
-								texture = icon_texture
-							})
-						else
-							local bm = desc_upgrade:bitmap({
-								layer = 1,
-								name = item_id .. "_image",
-								texture = icon_texture
-							})
-							local proportion = bm:w() / bm:h()
-
-							bm:set_size(icon_size * proportion, icon_size)
-							bm:set_position(x - bm:w() / 2, y_pos)
-						end
+						bm:set_size(icon_size * proportion, icon_size)
+						bm:set_position(x - bm:w() / 2, y_pos)
 					end
 				end
-
-				local icon_text = desc_upgrade:text({
-					align = "center",
-					layer = 1,
-					word_wrap = true,
-					wrap = true,
-					name = item_id .. "_text",
-					text = managers.localization:text(item_tweak_data.name_id),
-					h = icon_size,
-					w = desc_upgrade:w() / 3 - 5,
-					font = tweak_data.menu.pd2_medium_font,
-					font_size = tweak_data.menu.pd2_medium_font_size
-				})
-
-				self.make_fine_text(icon_text)
-				icon_text:set_center_x(x)
-				icon_text:set_center_y(y_pos - 30)
-
-				x = x + x_pos_increment
 			end
+
+			local icon_text = desc_upgrade:text({
+				align = "center",
+				layer = 1,
+				word_wrap = true,
+				wrap = true,
+				name = item_id .. "_text",
+				text = managers.localization:text(item_tweak_data.name_id),
+				h = icon_size,
+				w = desc_upgrade:w() / 3 - 5,
+				font = tweak_data.menu.pd2_medium_font,
+				font_size = tweak_data.menu.pd2_medium_font_size
+			})
+
+			self.make_fine_text(icon_text)
+			icon_text:set_center_x(x)
+			icon_text:set_center_y(y_pos - 30)
+
+			x = x + x_pos_increment
 		end
 	end
 end
 
--- Lines 749-756
+-- Lines 956-963
 function InfamyTreeGui:item_clicked(item)
 	if item.can_unlock and not managers.infamy:owned(item.data.tier_id) then
 		local params = {}
@@ -1230,7 +1252,7 @@ function InfamyTreeGui:item_clicked(item)
 	end
 end
 
--- Lines 758-774
+-- Lines 965-981
 function InfamyTreeGui:unlock_infamy_item(item)
 	if item.can_unlock and not managers.infamy:owned(item.data.tier_id) then
 		managers.infamy:unlock_item(item.data.tier_id)
@@ -1249,7 +1271,7 @@ function InfamyTreeGui:unlock_infamy_item(item)
 	end
 end
 
--- Lines 776-807
+-- Lines 983-1016
 function InfamyTreeGui:check_infamous_drop_parameter(data)
 	if data.upgrades and data.upgrades.infamous_lootdrop then
 		local stars = managers.experience:level_to_stars()
@@ -1285,7 +1307,7 @@ function InfamyTreeGui:check_infamous_drop_parameter(data)
 	end
 end
 
--- Lines 809-814
+-- Lines 1018-1023
 function InfamyTreeGui:input_focus()
 	if managers.menu_scene and managers.menu_scene:input_focus() then
 		return false
@@ -1294,7 +1316,7 @@ function InfamyTreeGui:input_focus()
 	return 2
 end
 
--- Lines 816-889
+-- Lines 1025-1084
 function InfamyTreeGui:mouse_moved(o, x, y)
 	if managers.menu_scene and managers.menu_scene:input_focus() then
 		return false
@@ -1365,7 +1387,7 @@ function InfamyTreeGui:mouse_moved(o, x, y)
 	return used, pointer
 end
 
--- Lines 891-938
+-- Lines 1086-1127
 function InfamyTreeGui:mouse_pressed(button, x, y)
 	if self.scroll:mouse_pressed(button, x, y) then
 		return true
@@ -1418,22 +1440,22 @@ function InfamyTreeGui:mouse_pressed(button, x, y)
 	end
 end
 
--- Lines 940-942
+-- Lines 1129-1131
 function InfamyTreeGui:mouse_released(o, button, x, y)
 	self.scroll:mouse_released(button, x, y)
 end
 
--- Lines 944-946
+-- Lines 1133-1135
 function InfamyTreeGui:move_left()
 	self.scroll:move_up()
 end
 
--- Lines 948-950
+-- Lines 1137-1139
 function InfamyTreeGui:move_right()
 	self.scroll:move_down()
 end
 
--- Lines 952-962
+-- Lines 1141-1151
 function InfamyTreeGui:special_btn_pressed(button)
 	if self._can_go_infamous and button == Idstring("menu_go_infamous") then
 		MenuCallbackHandler:become_infamous({
@@ -1454,7 +1476,7 @@ function InfamyTreeGui:special_btn_pressed(button)
 	return false
 end
 
--- Lines 964-969
+-- Lines 1153-1158
 function InfamyTreeGui:confirm_pressed()
 	local selected_item = self.scroll:selected_item()
 
@@ -1463,9 +1485,9 @@ function InfamyTreeGui:confirm_pressed()
 	end
 end
 
--- Lines 971-1007
+-- Lines 1160-1196
 function InfamyTreeGui:add_loading_animation(panel)
-	-- Lines 972-994
+	-- Lines 1161-1183
 	local function animate_loading_texture(o)
 		o:set_color(Color(0, 0, 1, 1))
 
@@ -1513,7 +1535,7 @@ function InfamyTreeGui:add_loading_animation(panel)
 	bitmap:animate(animate_loading_texture)
 end
 
--- Lines 1009-1026
+-- Lines 1198-1215
 function InfamyTreeGui:_texture_done_clbk(params, texture_ids)
 	if alive(params.panel) then
 		params.panel:clear()
@@ -1541,13 +1563,13 @@ function InfamyTreeGui:_texture_done_clbk(params, texture_ids)
 	until not found
 end
 
--- Lines 1447-1474
+-- Lines 1217-1243
 function InfamyTreeGui:_flash_item(item)
 	local text = item.panel:child("text")
 	local image = item.panel:child("image")
 	local border = item.border
 
-	-- Lines 1452-1467
+	-- Lines 1222-1237
 	local function flash_anim()
 		local color = tweak_data.screen_colors.item_stage_1
 		local lerp_color
@@ -1569,7 +1591,7 @@ function InfamyTreeGui:_flash_item(item)
 	item.panel:animate(flash_anim)
 end
 
--- Lines 1476-1646
+-- Lines 1245-1454
 function InfamyTreeGui:_update_description(name, unlocked)
 	local desc_title = self._description_panel:child("description_title")
 	local desc_text = self._description_panel:child("description_text")
@@ -1660,12 +1682,12 @@ function InfamyTreeGui:_update_description(name, unlocked)
 	local _, _, _, h = desc_warning:text_rect()
 
 	desc_warning:set_size(self._description_panel:w() - 20, h)
-	desc_warning:set_top(desc_title:bottom() + (is_win_32 and 10 or 0))
+	desc_warning:set_top(desc_title:bottom() + (IS_PC and 10 or 0))
 
 	local _, _, _, h = desc_text:text_rect()
 
 	desc_text:set_size(self._description_panel:w() - 20, h)
-	desc_text:set_top(desc_warning:bottom() + (is_win_32 and 5 or 0))
+	desc_text:set_top(desc_warning:bottom() + (IS_PC and 5 or 0))
 
 	if name then
 		desc_upgrade = self._description_panel:panel({
@@ -1673,14 +1695,8 @@ function InfamyTreeGui:_update_description(name, unlocked)
 		})
 
 		local infamy_tweak = tweak_data.infamy.items[name]
-		local category_list = {
-			color = "colors",
-			mask = "masks",
-			material = "materials",
-			texture = "textures"
-		}
 		local icon_size = 64
-		local y = desc_text:bottom() + (is_win_32 and 10 or 0)
+		local y = desc_text:bottom() + (IS_PC and 10 or 0)
 
 		for bonus, item in ipairs(infamy_tweak.upgrades) do
 			local global_value = item[1]
@@ -1694,37 +1710,7 @@ function InfamyTreeGui:_update_description(name, unlocked)
 				guis_catalog = guis_catalog .. "dlcs/" .. tostring(bundle_folder) .. "/"
 			end
 
-			if category == "colors" then
-				desc_upgrade:bitmap({
-					layer = 2,
-					texture = "guis/textures/pd2/blackmarket/icons/colors/color_bg",
-					x = 10,
-					name = item_id .. "_color_bg",
-					y = y,
-					w = icon_size,
-					h = icon_size
-				})
-				desc_upgrade:bitmap({
-					layer = 1,
-					texture = "guis/textures/pd2/blackmarket/icons/colors/color_02",
-					x = 10,
-					name = item_id .. "_color_1",
-					y = y,
-					w = icon_size,
-					h = icon_size,
-					color = tweak_data.blackmarket.colors[item_id].colors[1]
-				})
-				desc_upgrade:bitmap({
-					layer = 1,
-					texture = "guis/textures/pd2/blackmarket/icons/colors/color_01",
-					x = 10,
-					name = item_id .. "_color_2",
-					y = y,
-					w = icon_size,
-					h = icon_size,
-					color = tweak_data.blackmarket.colors[item_id].colors[2]
-				})
-			elseif category == "textures" then
+			if category == "textures" then
 				local icon_texture = tweak_data.blackmarket.textures[item_id].texture
 
 				if DB:has(Idstring("texture"), icon_texture) then
@@ -1813,41 +1799,48 @@ function InfamyTreeGui:_update_description(name, unlocked)
 	end
 end
 
--- Lines 1666-1696
+-- Lines 1456-1491
 function InfamyTreeGui:_unlock_item(index)
+	Application:stack_dump_error("DEPRECATED")
+
 	if not self._tree_items[index] then
 		return
 	end
 
-	if not self._tree_items[index].unlocked then
-		self:_flash_item(self._tree_items[index])
+	local tree_item = self._tree_items[index]
+
+	if not tree_item.unlocked then
+		self:_flash_item(tree_item)
 
 		return
 	end
 
-	if self._tree_items[index].owned then
+	if tree_item.owned then
 		return
 	end
 
 	local infamy_name = tweak_data.infamy.tree[index]
 
 	if managers.infamy:required_points(infamy_name) then
+		local infamy_item = tweak_data.infamy.items[infamy_name]
 		local params = {}
 
 		params.text_string = "dialog_unlock_infamyitem"
-		params.infamy_item = managers.localization:to_upper_text(tweak_data.infamy.items[infamy_name].name_id)
-		params.points = Application:digest_value(tweak_data.infamy.items[infamy_name].cost, false)
+		params.infamy_item = managers.localization:to_upper_text(infamy_item.name_id)
+		params.points = Application:digest_value(infamy_item.cost, false)
 		params.remaining_points = managers.infamy:points()
 		params.yes_func = callback(self, self, "_dialog_confirm_yes", index)
 
 		managers.menu:show_confirm_infamypoints(params)
 	else
-		self:_flash_item(self._tree_items[index])
+		self:_flash_item(tree_item)
 	end
 end
 
--- Lines 1698-1734
+-- Lines 1493-1531
 function InfamyTreeGui:_select_item(index)
+	Application:stack_dump_error("DEPRECATED")
+
 	if type(index) == "string" then
 		for i, name in ipairs(tweak_data.infamy.tree) do
 			if name == index then
@@ -1900,8 +1893,10 @@ function InfamyTreeGui:_select_item(index)
 	end
 end
 
--- Lines 1736-1753
+-- Lines 1533-1553
 function InfamyTreeGui:_dialog_confirm_yes(index)
+	Application:stack_dump_error("DEPRECATED")
+
 	local infamy_item = self._tree_items[index]
 	local infamy_name = tweak_data.infamy.tree[index]
 
@@ -1923,8 +1918,10 @@ function InfamyTreeGui:_dialog_confirm_yes(index)
 	self:reload()
 end
 
--- Lines 1755-1811
+-- Lines 1555-1610
 function InfamyTreeGui:reload()
+	Application:stack_dump_error("DEPRECATED??")
+
 	local tree_rows = tweak_data.infamy.tree_rows or 3
 	local tree_cols = tweak_data.infamy.tree_cols or 3
 	local neighbour_non_alpha = 0.55
@@ -1938,6 +1935,8 @@ function InfamyTreeGui:reload()
 		item.unselect_size = item.owned and self._owned_unselected_size or item.unlocked and self._unlocked_unselected_size or self._locked_unselected_size
 
 		if item.neighbour_left then
+			Application:stack_dump_error("DEPRECATED NEIGHBOUR LEFT")
+
 			local neighbour_left = index - 1
 
 			if self._tree_items[neighbour_left] then
@@ -1951,6 +1950,8 @@ function InfamyTreeGui:reload()
 		end
 
 		if item.neighbour_top then
+			Application:stack_dump_error("DEPRECATED NEIGHBOUR TOP")
+
 			local neighbour_top = index - tree_cols
 
 			if self._tree_items[neighbour_top] then
@@ -1979,7 +1980,7 @@ function InfamyTreeGui:reload()
 	end
 end
 
--- Lines 1813-1815
+-- Lines 1612-1614
 function InfamyTreeGui:set_layer(layer)
 	self._panel:set_layer(self._init_layer + layer)
 end

@@ -1,6 +1,6 @@
 UpgradesTweakData = UpgradesTweakData or class()
 
--- Lines 3-2764
+-- Lines 3-2765
 function UpgradesTweakData:_init_pd2_values()
 	self:_init_value_tables()
 
@@ -184,10 +184,11 @@ function UpgradesTweakData:_init_pd2_values()
 	self.taser_malfunction_min = 5
 	self.taser_malfunction_max = 30
 	self.counter_taser_damage = 0.5
+	self.morale_boost_range = 900
 	self.morale_boost_speed_bonus = 1.2
+	self.morale_boost_reload_speed_bonus = 1.2
 	self.morale_boost_suppression_resistance = 1
 	self.morale_boost_time = 10
-	self.morale_boost_reload_speed_bonus = 1.2
 	self.morale_boost_base_cooldown = 3.5
 	self.max_weapon_dmg_mul_stacks = 4
 	self.max_melee_weapon_dmg_mul_stacks = 1
@@ -3895,7 +3896,7 @@ function UpgradesTweakData:_init_pd2_values()
 		end
 	end
 
-	-- Lines 1397-1399
+	-- Lines 1398-1400
 	local function pr(value, format)
 		return string.format(format or "%g%%", value)
 	end
@@ -4903,7 +4904,7 @@ function UpgradesTweakData:_init_pd2_values()
 	end
 end
 
--- Lines 2766-3991
+-- Lines 2767-4005
 function UpgradesTweakData:init(tweak_data)
 	self.level_tree = {}
 	self.level_tree[0] = {
@@ -4986,7 +4987,8 @@ function UpgradesTweakData:init(tweak_data)
 		upgrades = {
 			"rep_upgrade1",
 			"cutters",
-			"shawn"
+			"shawn",
+			"no69"
 		}
 	}
 	self.level_tree[12] = {
@@ -5306,7 +5308,8 @@ function UpgradesTweakData:init(tweak_data)
 			"wing",
 			"judge",
 			"x_judge",
-			"r93"
+			"r93",
+			"perry"
 		}
 	}
 	self.level_tree[36] = {
@@ -5903,6 +5906,7 @@ function UpgradesTweakData:init(tweak_data)
 	self:_dart_weapon_definitions()
 	self:_flun_weapon_definitions()
 	self:_bleckert_weapon_definitions()
+	self:_perry_definitions()
 	self:_melee_weapon_definitions()
 	self:_grenades_definitions()
 	self:_carry_definitions()
@@ -5964,7 +5968,7 @@ function UpgradesTweakData:init(tweak_data)
 	end
 end
 
--- Lines 3994-4049
+-- Lines 4008-4063
 function UpgradesTweakData:_init_value_tables()
 	self.values = {}
 	self.values.player = {}
@@ -6004,7 +6008,7 @@ function UpgradesTweakData:_init_value_tables()
 	self.values.team.damage_dampener = {}
 end
 
--- Lines 4052-4102
+-- Lines 4066-4116
 function UpgradesTweakData:_init_values()
 	self.values.weapon = self.values.weapon or {}
 	self.values.weapon.reload_speed_multiplier = {
@@ -6084,7 +6088,7 @@ function UpgradesTweakData:_init_values()
 	}
 end
 
--- Lines 4105-8107
+-- Lines 4119-8121
 function UpgradesTweakData:_player_definitions()
 	self.definitions.body_armor1 = {
 		armor_id = "level_2",
@@ -10130,7 +10134,7 @@ function UpgradesTweakData:_player_definitions()
 	end
 end
 
--- Lines 8110-8245
+-- Lines 8124-8259
 function UpgradesTweakData:_trip_mine_definitions()
 	self.definitions.trip_mine = {
 		category = "equipment",
@@ -10270,7 +10274,7 @@ function UpgradesTweakData:_trip_mine_definitions()
 	}
 end
 
--- Lines 8248-8362
+-- Lines 8262-8376
 function UpgradesTweakData:_ecm_jammer_definitions()
 	self.definitions.ecm_jammer = {
 		category = "equipment",
@@ -10393,7 +10397,7 @@ function UpgradesTweakData:_ecm_jammer_definitions()
 	}
 end
 
--- Lines 8365-8418
+-- Lines 8379-8432
 function UpgradesTweakData:_ammo_bag_definitions()
 	self.definitions.ammo_bag = {
 		category = "equipment",
@@ -10450,7 +10454,7 @@ function UpgradesTweakData:_ammo_bag_definitions()
 	}
 end
 
--- Lines 8421-8482
+-- Lines 8435-8496
 function UpgradesTweakData:_doctor_bag_definitions()
 	self.definitions.doctor_bag = {
 		category = "equipment",
@@ -10516,7 +10520,7 @@ function UpgradesTweakData:_doctor_bag_definitions()
 	}
 end
 
--- Lines 8485-8586
+-- Lines 8499-8600
 function UpgradesTweakData:_cable_tie_definitions()
 	self.definitions.cable_tie = {
 		category = "equipment",
@@ -10623,7 +10627,7 @@ function UpgradesTweakData:_cable_tie_definitions()
 	}
 end
 
--- Lines 8591-8598
+-- Lines 8605-8612
 function UpgradesTweakData:_armor_kit_definitions()
 	self.definitions.armor_kit = {
 		category = "equipment",
@@ -10633,7 +10637,7 @@ function UpgradesTweakData:_armor_kit_definitions()
 	}
 end
 
--- Lines 8601-8811
+-- Lines 8615-8825
 function UpgradesTweakData:_sentry_gun_definitions()
 	self.definitions.sentry_gun = {
 		category = "equipment",
@@ -10854,7 +10858,7 @@ function UpgradesTweakData:_sentry_gun_definitions()
 	}
 end
 
--- Lines 8813-8824
+-- Lines 8827-8838
 function UpgradesTweakData:_rep_definitions()
 	local rep_upgrades = self.values.rep_upgrades
 
@@ -10868,7 +10872,7 @@ function UpgradesTweakData:_rep_definitions()
 	end
 end
 
--- Lines 8827-8921
+-- Lines 8841-8935
 function UpgradesTweakData:_c45_definitions()
 	self.definitions.c45 = {
 		category = "weapon",
@@ -10968,7 +10972,7 @@ function UpgradesTweakData:_c45_definitions()
 	end
 end
 
--- Lines 8924-9017
+-- Lines 8938-9031
 function UpgradesTweakData:_beretta92_definitions()
 	self.definitions.beretta92 = {
 		category = "weapon",
@@ -11067,7 +11071,7 @@ function UpgradesTweakData:_beretta92_definitions()
 	end
 end
 
--- Lines 9020-9115
+-- Lines 9034-9129
 function UpgradesTweakData:_raging_bull_definitions()
 	self.definitions.raging_bull = {
 		category = "weapon",
@@ -11168,7 +11172,7 @@ function UpgradesTweakData:_raging_bull_definitions()
 	end
 end
 
--- Lines 9117-9132
+-- Lines 9131-9146
 function UpgradesTweakData:_olympic_definitions()
 	self.definitions.olympic = {
 		category = "weapon",
@@ -11182,7 +11186,7 @@ function UpgradesTweakData:_olympic_definitions()
 	}
 end
 
--- Lines 9134-9141
+-- Lines 9148-9155
 function UpgradesTweakData:_amcar_definitions()
 	self.definitions.amcar = {
 		category = "weapon",
@@ -11192,7 +11196,7 @@ function UpgradesTweakData:_amcar_definitions()
 	}
 end
 
--- Lines 9143-9153
+-- Lines 9157-9167
 function UpgradesTweakData:_m16_definitions()
 	self.definitions.m16 = {
 		category = "weapon",
@@ -11201,7 +11205,7 @@ function UpgradesTweakData:_m16_definitions()
 	}
 end
 
--- Lines 9155-9172
+-- Lines 9169-9186
 function UpgradesTweakData:_new_m4_definitions()
 	self.definitions.new_m4 = {
 		category = "weapon",
@@ -11215,7 +11219,7 @@ function UpgradesTweakData:_new_m4_definitions()
 	}
 end
 
--- Lines 9175-9184
+-- Lines 9189-9198
 function UpgradesTweakData:_sko12_weapon_definitions()
 	self.definitions.sko12 = {
 		category = "weapon",
@@ -11225,7 +11229,7 @@ function UpgradesTweakData:_sko12_weapon_definitions()
 	}
 end
 
--- Lines 9187-9203
+-- Lines 9201-9217
 function UpgradesTweakData:_glock_18c_definitions()
 	self.definitions.glock_18c = {
 		category = "weapon",
@@ -11239,7 +11243,7 @@ function UpgradesTweakData:_glock_18c_definitions()
 	}
 end
 
--- Lines 9205-9215
+-- Lines 9219-9229
 function UpgradesTweakData:_saiga_definitions()
 	self.definitions.saiga = {
 		category = "weapon",
@@ -11248,7 +11252,7 @@ function UpgradesTweakData:_saiga_definitions()
 	}
 end
 
--- Lines 9217-9232
+-- Lines 9231-9246
 function UpgradesTweakData:_akmsu_definitions()
 	self.definitions.akmsu = {
 		category = "weapon",
@@ -11262,7 +11266,7 @@ function UpgradesTweakData:_akmsu_definitions()
 	}
 end
 
--- Lines 9234-9250
+-- Lines 9248-9264
 function UpgradesTweakData:_ak74_definitions()
 	self.definitions.ak74 = {
 		category = "weapon",
@@ -11276,7 +11280,7 @@ function UpgradesTweakData:_ak74_definitions()
 	}
 end
 
--- Lines 9252-9262
+-- Lines 9266-9276
 function UpgradesTweakData:_akm_definitions()
 	self.definitions.akm = {
 		category = "weapon",
@@ -11285,7 +11289,7 @@ function UpgradesTweakData:_akm_definitions()
 	}
 end
 
--- Lines 9264-9275
+-- Lines 9278-9289
 function UpgradesTweakData:_akm_gold_definitions()
 	self.definitions.akm_gold = {
 		category = "weapon",
@@ -11295,7 +11299,7 @@ function UpgradesTweakData:_akm_gold_definitions()
 	}
 end
 
--- Lines 9277-9287
+-- Lines 9291-9301
 function UpgradesTweakData:_ak5_definitions()
 	self.definitions.ak5 = {
 		category = "weapon",
@@ -11304,7 +11308,7 @@ function UpgradesTweakData:_ak5_definitions()
 	}
 end
 
--- Lines 9289-9304
+-- Lines 9303-9318
 function UpgradesTweakData:_aug_definitions()
 	self.definitions.aug = {
 		category = "weapon",
@@ -11318,7 +11322,7 @@ function UpgradesTweakData:_aug_definitions()
 	}
 end
 
--- Lines 9306-9316
+-- Lines 9320-9330
 function UpgradesTweakData:_g36_definitions()
 	self.definitions.g36 = {
 		category = "weapon",
@@ -11327,7 +11331,7 @@ function UpgradesTweakData:_g36_definitions()
 	}
 end
 
--- Lines 9319-9329
+-- Lines 9333-9343
 function UpgradesTweakData:_p90_definitions()
 	self.definitions.p90 = {
 		category = "weapon",
@@ -11336,7 +11340,7 @@ function UpgradesTweakData:_p90_definitions()
 	}
 end
 
--- Lines 9332-9342
+-- Lines 9346-9356
 function UpgradesTweakData:_new_m14_definitions()
 	self.definitions.new_m14 = {
 		category = "weapon",
@@ -11345,7 +11349,7 @@ function UpgradesTweakData:_new_m14_definitions()
 	}
 end
 
--- Lines 9344-9354
+-- Lines 9358-9368
 function UpgradesTweakData:_mp9_definitions()
 	self.definitions.mp9 = {
 		category = "weapon",
@@ -11354,7 +11358,7 @@ function UpgradesTweakData:_mp9_definitions()
 	}
 end
 
--- Lines 9356-9371
+-- Lines 9370-9385
 function UpgradesTweakData:_deagle_definitions()
 	self.definitions.deagle = {
 		category = "weapon",
@@ -11368,7 +11372,7 @@ function UpgradesTweakData:_deagle_definitions()
 	}
 end
 
--- Lines 9373-9383
+-- Lines 9387-9397
 function UpgradesTweakData:_new_mp5_definitions()
 	self.definitions.new_mp5 = {
 		category = "weapon",
@@ -11377,7 +11381,7 @@ function UpgradesTweakData:_new_mp5_definitions()
 	}
 end
 
--- Lines 9385-9400
+-- Lines 9399-9414
 function UpgradesTweakData:_colt_1911_definitions()
 	self.definitions.colt_1911 = {
 		category = "weapon",
@@ -11391,7 +11395,7 @@ function UpgradesTweakData:_colt_1911_definitions()
 	}
 end
 
--- Lines 9402-9412
+-- Lines 9416-9426
 function UpgradesTweakData:_mac10_definitions()
 	self.definitions.mac10 = {
 		category = "weapon",
@@ -11400,7 +11404,7 @@ function UpgradesTweakData:_mac10_definitions()
 	}
 end
 
--- Lines 9414-9421
+-- Lines 9428-9435
 function UpgradesTweakData:_glock_17_definitions()
 	self.definitions.glock_17 = {
 		category = "weapon",
@@ -11410,7 +11414,7 @@ function UpgradesTweakData:_glock_17_definitions()
 	}
 end
 
--- Lines 9423-9439
+-- Lines 9437-9453
 function UpgradesTweakData:_b92fs_definitions()
 	self.definitions.b92fs = {
 		category = "weapon",
@@ -11424,7 +11428,7 @@ function UpgradesTweakData:_b92fs_definitions()
 	}
 end
 
--- Lines 9441-9451
+-- Lines 9455-9465
 function UpgradesTweakData:_huntsman_definitions()
 	self.definitions.huntsman = {
 		category = "weapon",
@@ -11433,7 +11437,7 @@ function UpgradesTweakData:_huntsman_definitions()
 	}
 end
 
--- Lines 9453-9463
+-- Lines 9467-9477
 function UpgradesTweakData:_r870_definitions()
 	self.definitions.r870 = {
 		category = "weapon",
@@ -11442,7 +11446,7 @@ function UpgradesTweakData:_r870_definitions()
 	}
 end
 
--- Lines 9465-9471
+-- Lines 9479-9485
 function UpgradesTweakData:_serbu_definitions()
 	self.definitions.serbu = {
 		category = "weapon",
@@ -11451,7 +11455,7 @@ function UpgradesTweakData:_serbu_definitions()
 	}
 end
 
--- Lines 9473-9489
+-- Lines 9487-9503
 function UpgradesTweakData:_new_raging_bull_definitions()
 	self.definitions.new_raging_bull = {
 		category = "weapon",
@@ -11465,7 +11469,7 @@ function UpgradesTweakData:_new_raging_bull_definitions()
 	}
 end
 
--- Lines 9491-9630
+-- Lines 9505-9644
 function UpgradesTweakData:_saw_definitions()
 	self.definitions.saw = {
 		category = "weapon",
@@ -11614,7 +11618,7 @@ function UpgradesTweakData:_saw_definitions()
 	}
 end
 
--- Lines 9632-9639
+-- Lines 9646-9653
 function UpgradesTweakData:_usp_definitions()
 	self.definitions.usp = {
 		category = "weapon",
@@ -11624,7 +11628,7 @@ function UpgradesTweakData:_usp_definitions()
 	}
 end
 
--- Lines 9641-9648
+-- Lines 9655-9662
 function UpgradesTweakData:_g22c_definitions()
 	self.definitions.g22c = {
 		category = "weapon",
@@ -11634,7 +11638,7 @@ function UpgradesTweakData:_g22c_definitions()
 	}
 end
 
--- Lines 9650-9657
+-- Lines 9664-9671
 function UpgradesTweakData:_judge_definitions()
 	self.definitions.judge = {
 		category = "weapon",
@@ -11644,7 +11648,7 @@ function UpgradesTweakData:_judge_definitions()
 	}
 end
 
--- Lines 9661-9668
+-- Lines 9675-9682
 function UpgradesTweakData:_m45_definitions()
 	self.definitions.m45 = {
 		category = "weapon",
@@ -11654,7 +11658,7 @@ function UpgradesTweakData:_m45_definitions()
 	}
 end
 
--- Lines 9669-9682
+-- Lines 9683-9696
 function UpgradesTweakData:_s552_definitions()
 	self.definitions.s552 = {
 		category = "weapon",
@@ -11670,7 +11674,7 @@ function UpgradesTweakData:_s552_definitions()
 	}
 end
 
--- Lines 9683-9690
+-- Lines 9697-9704
 function UpgradesTweakData:_ppk_definitions()
 	self.definitions.ppk = {
 		category = "weapon",
@@ -11680,7 +11684,7 @@ function UpgradesTweakData:_ppk_definitions()
 	}
 end
 
--- Lines 9694-9701
+-- Lines 9708-9715
 function UpgradesTweakData:_mp7_definitions()
 	self.definitions.mp7 = {
 		category = "weapon",
@@ -11690,7 +11694,7 @@ function UpgradesTweakData:_mp7_definitions()
 	}
 end
 
--- Lines 9702-9709
+-- Lines 9716-9723
 function UpgradesTweakData:_scar_definitions()
 	self.definitions.scar = {
 		category = "weapon",
@@ -11700,7 +11704,7 @@ function UpgradesTweakData:_scar_definitions()
 	}
 end
 
--- Lines 9710-9717
+-- Lines 9724-9731
 function UpgradesTweakData:_p226_definitions()
 	self.definitions.p226 = {
 		category = "weapon",
@@ -11710,7 +11714,7 @@ function UpgradesTweakData:_p226_definitions()
 	}
 end
 
--- Lines 9720-9727
+-- Lines 9734-9741
 function UpgradesTweakData:_hk21_definitions()
 	self.definitions.hk21 = {
 		category = "weapon",
@@ -11720,7 +11724,7 @@ function UpgradesTweakData:_hk21_definitions()
 	}
 end
 
--- Lines 9729-9736
+-- Lines 9743-9750
 function UpgradesTweakData:_hk51b_definitions()
 	self.definitions.hk51b = {
 		category = "weapon",
@@ -11730,7 +11734,7 @@ function UpgradesTweakData:_hk51b_definitions()
 	}
 end
 
--- Lines 9739-9746
+-- Lines 9753-9760
 function UpgradesTweakData:_tkb_definitions()
 	self.definitions.tkb = {
 		category = "weapon",
@@ -11740,7 +11744,7 @@ function UpgradesTweakData:_tkb_definitions()
 	}
 end
 
--- Lines 9748-9755
+-- Lines 9762-9769
 function UpgradesTweakData:_contender_definitions()
 	self.definitions.contender = {
 		category = "weapon",
@@ -11750,7 +11754,7 @@ function UpgradesTweakData:_contender_definitions()
 	}
 end
 
--- Lines 9757-9764
+-- Lines 9771-9778
 function UpgradesTweakData:_hcar_definitions()
 	self.definitions.hcar = {
 		category = "weapon",
@@ -11760,7 +11764,7 @@ function UpgradesTweakData:_hcar_definitions()
 	}
 end
 
--- Lines 9766-9773
+-- Lines 9780-9787
 function UpgradesTweakData:_m249_definitions()
 	self.definitions.m249 = {
 		category = "weapon",
@@ -11770,7 +11774,7 @@ function UpgradesTweakData:_m249_definitions()
 	}
 end
 
--- Lines 9774-9781
+-- Lines 9788-9795
 function UpgradesTweakData:_rpk_definitions()
 	self.definitions.rpk = {
 		category = "weapon",
@@ -11780,7 +11784,7 @@ function UpgradesTweakData:_rpk_definitions()
 	}
 end
 
--- Lines 9784-9791
+-- Lines 9798-9805
 function UpgradesTweakData:_m95_definitions()
 	self.definitions.m95 = {
 		category = "weapon",
@@ -11790,7 +11794,7 @@ function UpgradesTweakData:_m95_definitions()
 	}
 end
 
--- Lines 9793-9800
+-- Lines 9807-9814
 function UpgradesTweakData:_msr_definitions()
 	self.definitions.msr = {
 		category = "weapon",
@@ -11800,7 +11804,7 @@ function UpgradesTweakData:_msr_definitions()
 	}
 end
 
--- Lines 9803-9810
+-- Lines 9817-9824
 function UpgradesTweakData:_awp_definitions()
 	self.definitions.awp = {
 		category = "weapon",
@@ -11810,7 +11814,7 @@ function UpgradesTweakData:_awp_definitions()
 	}
 end
 
--- Lines 9812-9819
+-- Lines 9826-9833
 function UpgradesTweakData:_supernova_definitions()
 	self.definitions.supernova = {
 		category = "weapon",
@@ -11820,7 +11824,7 @@ function UpgradesTweakData:_supernova_definitions()
 	}
 end
 
--- Lines 9821-9834
+-- Lines 9835-9848
 function UpgradesTweakData:_kacchainsaw_weapon_definitions()
 	self.definitions.kacchainsaw = {
 		category = "weapon",
@@ -11836,7 +11840,7 @@ function UpgradesTweakData:_kacchainsaw_weapon_definitions()
 	}
 end
 
--- Lines 9837-9844
+-- Lines 9851-9858
 function UpgradesTweakData:_r93_definitions()
 	self.definitions.r93 = {
 		category = "weapon",
@@ -11846,7 +11850,7 @@ function UpgradesTweakData:_r93_definitions()
 	}
 end
 
--- Lines 9847-9854
+-- Lines 9861-9868
 function UpgradesTweakData:_fal_definitions()
 	self.definitions.fal = {
 		category = "weapon",
@@ -11856,7 +11860,7 @@ function UpgradesTweakData:_fal_definitions()
 	}
 end
 
--- Lines 9857-9864
+-- Lines 9871-9878
 function UpgradesTweakData:_benelli_definitions()
 	self.definitions.benelli = {
 		category = "weapon",
@@ -11866,7 +11870,7 @@ function UpgradesTweakData:_benelli_definitions()
 	}
 end
 
--- Lines 9865-9881
+-- Lines 9879-9895
 function UpgradesTweakData:_striker_definitions()
 	self.definitions.striker = {
 		category = "weapon",
@@ -11885,7 +11889,7 @@ function UpgradesTweakData:_striker_definitions()
 	}
 end
 
--- Lines 9882-9889
+-- Lines 9896-9903
 function UpgradesTweakData:_ksg_definitions()
 	self.definitions.ksg = {
 		category = "weapon",
@@ -11895,7 +11899,7 @@ function UpgradesTweakData:_ksg_definitions()
 	}
 end
 
--- Lines 9893-9900
+-- Lines 9907-9914
 function UpgradesTweakData:_scorpion_definitions()
 	self.definitions.scorpion = {
 		category = "weapon",
@@ -11905,7 +11909,7 @@ function UpgradesTweakData:_scorpion_definitions()
 	}
 end
 
--- Lines 9901-9908
+-- Lines 9915-9922
 function UpgradesTweakData:_tec9_definitions()
 	self.definitions.tec9 = {
 		category = "weapon",
@@ -11915,7 +11919,7 @@ function UpgradesTweakData:_tec9_definitions()
 	}
 end
 
--- Lines 9909-9916
+-- Lines 9923-9930
 function UpgradesTweakData:_uzi_definitions()
 	self.definitions.uzi = {
 		category = "weapon",
@@ -11925,7 +11929,7 @@ function UpgradesTweakData:_uzi_definitions()
 	}
 end
 
--- Lines 9919-9926
+-- Lines 9933-9940
 function UpgradesTweakData:_gre_m79_definitions()
 	self.definitions.gre_m79 = {
 		category = "weapon",
@@ -11935,7 +11939,7 @@ function UpgradesTweakData:_gre_m79_definitions()
 	}
 end
 
--- Lines 9927-9934
+-- Lines 9941-9948
 function UpgradesTweakData:_g3_definitions()
 	self.definitions.g3 = {
 		category = "weapon",
@@ -11945,7 +11949,7 @@ function UpgradesTweakData:_g3_definitions()
 	}
 end
 
--- Lines 9935-9942
+-- Lines 9949-9956
 function UpgradesTweakData:_galil_definitions()
 	self.definitions.galil = {
 		category = "weapon",
@@ -11955,7 +11959,7 @@ function UpgradesTweakData:_galil_definitions()
 	}
 end
 
--- Lines 9943-9950
+-- Lines 9957-9964
 function UpgradesTweakData:_famas_definitions()
 	self.definitions.famas = {
 		category = "weapon",
@@ -11965,7 +11969,7 @@ function UpgradesTweakData:_famas_definitions()
 	}
 end
 
--- Lines 9953-9960
+-- Lines 9967-9974
 function UpgradesTweakData:_spas12_definitions()
 	self.definitions.spas12 = {
 		category = "weapon",
@@ -11975,7 +11979,7 @@ function UpgradesTweakData:_spas12_definitions()
 	}
 end
 
--- Lines 9963-9970
+-- Lines 9977-9984
 function UpgradesTweakData:_mg42_definitions()
 	self.definitions.mg42 = {
 		category = "weapon",
@@ -11985,7 +11989,7 @@ function UpgradesTweakData:_mg42_definitions()
 	}
 end
 
--- Lines 9971-9978
+-- Lines 9985-9992
 function UpgradesTweakData:_c96_definitions()
 	self.definitions.c96 = {
 		category = "weapon",
@@ -11995,7 +11999,7 @@ function UpgradesTweakData:_c96_definitions()
 	}
 end
 
--- Lines 9979-9986
+-- Lines 9993-10000
 function UpgradesTweakData:_sterling_definitions()
 	self.definitions.sterling = {
 		category = "weapon",
@@ -12005,7 +12009,7 @@ function UpgradesTweakData:_sterling_definitions()
 	}
 end
 
--- Lines 9987-9994
+-- Lines 10001-10008
 function UpgradesTweakData:_mosin_definitions()
 	self.definitions.mosin = {
 		category = "weapon",
@@ -12015,7 +12019,7 @@ function UpgradesTweakData:_mosin_definitions()
 	}
 end
 
--- Lines 9997-10004
+-- Lines 10011-10018
 function UpgradesTweakData:_bessy_definitions()
 	self.definitions.bessy = {
 		category = "weapon",
@@ -12025,7 +12029,7 @@ function UpgradesTweakData:_bessy_definitions()
 	}
 end
 
--- Lines 10007-10014
+-- Lines 10021-10028
 function UpgradesTweakData:_m1928_definitions()
 	self.definitions.m1928 = {
 		category = "weapon",
@@ -12035,7 +12039,7 @@ function UpgradesTweakData:_m1928_definitions()
 	}
 end
 
--- Lines 10015-10022
+-- Lines 10029-10036
 function UpgradesTweakData:_l85a2_definitions()
 	self.definitions.l85a2 = {
 		category = "weapon",
@@ -12045,7 +12049,7 @@ function UpgradesTweakData:_l85a2_definitions()
 	}
 end
 
--- Lines 10024-10031
+-- Lines 10038-10045
 function UpgradesTweakData:_vhs_definitions()
 	self.definitions.vhs = {
 		category = "weapon",
@@ -12055,7 +12059,7 @@ function UpgradesTweakData:_vhs_definitions()
 	}
 end
 
--- Lines 10032-10039
+-- Lines 10046-10053
 function UpgradesTweakData:_hs2000_definitions()
 	self.definitions.hs2000 = {
 		category = "weapon",
@@ -12065,7 +12069,7 @@ function UpgradesTweakData:_hs2000_definitions()
 	}
 end
 
--- Lines 10042-10050
+-- Lines 10056-10064
 function UpgradesTweakData:_m134_weapon_definitions()
 	self.definitions.m134 = {
 		category = "weapon",
@@ -12075,7 +12079,7 @@ function UpgradesTweakData:_m134_weapon_definitions()
 	}
 end
 
--- Lines 10052-10060
+-- Lines 10066-10074
 function UpgradesTweakData:_rpg7_weapon_definitions()
 	self.definitions.rpg7 = {
 		category = "weapon",
@@ -12085,7 +12089,7 @@ function UpgradesTweakData:_rpg7_weapon_definitions()
 	}
 end
 
--- Lines 10063-10070
+-- Lines 10077-10084
 function UpgradesTweakData:_cobray_definitions()
 	self.definitions.cobray = {
 		category = "weapon",
@@ -12095,7 +12099,7 @@ function UpgradesTweakData:_cobray_definitions()
 	}
 end
 
--- Lines 10073-10080
+-- Lines 10087-10094
 function UpgradesTweakData:_b682_weapon_definitions()
 	self.definitions.b682 = {
 		category = "weapon",
@@ -12105,7 +12109,7 @@ function UpgradesTweakData:_b682_weapon_definitions()
 	}
 end
 
--- Lines 10083-10540
+-- Lines 10097-10560
 function UpgradesTweakData:_melee_weapon_definitions()
 	self.definitions.weapon = {
 		category = "melee_weapon"
@@ -12472,7 +12476,7 @@ function UpgradesTweakData:_melee_weapon_definitions()
 	}
 end
 
--- Lines 10543-10687
+-- Lines 10563-10707
 function UpgradesTweakData:_grenades_definitions()
 	self.definitions.molotov = {
 		category = "grenade",
@@ -12564,9 +12568,12 @@ function UpgradesTweakData:_grenades_definitions()
 		category = "grenade",
 		dlc = "esp"
 	}
+	self.definitions.no69 = {
+		category = "grenade"
+	}
 end
 
--- Lines 10691-11085
+-- Lines 10711-11105
 function UpgradesTweakData:_weapon_definitions()
 	self.definitions.weapon_steelsight_highlight_specials = {
 		category = "feature",
@@ -12988,7 +12995,7 @@ function UpgradesTweakData:_weapon_definitions()
 	}
 end
 
--- Lines 11087-11239
+-- Lines 11107-11259
 function UpgradesTweakData:_pistol_definitions()
 	self.definitions.pistol_reload_speed_multiplier = {
 		category = "feature",
@@ -13145,7 +13152,7 @@ function UpgradesTweakData:_pistol_definitions()
 	}
 end
 
--- Lines 11241-11310
+-- Lines 11261-11330
 function UpgradesTweakData:_assault_rifle_definitions()
 	self.definitions.assault_rifle_recoil_multiplier = {
 		category = "feature",
@@ -13212,7 +13219,7 @@ function UpgradesTweakData:_assault_rifle_definitions()
 	}
 end
 
--- Lines 11312-11380
+-- Lines 11332-11400
 function UpgradesTweakData:_lmg_definitions()
 	self.definitions.lmg_recoil_multiplier = {
 		category = "feature",
@@ -13279,7 +13286,7 @@ function UpgradesTweakData:_lmg_definitions()
 	}
 end
 
--- Lines 11382-11451
+-- Lines 11402-11471
 function UpgradesTweakData:_snp_definitions()
 	self.definitions.snp_recoil_multiplier = {
 		category = "feature",
@@ -13346,7 +13353,7 @@ function UpgradesTweakData:_snp_definitions()
 	}
 end
 
--- Lines 11455-11515
+-- Lines 11475-11535
 function UpgradesTweakData:_smg_definitions()
 	self.definitions.smg_reload_speed_multiplier = {
 		category = "feature",
@@ -13404,7 +13411,7 @@ function UpgradesTweakData:_smg_definitions()
 	}
 end
 
--- Lines 11517-11607
+-- Lines 11537-11627
 function UpgradesTweakData:_shotgun_definitions()
 	self.definitions.shotgun_recoil_multiplier = {
 		category = "feature",
@@ -13507,7 +13514,7 @@ function UpgradesTweakData:_shotgun_definitions()
 	}
 end
 
--- Lines 11609-11678
+-- Lines 11629-11698
 function UpgradesTweakData:_carry_definitions()
 	self.definitions.carry_movement_penalty_nullifier = {
 		category = "feature",
@@ -13583,7 +13590,7 @@ function UpgradesTweakData:_carry_definitions()
 	}
 end
 
--- Lines 11680-11923
+-- Lines 11700-11943
 function UpgradesTweakData:_team_definitions()
 	self.definitions.team_pistol_recoil_index_addend = {
 		category = "team",
@@ -13841,7 +13848,7 @@ function UpgradesTweakData:_team_definitions()
 	self:_crew_definitions()
 end
 
--- Lines 11925-12088
+-- Lines 11945-12108
 function UpgradesTweakData:_crew_definitions()
 	self.crew_skill_definitions = self.crew_skill_definitions or {}
 	self.crew_ability_definitions = self.crew_ability_definitions or {}
@@ -13977,7 +13984,7 @@ function UpgradesTweakData:_crew_definitions()
 	}
 end
 
--- Lines 12090-12238
+-- Lines 12110-12258
 function UpgradesTweakData:_temporary_definitions()
 	self.definitions.temporary_armor_break_invulnerable_1 = {
 		category = "temporary",
@@ -14136,7 +14143,7 @@ function UpgradesTweakData:_temporary_definitions()
 	}
 end
 
--- Lines 12241-12399
+-- Lines 12261-12419
 function UpgradesTweakData:_mrwi_definitions()
 	for i = 1, 4 do
 		self.definitions["mrwi_health_multiplier_" .. tostring(i)] = {
@@ -14283,9 +14290,9 @@ function UpgradesTweakData:_mrwi_definitions()
 	}
 end
 
--- Lines 12402-12635
+-- Lines 12422-12655
 function UpgradesTweakData:mrwi_deck9_options()
-	-- Lines 12403-12405
+	-- Lines 12423-12425
 	local function pr(value, format)
 		return string.format(format or "%g%%", value)
 	end
@@ -14296,7 +14303,7 @@ function UpgradesTweakData:mrwi_deck9_options()
 	local d7_dodge_chance = self.values.player.tier_dodge_chance[1] * 100
 	local d7_targeting_reduction = (1 - self.values.player.stand_still_crouch_camouflage_bonus[3]) * 100
 	local d7_pager_speed_multiplier = (1 - self.values.player.alarm_pager_speed_multiplier[1]) * 100
-	local d8_damage_reduction = (1 - self.values.temporary.dmg_dampener_close_contact[2][1]) * 100
+	local d8_damage_reduction = (1 - self.values.temporary.dmg_dampener_close_contact[3][1]) * 100
 	local d11_hot_data = self.damage_to_hot_data
 	local d11_healing = self.values.player.damage_to_hot[2] * 10
 	local d11_health_multiplier = (self.values.player.passive_health_multiplier[2] - 1) * 100
@@ -14492,7 +14499,7 @@ function UpgradesTweakData:mrwi_deck9_options()
 	return deck9_options
 end
 
--- Lines 12638-12649
+-- Lines 12658-12669
 function UpgradesTweakData:_cooldown_definitions()
 	self.definitions.cooldown_long_dis_revive = {
 		category = "cooldown",
@@ -14505,7 +14512,7 @@ function UpgradesTweakData:_cooldown_definitions()
 	}
 end
 
--- Lines 12668-12674
+-- Lines 12688-12694
 function UpgradesTweakData:_shape_charge_definitions()
 	self.definitions.shape_charge = {
 		category = "equipment",
@@ -14514,7 +14521,7 @@ function UpgradesTweakData:_shape_charge_definitions()
 	}
 end
 
--- Lines 12677-12775
+-- Lines 12697-12795
 function UpgradesTweakData:_m4_definitions()
 	self.definitions.m4 = {
 		category = "weapon",
@@ -14612,7 +14619,7 @@ function UpgradesTweakData:_m4_definitions()
 	end
 end
 
--- Lines 12778-12899
+-- Lines 12798-12919
 function UpgradesTweakData:_m14_definitions()
 	self.definitions.m14 = {
 		category = "weapon",
@@ -14740,7 +14747,7 @@ function UpgradesTweakData:_m14_definitions()
 	end
 end
 
--- Lines 12902-13023
+-- Lines 12922-13043
 function UpgradesTweakData:_mp5_definitions()
 	self.definitions.mp5 = {
 		category = "weapon",
@@ -14868,7 +14875,7 @@ function UpgradesTweakData:_mp5_definitions()
 	end
 end
 
--- Lines 13026-13121
+-- Lines 13046-13141
 function UpgradesTweakData:_mac11_definitions()
 	self.definitions.mac11 = {
 		category = "weapon",
@@ -14969,7 +14976,7 @@ function UpgradesTweakData:_mac11_definitions()
 	end
 end
 
--- Lines 13124-13217
+-- Lines 13144-13237
 function UpgradesTweakData:_remington_definitions()
 	self.definitions.r870_shotgun = {
 		category = "weapon",
@@ -15070,7 +15077,7 @@ function UpgradesTweakData:_remington_definitions()
 	end
 end
 
--- Lines 13220-13368
+-- Lines 13240-13388
 function UpgradesTweakData:_mossberg_definitions()
 	self.definitions.mossberg = {
 		category = "weapon",
@@ -15198,7 +15205,7 @@ function UpgradesTweakData:_mossberg_definitions()
 	end
 end
 
--- Lines 13374-13500
+-- Lines 13394-13520
 function UpgradesTweakData:_ak47_definitions()
 	self.definitions.ak47 = {
 		category = "weapon",
@@ -15326,7 +15333,7 @@ function UpgradesTweakData:_ak47_definitions()
 	end
 end
 
--- Lines 13504-13635
+-- Lines 13524-13655
 function UpgradesTweakData:_glock_definitions()
 	self.definitions.glock = {
 		category = "weapon",
@@ -15454,7 +15461,7 @@ function UpgradesTweakData:_glock_definitions()
 	end
 end
 
--- Lines 13639-13737
+-- Lines 13659-13757
 function UpgradesTweakData:_m79_definitions()
 	self.definitions.m79 = {
 		category = "weapon",
@@ -15555,7 +15562,7 @@ function UpgradesTweakData:_m79_definitions()
 	end
 end
 
--- Lines 13740-13841
+-- Lines 13760-13861
 function UpgradesTweakData:_akimbo_definitions()
 	self.definitions.akimbo_damage_multiplier_1 = {
 		category = "feature",
@@ -15662,7 +15669,7 @@ function UpgradesTweakData:_akimbo_definitions()
 	}
 end
 
--- Lines 13843-13906
+-- Lines 13863-13926
 function UpgradesTweakData:_first_aid_kit_definitions()
 	self.definitions.first_aid_kit = {
 		category = "equipment",
@@ -15731,7 +15738,7 @@ function UpgradesTweakData:_first_aid_kit_definitions()
 	}
 end
 
--- Lines 13908-13924
+-- Lines 13928-13944
 function UpgradesTweakData:_bodybags_bag_definitions()
 	self.definitions.bodybags_bag = {
 		category = "equipment",
@@ -15750,7 +15757,7 @@ function UpgradesTweakData:_bodybags_bag_definitions()
 	}
 end
 
--- Lines 13927-13935
+-- Lines 13947-13955
 function UpgradesTweakData:_grenade_crate_definitions()
 	self.definitions.grenade_crate = {
 		category = "equipment",
@@ -15761,7 +15768,7 @@ function UpgradesTweakData:_grenade_crate_definitions()
 	}
 end
 
--- Lines 13939-13947
+-- Lines 13959-13967
 function UpgradesTweakData:_spy_camera_definitions()
 	self.definitions.spy_camera = {
 		category = "equipment",
@@ -15772,7 +15779,7 @@ function UpgradesTweakData:_spy_camera_definitions()
 	}
 end
 
--- Lines 13951-13957
+-- Lines 13971-13977
 function UpgradesTweakData:_jowi_definitions()
 	self.definitions.jowi = {
 		category = "weapon",
@@ -15781,7 +15788,7 @@ function UpgradesTweakData:_jowi_definitions()
 	}
 end
 
--- Lines 13959-13965
+-- Lines 13979-13985
 function UpgradesTweakData:_x_1911_definitions()
 	self.definitions.x_1911 = {
 		category = "weapon",
@@ -15790,7 +15797,7 @@ function UpgradesTweakData:_x_1911_definitions()
 	}
 end
 
--- Lines 13967-13973
+-- Lines 13987-13993
 function UpgradesTweakData:_x_b92fs_definitions()
 	self.definitions.x_b92fs = {
 		category = "weapon",
@@ -15799,7 +15806,7 @@ function UpgradesTweakData:_x_b92fs_definitions()
 	}
 end
 
--- Lines 13975-13981
+-- Lines 13995-14001
 function UpgradesTweakData:_x_deagle_definitions()
 	self.definitions.x_deagle = {
 		category = "weapon",
@@ -15808,7 +15815,7 @@ function UpgradesTweakData:_x_deagle_definitions()
 	}
 end
 
--- Lines 13984-13991
+-- Lines 14004-14011
 function UpgradesTweakData:_g26_definitions()
 	self.definitions.g26 = {
 		category = "weapon",
@@ -15818,7 +15825,7 @@ function UpgradesTweakData:_g26_definitions()
 	}
 end
 
--- Lines 13993-13998
+-- Lines 14013-14018
 function UpgradesTweakData:_kabartanto_definitions()
 	self.definitions.kabartanto = {
 		category = "melee_weapon",
@@ -15826,7 +15833,7 @@ function UpgradesTweakData:_kabartanto_definitions()
 	}
 end
 
--- Lines 14000-14005
+-- Lines 14020-14025
 function UpgradesTweakData:_toothbrush_definitions()
 	self.definitions.toothbrush = {
 		category = "melee_weapon",
@@ -15834,7 +15841,7 @@ function UpgradesTweakData:_toothbrush_definitions()
 	}
 end
 
--- Lines 14007-14012
+-- Lines 14027-14032
 function UpgradesTweakData:_chef_definitions()
 	self.definitions.chef = {
 		category = "melee_weapon",
@@ -15842,7 +15849,7 @@ function UpgradesTweakData:_chef_definitions()
 	}
 end
 
--- Lines 14014-14020
+-- Lines 14034-14040
 function UpgradesTweakData:_x_g22c_definitions()
 	self.definitions.x_g22c = {
 		category = "weapon",
@@ -15851,7 +15858,7 @@ function UpgradesTweakData:_x_g22c_definitions()
 	}
 end
 
--- Lines 14021-14027
+-- Lines 14041-14047
 function UpgradesTweakData:_x_g17_definitions()
 	self.definitions.x_g17 = {
 		category = "weapon",
@@ -15860,7 +15867,7 @@ function UpgradesTweakData:_x_g17_definitions()
 	}
 end
 
--- Lines 14028-14034
+-- Lines 14048-14054
 function UpgradesTweakData:_x_usp_definitions()
 	self.definitions.x_usp = {
 		category = "weapon",
@@ -15869,7 +15876,7 @@ function UpgradesTweakData:_x_usp_definitions()
 	}
 end
 
--- Lines 14037-14044
+-- Lines 14057-14064
 function UpgradesTweakData:_flamethrower_mk2_definitions()
 	self.definitions.flamethrower_mk2 = {
 		category = "weapon",
@@ -15879,7 +15886,7 @@ function UpgradesTweakData:_flamethrower_mk2_definitions()
 	}
 end
 
--- Lines 14046-14053
+-- Lines 14066-14073
 function UpgradesTweakData:_m32_definitions()
 	self.definitions.m32 = {
 		category = "weapon",
@@ -15889,7 +15896,7 @@ function UpgradesTweakData:_m32_definitions()
 	}
 end
 
--- Lines 14055-14062
+-- Lines 14075-14082
 function UpgradesTweakData:_aa12_definitions()
 	self.definitions.aa12 = {
 		category = "weapon",
@@ -15899,7 +15906,7 @@ function UpgradesTweakData:_aa12_definitions()
 	}
 end
 
--- Lines 14064-14093
+-- Lines 14084-14113
 function UpgradesTweakData:_bbq_weapon_definitions()
 	self.definitions.fork = {
 		category = "melee_weapon",
@@ -15922,7 +15929,7 @@ function UpgradesTweakData:_bbq_weapon_definitions()
 	self.flame_bullet.show_blood_hits = false
 end
 
--- Lines 14096-14103
+-- Lines 14116-14123
 function UpgradesTweakData:_peacemaker_definitions()
 	self.definitions.peacemaker = {
 		category = "weapon",
@@ -15932,7 +15939,7 @@ function UpgradesTweakData:_peacemaker_definitions()
 	}
 end
 
--- Lines 14105-14112
+-- Lines 14125-14132
 function UpgradesTweakData:_winchester1874_definitions()
 	self.definitions.winchester1874 = {
 		category = "weapon",
@@ -15942,7 +15949,7 @@ function UpgradesTweakData:_winchester1874_definitions()
 	}
 end
 
--- Lines 14114-14121
+-- Lines 14134-14141
 function UpgradesTweakData:_plainsrider_definitions()
 	self.definitions.plainsrider = {
 		category = "weapon",
@@ -15952,7 +15959,7 @@ function UpgradesTweakData:_plainsrider_definitions()
 	}
 end
 
--- Lines 14124-14131
+-- Lines 14144-14151
 function UpgradesTweakData:_mateba_definitions()
 	self.definitions.mateba = {
 		category = "weapon",
@@ -15962,7 +15969,7 @@ function UpgradesTweakData:_mateba_definitions()
 	}
 end
 
--- Lines 14134-14141
+-- Lines 14154-14161
 function UpgradesTweakData:_asval_definitions()
 	self.definitions.asval = {
 		category = "weapon",
@@ -15972,7 +15979,7 @@ function UpgradesTweakData:_asval_definitions()
 	}
 end
 
--- Lines 14144-14151
+-- Lines 14164-14171
 function UpgradesTweakData:_sub2000_definitions()
 	self.definitions.sub2000 = {
 		category = "weapon",
@@ -15982,7 +15989,7 @@ function UpgradesTweakData:_sub2000_definitions()
 	}
 end
 
--- Lines 14154-14161
+-- Lines 14174-14181
 function UpgradesTweakData:_wa2000_definitions()
 	self.definitions.wa2000 = {
 		category = "weapon",
@@ -15992,7 +15999,7 @@ function UpgradesTweakData:_wa2000_definitions()
 	}
 end
 
--- Lines 14162-14169
+-- Lines 14182-14189
 function UpgradesTweakData:_polymer_definitions()
 	self.definitions.polymer = {
 		category = "weapon",
@@ -16002,7 +16009,7 @@ function UpgradesTweakData:_polymer_definitions()
 	}
 end
 
--- Lines 14170-14177
+-- Lines 14190-14197
 function UpgradesTweakData:_hunter_definitions()
 	self.definitions.hunter = {
 		category = "weapon",
@@ -16012,7 +16019,7 @@ function UpgradesTweakData:_hunter_definitions()
 	}
 end
 
--- Lines 14180-14187
+-- Lines 14200-14207
 function UpgradesTweakData:_baka_definitions()
 	self.definitions.baka = {
 		category = "weapon",
@@ -16022,7 +16029,7 @@ function UpgradesTweakData:_baka_definitions()
 	}
 end
 
--- Lines 14190-14197
+-- Lines 14210-14217
 function UpgradesTweakData:_arblast_weapon_definitions()
 	self.definitions.arblast = {
 		category = "weapon",
@@ -16032,7 +16039,7 @@ function UpgradesTweakData:_arblast_weapon_definitions()
 	}
 end
 
--- Lines 14198-14205
+-- Lines 14218-14225
 function UpgradesTweakData:_frankish_weapon_definitions()
 	self.definitions.frankish = {
 		category = "weapon",
@@ -16042,7 +16049,7 @@ function UpgradesTweakData:_frankish_weapon_definitions()
 	}
 end
 
--- Lines 14206-14213
+-- Lines 14226-14233
 function UpgradesTweakData:_long_weapon_definitions()
 	self.definitions.long = {
 		category = "weapon",
@@ -16052,7 +16059,7 @@ function UpgradesTweakData:_long_weapon_definitions()
 	}
 end
 
--- Lines 14216-14222
+-- Lines 14236-14242
 function UpgradesTweakData:_par_weapon_definitions()
 	self.definitions.par = {
 		category = "weapon",
@@ -16061,7 +16068,7 @@ function UpgradesTweakData:_par_weapon_definitions()
 	}
 end
 
--- Lines 14223-14230
+-- Lines 14243-14250
 function UpgradesTweakData:_sparrow_weapon_definitions()
 	self.definitions.sparrow = {
 		category = "weapon",
@@ -16071,7 +16078,7 @@ function UpgradesTweakData:_sparrow_weapon_definitions()
 	}
 end
 
--- Lines 14231-14238
+-- Lines 14251-14258
 function UpgradesTweakData:_model70_weapon_definitions()
 	self.definitions.model70 = {
 		category = "weapon",
@@ -16081,7 +16088,7 @@ function UpgradesTweakData:_model70_weapon_definitions()
 	}
 end
 
--- Lines 14241-14248
+-- Lines 14261-14268
 function UpgradesTweakData:_scout_weapon_definitions()
 	self.definitions.scout = {
 		category = "weapon",
@@ -16091,7 +16098,7 @@ function UpgradesTweakData:_scout_weapon_definitions()
 	}
 end
 
--- Lines 14262-14269
+-- Lines 14282-14289
 function UpgradesTweakData:_m37_weapon_definitions()
 	self.definitions.m37 = {
 		category = "weapon",
@@ -16101,7 +16108,7 @@ function UpgradesTweakData:_m37_weapon_definitions()
 	}
 end
 
--- Lines 14272-14279
+-- Lines 14292-14299
 function UpgradesTweakData:_china_weapon_definitions()
 	self.definitions.china = {
 		category = "weapon",
@@ -16111,7 +16118,7 @@ function UpgradesTweakData:_china_weapon_definitions()
 	}
 end
 
--- Lines 14282-14289
+-- Lines 14302-14309
 function UpgradesTweakData:_sr2_weapon_definitions()
 	self.definitions.sr2 = {
 		category = "weapon",
@@ -16121,7 +16128,7 @@ function UpgradesTweakData:_sr2_weapon_definitions()
 	}
 end
 
--- Lines 14290-14297
+-- Lines 14310-14317
 function UpgradesTweakData:_x_sr2_weapon_definitions()
 	self.definitions.x_sr2 = {
 		category = "weapon",
@@ -16131,7 +16138,7 @@ function UpgradesTweakData:_x_sr2_weapon_definitions()
 	}
 end
 
--- Lines 14300-14307
+-- Lines 14320-14327
 function UpgradesTweakData:_pl14_weapon_definitions()
 	self.definitions.pl14 = {
 		category = "weapon",
@@ -16141,7 +16148,7 @@ function UpgradesTweakData:_pl14_weapon_definitions()
 	}
 end
 
--- Lines 14310-14316
+-- Lines 14330-14336
 function UpgradesTweakData:_x_mp5_weapon_definitions()
 	self.definitions.x_mp5 = {
 		category = "weapon",
@@ -16150,7 +16157,7 @@ function UpgradesTweakData:_x_mp5_weapon_definitions()
 	}
 end
 
--- Lines 14317-14323
+-- Lines 14337-14343
 function UpgradesTweakData:_x_akmsu_weapon_definitions()
 	self.definitions.x_akmsu = {
 		category = "weapon",
@@ -16159,7 +16166,7 @@ function UpgradesTweakData:_x_akmsu_weapon_definitions()
 	}
 end
 
--- Lines 14326-14333
+-- Lines 14346-14353
 function UpgradesTweakData:_tecci_weapon_definitions()
 	self.definitions.tecci = {
 		category = "weapon",
@@ -16169,7 +16176,7 @@ function UpgradesTweakData:_tecci_weapon_definitions()
 	}
 end
 
--- Lines 14336-14343
+-- Lines 14356-14363
 function UpgradesTweakData:_hajk_weapon_definitions()
 	self.definitions.hajk = {
 		category = "weapon",
@@ -16179,7 +16186,7 @@ function UpgradesTweakData:_hajk_weapon_definitions()
 	}
 end
 
--- Lines 14346-14353
+-- Lines 14366-14373
 function UpgradesTweakData:_boot_weapon_definitions()
 	self.definitions.boot = {
 		category = "weapon",
@@ -16189,7 +16196,7 @@ function UpgradesTweakData:_boot_weapon_definitions()
 	}
 end
 
--- Lines 14356-14363
+-- Lines 14376-14383
 function UpgradesTweakData:_packrat_weapon_definitions()
 	self.definitions.packrat = {
 		category = "weapon",
@@ -16199,7 +16206,7 @@ function UpgradesTweakData:_packrat_weapon_definitions()
 	}
 end
 
--- Lines 14364-14371
+-- Lines 14384-14391
 function UpgradesTweakData:_schakal_weapon_definitions()
 	self.definitions.schakal = {
 		category = "weapon",
@@ -16209,7 +16216,7 @@ function UpgradesTweakData:_schakal_weapon_definitions()
 	}
 end
 
--- Lines 14372-14379
+-- Lines 14392-14399
 function UpgradesTweakData:_desertfox_weapon_definitions()
 	self.definitions.desertfox = {
 		category = "weapon",
@@ -16219,7 +16226,7 @@ function UpgradesTweakData:_desertfox_weapon_definitions()
 	}
 end
 
--- Lines 14380-14387
+-- Lines 14400-14407
 function UpgradesTweakData:_x_packrat_weapon_definitions()
 	self.definitions.x_packrat = {
 		category = "weapon",
@@ -16229,7 +16236,7 @@ function UpgradesTweakData:_x_packrat_weapon_definitions()
 	}
 end
 
--- Lines 14390-14397
+-- Lines 14410-14417
 function UpgradesTweakData:_rota_weapon_definitions()
 	self.definitions.rota = {
 		category = "weapon",
@@ -16239,7 +16246,7 @@ function UpgradesTweakData:_rota_weapon_definitions()
 	}
 end
 
--- Lines 14400-14407
+-- Lines 14420-14427
 function UpgradesTweakData:_arbiter_weapon_definitions()
 	self.definitions.arbiter = {
 		category = "weapon",
@@ -16249,7 +16256,7 @@ function UpgradesTweakData:_arbiter_weapon_definitions()
 	}
 end
 
--- Lines 14410-14417
+-- Lines 14430-14437
 function UpgradesTweakData:_ms3gl_weapon_definitions()
 	self.definitions.ms3gl = {
 		category = "weapon",
@@ -16259,7 +16266,7 @@ function UpgradesTweakData:_ms3gl_weapon_definitions()
 	}
 end
 
--- Lines 14420-14433
+-- Lines 14440-14453
 function UpgradesTweakData:_contraband_weapon_definitions()
 	self.definitions.contraband = {
 		category = "weapon",
@@ -16275,7 +16282,7 @@ function UpgradesTweakData:_contraband_weapon_definitions()
 	}
 end
 
--- Lines 14436-14443
+-- Lines 14456-14463
 function UpgradesTweakData:_ray_weapon_definitions()
 	self.definitions.ray = {
 		category = "weapon",
@@ -16285,7 +16292,7 @@ function UpgradesTweakData:_ray_weapon_definitions()
 	}
 end
 
--- Lines 14446-14453
+-- Lines 14466-14473
 function UpgradesTweakData:_tti_weapon_definitions()
 	self.definitions.tti = {
 		category = "weapon",
@@ -16295,7 +16302,7 @@ function UpgradesTweakData:_tti_weapon_definitions()
 	}
 end
 
--- Lines 14456-14463
+-- Lines 14476-14483
 function UpgradesTweakData:_victor_weapon_definitions()
 	self.definitions.victor = {
 		category = "weapon",
@@ -16305,7 +16312,7 @@ function UpgradesTweakData:_victor_weapon_definitions()
 	}
 end
 
--- Lines 14467-14474
+-- Lines 14487-14494
 function UpgradesTweakData:_siltstone_weapon_definitions()
 	self.definitions.siltstone = {
 		category = "weapon",
@@ -16315,7 +16322,7 @@ function UpgradesTweakData:_siltstone_weapon_definitions()
 	}
 end
 
--- Lines 14476-14483
+-- Lines 14496-14503
 function UpgradesTweakData:_flint_weapon_definitions()
 	self.definitions.flint = {
 		category = "weapon",
@@ -16325,7 +16332,7 @@ function UpgradesTweakData:_flint_weapon_definitions()
 	}
 end
 
--- Lines 14485-14492
+-- Lines 14505-14512
 function UpgradesTweakData:_coal_weapon_definitions()
 	self.definitions.coal = {
 		category = "weapon",
@@ -16335,7 +16342,7 @@ function UpgradesTweakData:_coal_weapon_definitions()
 	}
 end
 
--- Lines 14495-14502
+-- Lines 14515-14522
 function UpgradesTweakData:_lemming_weapon_definitions()
 	self.definitions.lemming = {
 		category = "weapon",
@@ -16345,7 +16352,7 @@ function UpgradesTweakData:_lemming_weapon_definitions()
 	}
 end
 
--- Lines 14505-14512
+-- Lines 14525-14532
 function UpgradesTweakData:_rsh12_weapon_definitions()
 	self.definitions.rsh12 = {
 		category = "weapon",
@@ -16355,7 +16362,7 @@ function UpgradesTweakData:_rsh12_weapon_definitions()
 	}
 end
 
--- Lines 14513-14526
+-- Lines 14533-14546
 function UpgradesTweakData:_type54_weapon_definitions()
 	self.definitions.type54 = {
 		category = "weapon",
@@ -16371,7 +16378,7 @@ function UpgradesTweakData:_type54_weapon_definitions()
 	}
 end
 
--- Lines 14527-14541
+-- Lines 14547-14561
 function UpgradesTweakData:_x_type54_weapon_definitions()
 	self.definitions.x_type54 = {
 		category = "weapon",
@@ -16387,7 +16394,7 @@ function UpgradesTweakData:_x_type54_weapon_definitions()
 	}
 end
 
--- Lines 14544-14555
+-- Lines 14564-14575
 function UpgradesTweakData:_chinchilla_weapon_definitions()
 	self.definitions.chinchilla = {
 		category = "weapon",
@@ -16397,7 +16404,7 @@ function UpgradesTweakData:_chinchilla_weapon_definitions()
 	}
 end
 
--- Lines 14556-14567
+-- Lines 14576-14587
 function UpgradesTweakData:_x_chinchilla_weapon_definitions()
 	self.definitions.x_chinchilla = {
 		category = "weapon",
@@ -16407,7 +16414,7 @@ function UpgradesTweakData:_x_chinchilla_weapon_definitions()
 	}
 end
 
--- Lines 14570-14577
+-- Lines 14590-14597
 function UpgradesTweakData:_m590_weapon_definitions()
 	self.definitions.m590 = {
 		category = "weapon",
@@ -16417,7 +16424,7 @@ function UpgradesTweakData:_m590_weapon_definitions()
 	}
 end
 
--- Lines 14578-14585
+-- Lines 14598-14605
 function UpgradesTweakData:_vityaz_weapon_definitions()
 	self.definitions.vityaz = {
 		category = "weapon",
@@ -16427,7 +16434,7 @@ function UpgradesTweakData:_vityaz_weapon_definitions()
 	}
 end
 
--- Lines 14586-14593
+-- Lines 14606-14613
 function UpgradesTweakData:_x_vityaz_weapon_definitions()
 	self.definitions.x_vityaz = {
 		category = "weapon",
@@ -16437,7 +16444,7 @@ function UpgradesTweakData:_x_vityaz_weapon_definitions()
 	}
 end
 
--- Lines 14594-14601
+-- Lines 14614-14621
 function UpgradesTweakData:_m1911_weapon_definitions()
 	self.definitions.m1911 = {
 		category = "weapon",
@@ -16447,7 +16454,7 @@ function UpgradesTweakData:_m1911_weapon_definitions()
 	}
 end
 
--- Lines 14602-14609
+-- Lines 14622-14629
 function UpgradesTweakData:_x_m1911_weapon_definitions()
 	self.definitions.x_m1911 = {
 		category = "weapon",
@@ -16457,7 +16464,7 @@ function UpgradesTweakData:_x_m1911_weapon_definitions()
 	}
 end
 
--- Lines 14612-14619
+-- Lines 14632-14639
 function UpgradesTweakData:_ultima_weapon_definitions()
 	self.definitions.ultima = {
 		category = "weapon",
@@ -16467,7 +16474,7 @@ function UpgradesTweakData:_ultima_weapon_definitions()
 	}
 end
 
--- Lines 14620-14627
+-- Lines 14640-14647
 function UpgradesTweakData:_fmg9_weapon_definitions()
 	self.definitions.fmg9 = {
 		category = "weapon",
@@ -16477,7 +16484,7 @@ function UpgradesTweakData:_fmg9_weapon_definitions()
 	}
 end
 
--- Lines 14628-14635
+-- Lines 14648-14655
 function UpgradesTweakData:_maxim9_weapon_definitions()
 	self.definitions.maxim9 = {
 		category = "weapon",
@@ -16487,7 +16494,7 @@ function UpgradesTweakData:_maxim9_weapon_definitions()
 	}
 end
 
--- Lines 14636-14643
+-- Lines 14656-14663
 function UpgradesTweakData:_x_maxim9_weapon_definitions()
 	self.definitions.x_maxim9 = {
 		category = "weapon",
@@ -16497,7 +16504,7 @@ function UpgradesTweakData:_x_maxim9_weapon_definitions()
 	}
 end
 
--- Lines 14646-14660
+-- Lines 14666-14680
 function UpgradesTweakData:_groza_weapon_definitions()
 	self.definitions.groza = {
 		category = "weapon",
@@ -16513,7 +16520,7 @@ function UpgradesTweakData:_groza_weapon_definitions()
 	}
 end
 
--- Lines 14661-14668
+-- Lines 14681-14688
 function UpgradesTweakData:_pm9_weapon_definitions()
 	self.definitions.pm9 = {
 		category = "weapon",
@@ -16523,7 +16530,7 @@ function UpgradesTweakData:_pm9_weapon_definitions()
 	}
 end
 
--- Lines 14669-14676
+-- Lines 14689-14696
 function UpgradesTweakData:_x_pm9_weapon_definitions()
 	self.definitions.x_pm9 = {
 		category = "weapon",
@@ -16533,7 +16540,7 @@ function UpgradesTweakData:_x_pm9_weapon_definitions()
 	}
 end
 
--- Lines 14677-14684
+-- Lines 14697-14704
 function UpgradesTweakData:_qbu88_weapon_definitions()
 	self.definitions.qbu88 = {
 		category = "weapon",
@@ -16543,7 +16550,7 @@ function UpgradesTweakData:_qbu88_weapon_definitions()
 	}
 end
 
--- Lines 14688-14695
+-- Lines 14708-14715
 function UpgradesTweakData:_shak12_weapon_definitions()
 	self.definitions.shak12 = {
 		category = "weapon",
@@ -16553,7 +16560,7 @@ function UpgradesTweakData:_shak12_weapon_definitions()
 	}
 end
 
--- Lines 14699-14706
+-- Lines 14719-14726
 function UpgradesTweakData:_hailstorm_weapon_definitions()
 	self.definitions.hailstorm = {
 		category = "weapon",
@@ -16563,7 +16570,7 @@ function UpgradesTweakData:_hailstorm_weapon_definitions()
 	}
 end
 
--- Lines 14707-14714
+-- Lines 14727-14734
 function UpgradesTweakData:_korth_weapon_definitions()
 	self.definitions.korth = {
 		category = "weapon",
@@ -16573,7 +16580,7 @@ function UpgradesTweakData:_korth_weapon_definitions()
 	}
 end
 
--- Lines 14715-14722
+-- Lines 14735-14742
 function UpgradesTweakData:_x_korth_weapon_definitions()
 	self.definitions.x_korth = {
 		category = "weapon",
@@ -16583,7 +16590,7 @@ function UpgradesTweakData:_x_korth_weapon_definitions()
 	}
 end
 
--- Lines 14723-14730
+-- Lines 14743-14750
 function UpgradesTweakData:_x_sko12_weapon_definitions()
 	self.definitions.x_sko12 = {
 		category = "weapon",
@@ -16593,7 +16600,7 @@ function UpgradesTweakData:_x_sko12_weapon_definitions()
 	}
 end
 
--- Lines 14734-14741
+-- Lines 14754-14761
 function UpgradesTweakData:_sbl_weapon_definitions()
 	self.definitions.sbl = {
 		category = "weapon",
@@ -16603,7 +16610,7 @@ function UpgradesTweakData:_sbl_weapon_definitions()
 	}
 end
 
--- Lines 14742-14749
+-- Lines 14762-14769
 function UpgradesTweakData:_m1897_weapon_definitions()
 	self.definitions.m1897 = {
 		category = "weapon",
@@ -16613,7 +16620,7 @@ function UpgradesTweakData:_m1897_weapon_definitions()
 	}
 end
 
--- Lines 14750-14757
+-- Lines 14770-14777
 function UpgradesTweakData:_model3_weapon_definitions()
 	self.definitions.model3 = {
 		category = "weapon",
@@ -16623,7 +16630,7 @@ function UpgradesTweakData:_model3_weapon_definitions()
 	}
 end
 
--- Lines 14758-14765
+-- Lines 14778-14785
 function UpgradesTweakData:_x_model3_weapon_definitions()
 	self.definitions.x_model3 = {
 		category = "weapon",
@@ -16633,7 +16640,7 @@ function UpgradesTweakData:_x_model3_weapon_definitions()
 	}
 end
 
--- Lines 14769-14775
+-- Lines 14789-14795
 function UpgradesTweakData:_shepheard_weapon_definitions()
 	self.definitions.shepheard = {
 		category = "weapon",
@@ -16642,7 +16649,7 @@ function UpgradesTweakData:_shepheard_weapon_definitions()
 	}
 end
 
--- Lines 14776-14782
+-- Lines 14796-14802
 function UpgradesTweakData:_x_shepheard_weapon_definitions()
 	self.definitions.x_shepheard = {
 		category = "weapon",
@@ -16651,7 +16658,7 @@ function UpgradesTweakData:_x_shepheard_weapon_definitions()
 	}
 end
 
--- Lines 14786-14792
+-- Lines 14806-14812
 function UpgradesTweakData:_breech_weapon_definitions()
 	self.definitions.breech = {
 		category = "weapon",
@@ -16660,7 +16667,7 @@ function UpgradesTweakData:_breech_weapon_definitions()
 	}
 end
 
--- Lines 14794-14800
+-- Lines 14814-14820
 function UpgradesTweakData:_ching_weapon_definitions()
 	self.definitions.ching = {
 		category = "weapon",
@@ -16669,7 +16676,7 @@ function UpgradesTweakData:_ching_weapon_definitions()
 	}
 end
 
--- Lines 14802-14808
+-- Lines 14822-14828
 function UpgradesTweakData:_erma_weapon_definitions()
 	self.definitions.erma = {
 		category = "weapon",
@@ -16678,7 +16685,7 @@ function UpgradesTweakData:_erma_weapon_definitions()
 	}
 end
 
--- Lines 14812-14819
+-- Lines 14832-14839
 function UpgradesTweakData:_ecp_weapon_definitions()
 	self.definitions.ecp = {
 		category = "weapon",
@@ -16688,7 +16695,7 @@ function UpgradesTweakData:_ecp_weapon_definitions()
 	}
 end
 
--- Lines 14823-14829
+-- Lines 14843-14849
 function UpgradesTweakData:_shrew_weapon_definitions()
 	self.definitions.shrew = {
 		category = "weapon",
@@ -16697,7 +16704,7 @@ function UpgradesTweakData:_shrew_weapon_definitions()
 	}
 end
 
--- Lines 14831-14837
+-- Lines 14851-14857
 function UpgradesTweakData:_x_shrew_weapon_definitions()
 	self.definitions.x_shrew = {
 		category = "weapon",
@@ -16706,7 +16713,7 @@ function UpgradesTweakData:_x_shrew_weapon_definitions()
 	}
 end
 
--- Lines 14841-14847
+-- Lines 14861-14867
 function UpgradesTweakData:_basset_weapon_definitions()
 	self.definitions.basset = {
 		category = "weapon",
@@ -16715,7 +16722,7 @@ function UpgradesTweakData:_basset_weapon_definitions()
 	}
 end
 
--- Lines 14848-14854
+-- Lines 14868-14874
 function UpgradesTweakData:_x_basset_weapon_definitions()
 	self.definitions.x_basset = {
 		category = "weapon",
@@ -16724,7 +16731,7 @@ function UpgradesTweakData:_x_basset_weapon_definitions()
 	}
 end
 
--- Lines 14857-14864
+-- Lines 14877-14884
 function UpgradesTweakData:_corgi_weapon_definitions()
 	self.definitions.corgi = {
 		category = "weapon",
@@ -16734,7 +16741,7 @@ function UpgradesTweakData:_corgi_weapon_definitions()
 	}
 end
 
--- Lines 14867-14873
+-- Lines 14887-14893
 function UpgradesTweakData:_slap_weapon_definitions()
 	self.definitions.slap = {
 		category = "weapon",
@@ -16743,7 +16750,7 @@ function UpgradesTweakData:_slap_weapon_definitions()
 	}
 end
 
--- Lines 14881-14887
+-- Lines 14901-14907
 function UpgradesTweakData:_x_coal_weapon_definitions()
 	self.definitions.x_coal = {
 		category = "weapon",
@@ -16752,7 +16759,7 @@ function UpgradesTweakData:_x_coal_weapon_definitions()
 	}
 end
 
--- Lines 14888-14894
+-- Lines 14908-14914
 function UpgradesTweakData:_x_baka_weapon_definitions()
 	self.definitions.x_baka = {
 		category = "weapon",
@@ -16761,7 +16768,7 @@ function UpgradesTweakData:_x_baka_weapon_definitions()
 	}
 end
 
--- Lines 14895-14901
+-- Lines 14915-14921
 function UpgradesTweakData:_x_cobray_weapon_definitions()
 	self.definitions.x_cobray = {
 		category = "weapon",
@@ -16770,7 +16777,7 @@ function UpgradesTweakData:_x_cobray_weapon_definitions()
 	}
 end
 
--- Lines 14903-14909
+-- Lines 14923-14929
 function UpgradesTweakData:_x_erma_weapon_definitions()
 	self.definitions.x_erma = {
 		category = "weapon",
@@ -16779,7 +16786,7 @@ function UpgradesTweakData:_x_erma_weapon_definitions()
 	}
 end
 
--- Lines 14911-14917
+-- Lines 14931-14937
 function UpgradesTweakData:_x_hajk_weapon_definitions()
 	self.definitions.x_hajk = {
 		category = "weapon",
@@ -16788,7 +16795,7 @@ function UpgradesTweakData:_x_hajk_weapon_definitions()
 	}
 end
 
--- Lines 14918-14924
+-- Lines 14938-14944
 function UpgradesTweakData:_x_m45_weapon_definitions()
 	self.definitions.x_m45 = {
 		category = "weapon",
@@ -16797,7 +16804,7 @@ function UpgradesTweakData:_x_m45_weapon_definitions()
 	}
 end
 
--- Lines 14925-14931
+-- Lines 14945-14951
 function UpgradesTweakData:_x_m1928_weapon_definitions()
 	self.definitions.x_m1928 = {
 		category = "weapon",
@@ -16806,7 +16813,7 @@ function UpgradesTweakData:_x_m1928_weapon_definitions()
 	}
 end
 
--- Lines 14932-14938
+-- Lines 14952-14958
 function UpgradesTweakData:_x_mac10_weapon_definitions()
 	self.definitions.x_mac10 = {
 		category = "weapon",
@@ -16815,7 +16822,7 @@ function UpgradesTweakData:_x_mac10_weapon_definitions()
 	}
 end
 
--- Lines 14939-14945
+-- Lines 14959-14965
 function UpgradesTweakData:_x_mp7_weapon_definitions()
 	self.definitions.x_mp7 = {
 		category = "weapon",
@@ -16824,7 +16831,7 @@ function UpgradesTweakData:_x_mp7_weapon_definitions()
 	}
 end
 
--- Lines 14946-14952
+-- Lines 14966-14972
 function UpgradesTweakData:_x_mp9_weapon_definitions()
 	self.definitions.x_mp9 = {
 		category = "weapon",
@@ -16833,7 +16840,7 @@ function UpgradesTweakData:_x_mp9_weapon_definitions()
 	}
 end
 
--- Lines 14953-14959
+-- Lines 14973-14979
 function UpgradesTweakData:_x_olympic_weapon_definitions()
 	self.definitions.x_olympic = {
 		category = "weapon",
@@ -16842,7 +16849,7 @@ function UpgradesTweakData:_x_olympic_weapon_definitions()
 	}
 end
 
--- Lines 14960-14966
+-- Lines 14980-14986
 function UpgradesTweakData:_x_p90_weapon_definitions()
 	self.definitions.x_p90 = {
 		category = "weapon",
@@ -16851,7 +16858,7 @@ function UpgradesTweakData:_x_p90_weapon_definitions()
 	}
 end
 
--- Lines 14967-14973
+-- Lines 14987-14993
 function UpgradesTweakData:_x_polymer_weapon_definitions()
 	self.definitions.x_polymer = {
 		category = "weapon",
@@ -16860,7 +16867,7 @@ function UpgradesTweakData:_x_polymer_weapon_definitions()
 	}
 end
 
--- Lines 14974-14980
+-- Lines 14994-15000
 function UpgradesTweakData:_x_schakal_weapon_definitions()
 	self.definitions.x_schakal = {
 		category = "weapon",
@@ -16869,7 +16876,7 @@ function UpgradesTweakData:_x_schakal_weapon_definitions()
 	}
 end
 
--- Lines 14981-14987
+-- Lines 15001-15007
 function UpgradesTweakData:_x_scorpion_weapon_definitions()
 	self.definitions.x_scorpion = {
 		category = "weapon",
@@ -16878,7 +16885,7 @@ function UpgradesTweakData:_x_scorpion_weapon_definitions()
 	}
 end
 
--- Lines 14988-14994
+-- Lines 15008-15014
 function UpgradesTweakData:_x_sterling_weapon_definitions()
 	self.definitions.x_sterling = {
 		category = "weapon",
@@ -16887,7 +16894,7 @@ function UpgradesTweakData:_x_sterling_weapon_definitions()
 	}
 end
 
--- Lines 14995-15001
+-- Lines 15015-15021
 function UpgradesTweakData:_x_tec9_weapon_definitions()
 	self.definitions.x_tec9 = {
 		category = "weapon",
@@ -16896,7 +16903,7 @@ function UpgradesTweakData:_x_tec9_weapon_definitions()
 	}
 end
 
--- Lines 15002-15008
+-- Lines 15022-15028
 function UpgradesTweakData:_x_uzi_weapon_definitions()
 	self.definitions.x_uzi = {
 		category = "weapon",
@@ -16905,7 +16912,7 @@ function UpgradesTweakData:_x_uzi_weapon_definitions()
 	}
 end
 
--- Lines 15013-15019
+-- Lines 15033-15039
 function UpgradesTweakData:_x_2006m_weapon_definitions()
 	self.definitions.x_2006m = {
 		category = "weapon",
@@ -16914,7 +16921,7 @@ function UpgradesTweakData:_x_2006m_weapon_definitions()
 	}
 end
 
--- Lines 15021-15027
+-- Lines 15041-15047
 function UpgradesTweakData:_x_breech_weapon_definitions()
 	self.definitions.x_breech = {
 		category = "weapon",
@@ -16923,7 +16930,7 @@ function UpgradesTweakData:_x_breech_weapon_definitions()
 	}
 end
 
--- Lines 15029-15035
+-- Lines 15049-15055
 function UpgradesTweakData:_x_c96_weapon_definitions()
 	self.definitions.x_c96 = {
 		category = "weapon",
@@ -16932,7 +16939,7 @@ function UpgradesTweakData:_x_c96_weapon_definitions()
 	}
 end
 
--- Lines 15036-15042
+-- Lines 15056-15062
 function UpgradesTweakData:_x_g18c_weapon_definitions()
 	self.definitions.x_g18c = {
 		category = "weapon",
@@ -16941,7 +16948,7 @@ function UpgradesTweakData:_x_g18c_weapon_definitions()
 	}
 end
 
--- Lines 15043-15049
+-- Lines 15063-15069
 function UpgradesTweakData:_x_hs2000_weapon_definitions()
 	self.definitions.x_hs2000 = {
 		category = "weapon",
@@ -16950,7 +16957,7 @@ function UpgradesTweakData:_x_hs2000_weapon_definitions()
 	}
 end
 
--- Lines 15050-15056
+-- Lines 15070-15076
 function UpgradesTweakData:_x_lemming_weapon_definitions()
 	self.definitions.x_lemming = {
 		category = "weapon",
@@ -16959,7 +16966,7 @@ function UpgradesTweakData:_x_lemming_weapon_definitions()
 	}
 end
 
--- Lines 15057-15063
+-- Lines 15077-15083
 function UpgradesTweakData:_x_p226_weapon_definitions()
 	self.definitions.x_p226 = {
 		category = "weapon",
@@ -16968,7 +16975,7 @@ function UpgradesTweakData:_x_p226_weapon_definitions()
 	}
 end
 
--- Lines 15064-15070
+-- Lines 15084-15090
 function UpgradesTweakData:_x_peacemaker_weapon_definitions()
 	self.definitions.x_peacemaker = {
 		category = "weapon",
@@ -16977,7 +16984,7 @@ function UpgradesTweakData:_x_peacemaker_weapon_definitions()
 	}
 end
 
--- Lines 15071-15077
+-- Lines 15091-15097
 function UpgradesTweakData:_x_pl14_weapon_definitions()
 	self.definitions.x_pl14 = {
 		category = "weapon",
@@ -16986,7 +16993,7 @@ function UpgradesTweakData:_x_pl14_weapon_definitions()
 	}
 end
 
--- Lines 15078-15084
+-- Lines 15098-15104
 function UpgradesTweakData:_x_ppk_weapon_definitions()
 	self.definitions.x_ppk = {
 		category = "weapon",
@@ -16995,7 +17002,7 @@ function UpgradesTweakData:_x_ppk_weapon_definitions()
 	}
 end
 
--- Lines 15085-15091
+-- Lines 15105-15111
 function UpgradesTweakData:_x_rage_weapon_definitions()
 	self.definitions.x_rage = {
 		category = "weapon",
@@ -17004,7 +17011,7 @@ function UpgradesTweakData:_x_rage_weapon_definitions()
 	}
 end
 
--- Lines 15092-15098
+-- Lines 15112-15118
 function UpgradesTweakData:_x_sparrow_weapon_definitions()
 	self.definitions.x_sparrow = {
 		category = "weapon",
@@ -17013,7 +17020,7 @@ function UpgradesTweakData:_x_sparrow_weapon_definitions()
 	}
 end
 
--- Lines 15100-15106
+-- Lines 15120-15126
 function UpgradesTweakData:_x_judge_weapon_definitions()
 	self.definitions.x_judge = {
 		category = "weapon",
@@ -17022,7 +17029,7 @@ function UpgradesTweakData:_x_judge_weapon_definitions()
 	}
 end
 
--- Lines 15107-15113
+-- Lines 15127-15133
 function UpgradesTweakData:_x_rota_weapon_definitions()
 	self.definitions.x_rota = {
 		category = "weapon",
@@ -17031,7 +17038,7 @@ function UpgradesTweakData:_x_rota_weapon_definitions()
 	}
 end
 
--- Lines 15117-15124
+-- Lines 15137-15144
 function UpgradesTweakData:_shuno_weapon_definitions()
 	self.definitions.shuno = {
 		category = "weapon",
@@ -17041,7 +17048,7 @@ function UpgradesTweakData:_shuno_weapon_definitions()
 	}
 end
 
--- Lines 15128-15135
+-- Lines 15148-15155
 function UpgradesTweakData:_system_weapon_definitions()
 	self.definitions.system = {
 		category = "weapon",
@@ -17050,7 +17057,7 @@ function UpgradesTweakData:_system_weapon_definitions()
 	}
 end
 
--- Lines 15139-15146
+-- Lines 15159-15166
 function UpgradesTweakData:_money_weapon_definitions()
 	self.definitions.money = {
 		category = "weapon",
@@ -17060,7 +17067,7 @@ function UpgradesTweakData:_money_weapon_definitions()
 	}
 end
 
--- Lines 15150-15156
+-- Lines 15170-15176
 function UpgradesTweakData:_komodo_weapon_definitions()
 	self.definitions.komodo = {
 		category = "weapon",
@@ -17069,7 +17076,7 @@ function UpgradesTweakData:_komodo_weapon_definitions()
 	}
 end
 
--- Lines 15160-15166
+-- Lines 15180-15186
 function UpgradesTweakData:_elastic_weapon_definitions()
 	self.definitions.elastic = {
 		category = "weapon",
@@ -17078,7 +17085,7 @@ function UpgradesTweakData:_elastic_weapon_definitions()
 	}
 end
 
--- Lines 15169-15175
+-- Lines 15189-15195
 function UpgradesTweakData:_legacy_weapon_definitions()
 	self.definitions.legacy = {
 		category = "weapon",
@@ -17087,7 +17094,7 @@ function UpgradesTweakData:_legacy_weapon_definitions()
 	}
 end
 
--- Lines 15176-15182
+-- Lines 15196-15202
 function UpgradesTweakData:_x_legacy_weapon_definitions()
 	self.definitions.x_legacy = {
 		category = "weapon",
@@ -17096,7 +17103,7 @@ function UpgradesTweakData:_x_legacy_weapon_definitions()
 	}
 end
 
--- Lines 15186-15192
+-- Lines 15206-15212
 function UpgradesTweakData:_coach_weapon_definitions()
 	self.definitions.coach = {
 		category = "weapon",
@@ -17105,7 +17112,7 @@ function UpgradesTweakData:_coach_weapon_definitions()
 	}
 end
 
--- Lines 15195-15202
+-- Lines 15215-15222
 function UpgradesTweakData:_beer_weapon_definitions()
 	self.definitions.beer = {
 		category = "weapon",
@@ -17115,7 +17122,7 @@ function UpgradesTweakData:_beer_weapon_definitions()
 	}
 end
 
--- Lines 15203-15210
+-- Lines 15223-15230
 function UpgradesTweakData:_x_beer_weapon_definitions()
 	self.definitions.x_beer = {
 		category = "weapon",
@@ -17125,7 +17132,7 @@ function UpgradesTweakData:_x_beer_weapon_definitions()
 	}
 end
 
--- Lines 15211-15218
+-- Lines 15231-15238
 function UpgradesTweakData:_czech_weapon_definitions()
 	self.definitions.czech = {
 		category = "weapon",
@@ -17135,7 +17142,7 @@ function UpgradesTweakData:_czech_weapon_definitions()
 	}
 end
 
--- Lines 15219-15226
+-- Lines 15239-15246
 function UpgradesTweakData:_x_czech_weapon_definitions()
 	self.definitions.x_czech = {
 		category = "weapon",
@@ -17145,7 +17152,7 @@ function UpgradesTweakData:_x_czech_weapon_definitions()
 	}
 end
 
--- Lines 15227-15234
+-- Lines 15247-15254
 function UpgradesTweakData:_stech_weapon_definitions()
 	self.definitions.stech = {
 		category = "weapon",
@@ -17155,7 +17162,7 @@ function UpgradesTweakData:_stech_weapon_definitions()
 	}
 end
 
--- Lines 15235-15242
+-- Lines 15255-15262
 function UpgradesTweakData:_x_stech_weapon_definitions()
 	self.definitions.x_stech = {
 		category = "weapon",
@@ -17165,7 +17172,7 @@ function UpgradesTweakData:_x_stech_weapon_definitions()
 	}
 end
 
--- Lines 15246-15253
+-- Lines 15266-15273
 function UpgradesTweakData:_holt_weapon_definitions()
 	self.definitions.holt = {
 		category = "weapon",
@@ -17175,7 +17182,7 @@ function UpgradesTweakData:_holt_weapon_definitions()
 	}
 end
 
--- Lines 15254-15261
+-- Lines 15274-15281
 function UpgradesTweakData:_x_holt_weapon_definitions()
 	self.definitions.x_holt = {
 		category = "weapon",
@@ -17185,7 +17192,7 @@ function UpgradesTweakData:_x_holt_weapon_definitions()
 	}
 end
 
--- Lines 15262-15269
+-- Lines 15282-15289
 function UpgradesTweakData:_m60_weapon_definitions()
 	self.definitions.m60 = {
 		category = "weapon",
@@ -17195,7 +17202,7 @@ function UpgradesTweakData:_m60_weapon_definitions()
 	}
 end
 
--- Lines 15270-15277
+-- Lines 15290-15297
 function UpgradesTweakData:_r700_weapon_definitions()
 	self.definitions.r700 = {
 		category = "weapon",
@@ -17205,7 +17212,7 @@ function UpgradesTweakData:_r700_weapon_definitions()
 	}
 end
 
--- Lines 15281-15287
+-- Lines 15301-15307
 function UpgradesTweakData:_welrod_weapon_definitions()
 	self.definitions.welrod = {
 		category = "weapon",
@@ -17214,7 +17221,7 @@ function UpgradesTweakData:_welrod_weapon_definitions()
 	}
 end
 
--- Lines 15291-15304
+-- Lines 15311-15324
 function UpgradesTweakData:_pmm_weapon_definitions()
 	self.definitions.pmm = {
 		category = "weapon",
@@ -17230,7 +17237,7 @@ function UpgradesTweakData:_pmm_weapon_definitions()
 	}
 end
 
--- Lines 15306-15313
+-- Lines 15326-15333
 function UpgradesTweakData:_speen_weapon_definitions()
 	self.definitions.speen = {
 		category = "weapon",
@@ -17240,7 +17247,7 @@ function UpgradesTweakData:_speen_weapon_definitions()
 	}
 end
 
--- Lines 15315-15322
+-- Lines 15335-15342
 function UpgradesTweakData:_dart_weapon_definitions()
 	self.definitions.dart = {
 		category = "weapon",
@@ -17250,7 +17257,7 @@ function UpgradesTweakData:_dart_weapon_definitions()
 	}
 end
 
--- Lines 15326-15333
+-- Lines 15346-15353
 function UpgradesTweakData:_flun_weapon_definitions()
 	self.definitions.flun = {
 		category = "weapon",
@@ -17259,12 +17266,22 @@ function UpgradesTweakData:_flun_weapon_definitions()
 	}
 end
 
--- Lines 15337-15344
+-- Lines 15357-15364
 function UpgradesTweakData:_bleckert_weapon_definitions()
 	self.definitions.bleckert = {
 		category = "weapon",
 		dlc = "auc",
 		factory_id = "wpn_fps_sho_bleckert",
 		weapon_id = "bleckert"
+	}
+end
+
+-- Lines 15368-15375
+function UpgradesTweakData:_perry_definitions()
+	self.definitions.perry = {
+		category = "weapon",
+		dlc = "xm26",
+		factory_id = "wpn_fps_snp_perry",
+		weapon_id = "perry"
 	}
 end

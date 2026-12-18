@@ -54,8 +54,8 @@ local function short_stat(n)
 	end
 end
 
--- Lines 39-204
-function ModWorkshopModItem:init(parent, mod, owner, install_data)
+-- Lines 39-230
+function ModWorkshopModItem:init(parent, mod, owner)
 	local row_w = parent:row_w() / owner.COLS
 	local row_h = row_w
 
@@ -94,6 +94,30 @@ function ModWorkshopModItem:init(parent, mod, owner, install_data)
 		color = Color.white
 	})
 
+	local mod_install = managers.modworkshop:get_mod_install(mod.id)
+
+	self._update_available = ExtendedPanel:new(self._thumb_holder, {
+		layer = 10,
+		name = "update_available",
+		x = 4,
+		y = 4,
+		visible = mod_install and mod_install.state == ModWorkshopManager.MOD_STATE_UPDATE_AVAILABLE or false
+	})
+
+	self._update_available:bitmap({
+		h = 16,
+		name = "icon",
+		texture = "guis/textures/pd2/blackmarket/inv_newdrop",
+		w = 16
+	})
+	self._update_available:fine_text({
+		name = "text",
+		x = 18,
+		y = 1,
+		text = managers.localization:to_upper_text("menu_mws_update_available"),
+		font = tweak_data.menu.pd2_large_font,
+		font_size = title_font_size
+	})
 	self._placer:add_row(self._thumb_holder)
 
 	self._title = self:_create_text(self._content_panel, {
@@ -223,7 +247,7 @@ function ModWorkshopModItem:init(parent, mod, owner, install_data)
 	if mod.bumped_at then
 		self._stats_holder:fine_text({
 			name = "date",
-			text = os.date("%x, %H:%M", install_data and install_data.installed_at or parse_json_date(mod.bumped_at)),
+			text = os.date("%x, %H:%M", mod_install and mod_install.installed_at or parse_json_date(mod.bumped_at)),
 			font = large_font,
 			font_size = font_size,
 			color = self.SECONDARY_COLOR
@@ -258,7 +282,7 @@ function ModWorkshopModItem:init(parent, mod, owner, install_data)
 	end
 end
 
--- Lines 206-228
+-- Lines 232-254
 function ModWorkshopModItem:set_thumbnail(texture)
 	if not alive(self._thumb_holder) then
 		return
@@ -284,12 +308,19 @@ function ModWorkshopModItem:set_thumbnail(texture)
 	self._thumb:set_world_center(self._thumb_holder:world_center())
 end
 
--- Lines 230-232
+-- Lines 256-259
+function ModWorkshopModItem:get_state()
+	local mod_install = managers.modworkshop:get_mod_install(self:id())
+
+	return mod_install and mod_install.state
+end
+
+-- Lines 261-263
 function ModWorkshopModItem:is_installed()
 	return managers.modworkshop:is_mod_installed(self._data.id)
 end
 
--- Lines 234-257
+-- Lines 265-288
 function ModWorkshopModItem:_create_text(parent, params, placement)
 	params.text = utf8.to_upper(params.text)
 
@@ -315,17 +346,17 @@ function ModWorkshopModItem:_create_text(parent, params, placement)
 	return text
 end
 
--- Lines 258-261
+-- Lines 289-292
 function ModWorkshopModItem:reload()
 	return
 end
 
--- Lines 263-266
+-- Lines 294-297
 function ModWorkshopModItem:_selected_changed(state)
 	self._box_gui:set_visible(state)
 end
 
--- Lines 268-275
+-- Lines 299-306
 function ModWorkshopModItem:mouse_moved(o, x, y)
 	local hover, cursor = ModWorkshopModItem.super.mouse_moved(self, o, x, y)
 
@@ -336,27 +367,32 @@ function ModWorkshopModItem:mouse_moved(o, x, y)
 	end
 end
 
--- Lines 277-285
+-- Lines 308-316
 function ModWorkshopModItem:mouse_clicked(o, button, x, y)
 	return ModWorkshopModItem.super.mouse_clicked(self, o, button, x, y)
 end
 
--- Lines 287-289
+-- Lines 318-320
 function ModWorkshopModItem:visit_page()
 	managers.network.account:overlay_activate("url", "https://modworkshop.net/mod/" .. self._data.id)
 end
 
--- Lines 291-293
+-- Lines 322-324
 function ModWorkshopModItem:id()
 	return self._data.id
 end
 
--- Lines 296-298
+-- Lines 327-329
 function ModWorkshopModItem:data()
 	return self._data
 end
 
--- Lines 300-302
+-- Lines 331-333
 function ModWorkshopModItem:on_mod_download_progress(now, total)
 	self._progress_line:set_w(self._progress_line:parent():w() * (now / total))
+end
+
+-- Lines 335-337
+function ModWorkshopModItem:on_mod_state_received(state)
+	self._update_available:set_visible(state == ModWorkshopManager.MOD_STATE_UPDATE_AVAILABLE)
 end

@@ -277,7 +277,7 @@ require("lib/units/cameras/CinematicStateCamera")
 
 GameSetup = GameSetup or class(Setup)
 
--- Lines 386-560
+-- Lines 389-563
 function GameSetup:load_packages()
 	Setup.load_packages(self)
 
@@ -318,7 +318,7 @@ function GameSetup:load_packages()
 
 	self._loaded_diff_packages = {}
 
-	-- Lines 430-435
+	-- Lines 433-438
 	local function load_difficulty_package(package_name)
 		if PackageManager:package_exists(package_name) and not PackageManager:loaded(package_name) then
 			table.insert(self._loaded_diff_packages, package_name)
@@ -449,7 +449,7 @@ function GameSetup:load_packages()
 	end
 end
 
--- Lines 562-654
+-- Lines 565-657
 function GameSetup:gather_packages_to_unload()
 	Setup.unload_packages(self)
 
@@ -533,12 +533,12 @@ function GameSetup:gather_packages_to_unload()
 	end
 end
 
--- Lines 656-658
+-- Lines 659-661
 function GameSetup:unload_packages()
 	Setup.unload_packages(self)
 end
 
--- Lines 660-695
+-- Lines 663-698
 function GameSetup:init_managers(managers)
 	Setup.init_managers(self, managers)
 
@@ -568,7 +568,7 @@ function GameSetup:init_managers(managers)
 	managers.wait = WaitManager:new()
 end
 
--- Lines 697-750
+-- Lines 700-753
 function GameSetup:init_game()
 	local gsm = Setup.init_game(self)
 
@@ -616,7 +616,7 @@ function GameSetup:init_game()
 	return gsm
 end
 
--- Lines 752-802
+-- Lines 755-804
 function GameSetup:init_finalize()
 	if script_data.level_script and script_data.level_script.post_init then
 		script_data.level_script:post_init()
@@ -660,7 +660,7 @@ function GameSetup:init_finalize()
 	managers.custom_safehouse:init_finalize()
 end
 
--- Lines 804-850
+-- Lines 806-852
 function GameSetup:update(t, dt)
 	Setup.update(self, t, dt)
 	managers.interaction:update(t, dt)
@@ -688,7 +688,7 @@ function GameSetup:update(t, dt)
 	end
 end
 
--- Lines 852-864
+-- Lines 854-866
 function GameSetup:paused_update(t, dt)
 	Setup.paused_update(self, t, dt)
 	managers.groupai:paused_update(t, dt)
@@ -698,7 +698,7 @@ function GameSetup:paused_update(t, dt)
 	end
 end
 
--- Lines 866-882
+-- Lines 868-884
 function GameSetup:destroy()
 	Setup.destroy(self)
 
@@ -712,13 +712,13 @@ function GameSetup:destroy()
 	managers.network.account:set_playing(false)
 end
 
--- Lines 884-889
+-- Lines 886-891
 function GameSetup:end_update(t, dt)
 	Setup.end_update(self, t, dt)
 	managers.game_play_central:end_update(t, dt)
 end
 
--- Lines 891-924
+-- Lines 893-921
 function GameSetup:save(data)
 	Setup.save(self, data)
 	managers.game_play_central:save(data)
@@ -745,7 +745,7 @@ function GameSetup:save(data)
 	managers.worlddefinition:sync_save(data)
 end
 
--- Lines 926-960
+-- Lines 923-952
 function GameSetup:load(data)
 	Setup.load(self, data)
 	managers.game_play_central:load(data)

@@ -1463,6 +1463,9 @@ function PlayerStandard:_start_action_steelsight(t, gadget_state)
 		weap_base:play_tweak_data_sound("enter_steelsight")
 	end
 
+	self._equipped_unit:base():tweak_data_anim_stop("steelsight_exit")
+	self._equipped_unit:base():tweak_data_anim_play("steelsight_enter")
+
 	if weap_base:weapon_tweak_data().animations.has_steelsight_stance then
 		self:_need_to_play_idle_redirect()
 
@@ -1495,6 +1498,8 @@ function PlayerStandard:_end_action_steelsight(t)
 	local weap_base = self._equipped_unit:base()
 
 	weap_base:play_tweak_data_sound("leave_steelsight")
+	self._equipped_unit:base():tweak_data_anim_stop("steelsight_enter")
+	self._equipped_unit:base():tweak_data_anim_play("steelsight_exit")
 
 	if weap_base:weapon_tweak_data().animations.has_steelsight_stance then
 		self:_need_to_play_idle_redirect()
@@ -6112,10 +6117,17 @@ function PlayerStandard:_check_action_night_vision(t, input)
 	self:set_night_vision_state(not self._state_data.night_vision_active)
 end
 
--- Lines 7083-7120
+-- Lines 7083-7126
 function PlayerStandard:set_night_vision_state(state)
 	local mask_id = managers.blackmarket:equipped_mask().mask_id
 	local mask_tweak = tweak_data.blackmarket.masks[mask_id]
+
+	if not mask_tweak then
+		Application:error("[PlayerStandard:set_night_vision_state] Tried to read tweakdata of a non-existing mask", mask_id)
+
+		return
+	end
+
 	local night_vision = mask_tweak.night_vision
 
 	if not night_vision or not not self._state_data.night_vision_active == state then
@@ -6126,7 +6138,7 @@ function PlayerStandard:set_night_vision_state(state)
 	local effect
 
 	if state then
-		-- Lines 7096-7100
+		-- Lines 7102-7106
 		local function light_modifier(handler, feeder)
 			local base_light = feeder._target and mvector3.copy(feeder._target) or Vector3()
 			local light = night_vision.light
@@ -6155,14 +6167,14 @@ function PlayerStandard:set_night_vision_state(state)
 	self._state_data.night_vision_active = state
 end
 
--- Lines 7125-7129
+-- Lines 7131-7135
 function PlayerStandard:weapon_recharge_clbk_listener()
 	for id, weapon in pairs(self._ext_inventory:available_selections()) do
 		managers.hud:set_ammo_amount(id, weapon.unit:base():ammo_info())
 	end
 end
 
--- Lines 7132-7137
+-- Lines 7138-7143
 function PlayerStandard:get_equipped_weapon()
 	if self._equipped_unit then
 		return self._equipped_unit:base()
@@ -6171,7 +6183,7 @@ function PlayerStandard:get_equipped_weapon()
 	return nil
 end
 
--- Lines 7141-7147
+-- Lines 7147-7153
 function PlayerStandard:save(data)
 	if self._state_data.ducking then
 		data.pose = 2
@@ -6180,7 +6192,7 @@ function PlayerStandard:save(data)
 	end
 end
 
--- Lines 7151-7166
+-- Lines 7157-7172
 function PlayerStandard:pre_destroy(...)
 	PlayerStandard.super.pre_destroy(self, ...)
 
@@ -6199,7 +6211,7 @@ function PlayerStandard:pre_destroy(...)
 	self:set_night_vision_state(false)
 end
 
--- Lines 7172-7181
+-- Lines 7178-7187
 function PlayerStandard:tweak_data_clbk_reload()
 	local state_name = self._ext_movement:current_state_name()
 

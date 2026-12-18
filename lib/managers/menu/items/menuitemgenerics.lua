@@ -222,7 +222,7 @@ MenuGuiTabItem.PAGE_PADDING = 15
 MenuGuiTabItem.TEXT_PADDING_W = 15
 MenuGuiTabItem.TEXT_PADDING_H = 10
 
--- Lines 170-211
+-- Lines 170-212
 function MenuGuiTabItem:init(index, title_id, page_item, gui, tab_x, tab_panel)
 	MenuGuiTabItem.super.init(self)
 
@@ -252,57 +252,68 @@ function MenuGuiTabItem:init(index, title_id, page_item, gui, tab_x, tab_panel)
 	page_panel:set_size(tw + self.TEXT_PADDING_W, th + self.TEXT_PADDING_H)
 	page_text:set_size(page_panel:size())
 
-	local page_tab_bg = page_panel:bitmap({
+	self._page_tab_bg = page_panel:bitmap({
 		name = "PageTabBG",
 		texture = "guis/textures/pd2/shared_tab_box",
 		w = page_panel:w(),
 		h = page_panel:h(),
 		color = tweak_data.screen_colors.text
 	})
-
 	self._page_panel = page_panel
+	self._page_text = page_text
 
 	self:refresh()
 end
 
--- Lines 213-215
+-- Lines 214-221
+function MenuGuiTabItem:set_text(text)
+	self._page_text:set_text(text)
+
+	local _, _, tw, th = self._page_text:text_rect()
+
+	self._page_panel:set_size(tw + self.TEXT_PADDING_W, th + self.TEXT_PADDING_H)
+	self._page_text:set_size(self._page_panel:size())
+	self._page_tab_bg:set_size(self._page_panel:size())
+end
+
+-- Lines 223-225
 function MenuGuiTabItem:index()
 	return self._index
 end
 
--- Lines 217-219
+-- Lines 227-229
 function MenuGuiTabItem:page()
 	return self._page_item
 end
 
--- Lines 221-223
+-- Lines 231-233
 function MenuGuiTabItem:prev_page_position()
 	return self._page_panel:left() - self.PAGE_PADDING
 end
 
--- Lines 225-227
+-- Lines 235-237
 function MenuGuiTabItem:next_page_position()
 	return self._page_panel:right() + self.PAGE_PADDING
 end
 
--- Lines 229-232
+-- Lines 239-242
 function MenuGuiTabItem:set_active(active)
 	self._active = active
 
 	self:refresh()
 end
 
--- Lines 234-236
+-- Lines 244-246
 function MenuGuiTabItem:is_active()
 	return self._active
 end
 
--- Lines 238-240
+-- Lines 248-250
 function MenuGuiTabItem:inside(x, y)
 	return self._page_panel:inside(x, y)
 end
 
--- Lines 242-251
+-- Lines 252-261
 function MenuGuiTabItem:refresh()
 	if alive(self._page_panel) then
 		self._page_panel:child("PageText"):set_blend_mode(self._active and "normal" or "add")
@@ -319,7 +330,7 @@ MenuGuiSmallTabItem.TEXT_PADDING_W = 15
 MenuGuiSmallTabItem.TEXT_PADDING_H = 4
 MenuGuiTabPage = MenuGuiTabPage or class(MenuGuiItem)
 
--- Lines 264-288
+-- Lines 274-298
 function MenuGuiTabPage:init(page_id, page_panel, fullscreen_panel, gui)
 	MenuGuiTabPage.super.init(self)
 
@@ -348,23 +359,23 @@ function MenuGuiTabPage:init(page_id, page_panel, fullscreen_panel, gui)
 	self:refresh()
 end
 
--- Lines 290-291
+-- Lines 300-301
 function MenuGuiTabPage:update(t, dt)
 	return
 end
 
--- Lines 293-295
+-- Lines 303-305
 function MenuGuiTabPage:event_listener()
 	return self._event_listener
 end
 
--- Lines 297-300
+-- Lines 307-310
 function MenuGuiTabPage:refresh()
 	self:panel():set_visible(self._active)
 	self:info_panel():set_visible(self._active)
 end
 
--- Lines 302-306
+-- Lines 312-316
 function MenuGuiTabPage:set_active(active)
 	self._active = active
 
@@ -373,27 +384,27 @@ function MenuGuiTabPage:set_active(active)
 	return active
 end
 
--- Lines 308-309
+-- Lines 318-319
 function MenuGuiTabPage:on_notify(tree, msg)
 	return
 end
 
--- Lines 311-313
+-- Lines 321-323
 function MenuGuiTabPage:name()
 	return self._page_name
 end
 
--- Lines 315-317
+-- Lines 325-327
 function MenuGuiTabPage:panel()
 	return self._panel
 end
 
--- Lines 319-321
+-- Lines 329-331
 function MenuGuiTabPage:info_panel()
 	return self._info_panel
 end
 
--- Lines 323-330
+-- Lines 333-340
 function MenuGuiTabPage:stack_panels(padding, panels)
 	for idx, panel in ipairs(panels) do
 		panel:set_left(0)
@@ -401,12 +412,12 @@ function MenuGuiTabPage:stack_panels(padding, panels)
 	end
 end
 
--- Lines 331-333
+-- Lines 341-343
 function MenuGuiTabItem:allow_input()
 	return true
 end
 
--- Lines 335-351
+-- Lines 345-361
 function MenuGuiTabPage:special_btn_pressed(button)
 	if not self:is_active() or not self:allow_input() then
 		return
@@ -426,7 +437,7 @@ function MenuGuiTabPage:special_btn_pressed(button)
 	return MenuGuiTabPage.super.special_btn_pressed(self, button)
 end
 
--- Lines 353-355
+-- Lines 363-365
 function MenuGuiTabPage:get_legend()
 	return {
 		"move",
@@ -436,7 +447,7 @@ end
 
 MenuGuiButtonItem = MenuGuiButtonItem or class(MenuGuiItem)
 
--- Lines 361-404
+-- Lines 371-414
 function MenuGuiButtonItem:init(panel, data, x, priority)
 	MenuGuiButtonItem.super.init(self, panel, data)
 
@@ -482,7 +493,7 @@ function MenuGuiButtonItem:init(panel, data, x, priority)
 	end
 end
 
--- Lines 406-411
+-- Lines 416-421
 function MenuGuiButtonItem:set_text(text)
 	self._btn_text:set_text(utf8.to_upper(text))
 
@@ -492,27 +503,27 @@ function MenuGuiButtonItem:set_text(text)
 	self._btn_text:set_h(h)
 end
 
--- Lines 413-415
+-- Lines 423-425
 function MenuGuiButtonItem:inside(x, y)
 	return self._panel:inside(x, y)
 end
 
--- Lines 417-419
+-- Lines 427-429
 function MenuGuiButtonItem:show()
 	self._select_rect:set_visible(true)
 end
 
--- Lines 421-423
+-- Lines 431-433
 function MenuGuiButtonItem:hide()
 	self._select_rect:set_visible(false)
 end
 
--- Lines 425-427
+-- Lines 435-437
 function MenuGuiButtonItem:visible()
 	return self._select_rect:visible()
 end
 
--- Lines 429-435
+-- Lines 439-445
 function MenuGuiButtonItem:refresh()
 	if self._selected then
 		self:show()
@@ -521,7 +532,7 @@ function MenuGuiButtonItem:refresh()
 	end
 end
 
--- Lines 437-440
+-- Lines 447-450
 function MenuGuiButtonItem:trigger()
 	MenuGuiButtonItem.super.trigger(self)
 	self._callback()

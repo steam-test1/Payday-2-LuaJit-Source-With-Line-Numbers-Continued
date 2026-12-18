@@ -5206,8 +5206,12 @@ function PlayerManager:can_pickup_equipment(name)
 	return true
 end
 
--- Lines 5101-5139
-function PlayerManager:remove_special(name)
+-- Lines 5101-5145
+function PlayerManager:remove_special(name, amount)
+	amount = amount or 1
+
+	Application:debug("[PlayerManager:remove_special]", name, amount)
+
 	local special_equipment = self._equipment.specials[name]
 
 	if not special_equipment then
@@ -5217,7 +5221,7 @@ function PlayerManager:remove_special(name)
 	local special_amount = special_equipment.amount and Application:digest_value(special_equipment.amount, false)
 
 	if special_amount and special_amount ~= -1 then
-		special_amount = math.max(0, special_amount - 1)
+		special_amount = math.max(0, special_amount - amount)
 
 		if special_equipment.is_cable_tie then
 			managers.hud:set_cable_ties_amount(HUDManager.PLAYER_PANEL, special_amount)
@@ -5247,7 +5251,7 @@ function PlayerManager:remove_special(name)
 	end
 end
 
--- Lines 5143-5188
+-- Lines 5149-5194
 function PlayerManager:crew_ai_flashbang(value)
 	if value then
 		if not self._crew_ai_flashbang_unit_loaded then
@@ -5276,19 +5280,19 @@ function PlayerManager:crew_ai_flashbang(value)
 	end
 end
 
--- Lines 5190-5192
+-- Lines 5196-5198
 function PlayerManager:crew_ai_flashbang_unit_loaded()
 	return self._crew_ai_flashbang_unit_loaded, self._crew_ai_flashbang_sprint_unit_loaded
 end
 
--- Lines 5195-5203
+-- Lines 5201-5209
 function PlayerManager:crew_ai_cable_ties(value)
 	if not self._added_bot_boost_ties then
 		managers.enemy:add_delayed_clbk("PlayerManager:crew_ai_cable_ties", callback(self, self, "_clbk_crew_ai_cable_ties"), TimerManager:game():time() + 1)
 	end
 end
 
--- Lines 5205-5213
+-- Lines 5211-5219
 function PlayerManager:_clbk_crew_ai_cable_ties()
 	local amount = self:crew_ability_upgrade_value("crew_ai_cable_ties", 0)
 
@@ -5299,7 +5303,7 @@ function PlayerManager:_clbk_crew_ai_cable_ties()
 	end
 end
 
--- Lines 5216-5241
+-- Lines 5222-5247
 function PlayerManager:add_cable_ties(amount)
 	local name = "cable_tie"
 	local equipment = tweak_data.equipments.specials[name]
@@ -5330,7 +5334,7 @@ function PlayerManager:add_cable_ties(amount)
 	self:update_synced_cable_ties_to_peers(new_amount)
 end
 
--- Lines 5248-5257
+-- Lines 5254-5263
 function PlayerManager:_set_grenade(params)
 	local grenade = params.grenade
 	local tweak_data = tweak_data.blackmarket.projectiles[grenade]
@@ -5344,7 +5348,7 @@ function PlayerManager:_set_grenade(params)
 	})
 end
 
--- Lines 5259-5266
+-- Lines 5265-5272
 function PlayerManager:_on_grenade_cooldown_end()
 	local tweak = tweak_data.blackmarket.projectiles[managers.blackmarket:equipped_grenade()]
 
@@ -5355,7 +5359,7 @@ function PlayerManager:_on_grenade_cooldown_end()
 	self:add_grenade_amount(1)
 end
 
--- Lines 5268-5278
+-- Lines 5274-5284
 function PlayerManager:replenish_grenades(cooldown)
 	if self:has_active_timer("replenish_grenades") then
 		return
@@ -5368,7 +5372,7 @@ function PlayerManager:replenish_grenades(cooldown)
 	})
 end
 
--- Lines 5280-5294
+-- Lines 5286-5300
 function PlayerManager:speed_up_grenade_cooldown(time)
 	local timer = self._timers.replenish_grenades
 
@@ -5389,7 +5393,7 @@ function PlayerManager:speed_up_grenade_cooldown(time)
 	})
 end
 
--- Lines 5296-5322
+-- Lines 5302-5328
 function PlayerManager:add_grenade_amount(amount, sync)
 	local peer_id = managers.network:session():local_peer():id()
 	local grenade = self._global.synced_grenades[peer_id].grenade
@@ -5421,7 +5425,7 @@ function PlayerManager:add_grenade_amount(amount, sync)
 	return amount
 end
 
--- Lines 5324-5331
+-- Lines 5330-5337
 function PlayerManager:update_grenades_to_peer(peer)
 	local peer_id = managers.network:session():local_peer():id()
 
@@ -5433,7 +5437,7 @@ function PlayerManager:update_grenades_to_peer(peer)
 	end
 end
 
--- Lines 5333-5337
+-- Lines 5339-5343
 function PlayerManager:update_grenades_amount_to_peers(grenade, amount, register_peer_id)
 	local peer_id = managers.network:session():local_peer():id()
 
@@ -5441,7 +5445,7 @@ function PlayerManager:update_grenades_amount_to_peers(grenade, amount, register
 	self:set_synced_grenades(peer_id, grenade, amount, register_peer_id)
 end
 
--- Lines 5339-5369
+-- Lines 5345-5375
 function PlayerManager:set_synced_grenades(peer_id, grenade, amount, register_peer_id)
 	local synced_grenade = self._global.synced_grenades[peer_id]
 	local only_update_amount = false
@@ -5485,31 +5489,31 @@ function PlayerManager:set_synced_grenades(peer_id, grenade, amount, register_pe
 	end
 end
 
--- Lines 5371-5373
+-- Lines 5377-5379
 function PlayerManager:get_grenade_amount(peer_id)
 	return Application:digest_value(self._global.synced_grenades[peer_id].amount, false)
 end
 
--- Lines 5375-5377
+-- Lines 5381-5383
 function PlayerManager:get_synced_grenades(peer_id)
 	return self._global.synced_grenades[peer_id]
 end
 
--- Lines 5379-5382
+-- Lines 5385-5388
 function PlayerManager:can_throw_grenade()
 	local peer_id = managers.network:session():local_peer():id()
 
 	return self:get_grenade_amount(peer_id) > 0
 end
 
--- Lines 5384-5387
+-- Lines 5390-5393
 function PlayerManager:get_max_grenades_by_peer_id(peer_id)
 	local peer = managers.network:session() and managers.network:session():peer(peer_id)
 
 	return peer and self:get_max_grenades(peer:grenade_id()) or 0
 end
 
--- Lines 5389-5396
+-- Lines 5395-5402
 function PlayerManager:get_max_grenades(grenade_id)
 	grenade_id = grenade_id or managers.blackmarket:equipped_grenade()
 
@@ -5520,14 +5524,14 @@ function PlayerManager:get_max_grenades(grenade_id)
 	return max_amount
 end
 
--- Lines 5403-5407
+-- Lines 5409-5413
 function PlayerManager:got_max_grenades()
 	local peer_id = managers.network:session():local_peer():id()
 
 	return self:get_grenade_amount(peer_id) >= self:get_max_grenades_by_peer_id(peer_id)
 end
 
--- Lines 5409-5413
+-- Lines 5415-5419
 function PlayerManager:has_grenade(peer_id)
 	peer_id = peer_id or managers.network:session():local_peer():id()
 
@@ -5536,7 +5540,7 @@ function PlayerManager:has_grenade(peer_id)
 	return synced_grenade and synced_grenade.grenade and true or false
 end
 
--- Lines 5415-5435
+-- Lines 5421-5441
 function PlayerManager:on_throw_grenade()
 	local should_decrement = true
 
@@ -5554,7 +5558,7 @@ function PlayerManager:on_throw_grenade()
 	managers.statistics:used_projectile(grenade_id)
 end
 
--- Lines 5453-5493
+-- Lines 5459-5499
 function PlayerManager:set_carry(carry_id, carry_multiplier, dye_initiated, has_dye_pack, dye_value_multiplier)
 	local carry_data = tweak_data.carry[carry_id]
 	local carry_type = carry_data.type
@@ -5601,7 +5605,7 @@ function PlayerManager:set_carry(carry_id, carry_multiplier, dye_initiated, has_
 	end
 end
 
--- Lines 5495-5505
+-- Lines 5501-5511
 function PlayerManager:bank_carry()
 	local carry_data = self:get_my_carry_data()
 	local peer_id = managers.network:session() and managers.network:session():local_peer():id()
@@ -5613,7 +5617,7 @@ function PlayerManager:bank_carry()
 	managers.player:set_player_state("standard")
 end
 
--- Lines 5507-5555
+-- Lines 5513-5561
 function PlayerManager:drop_carry(zipline_unit)
 	local carry_data = self:get_my_carry_data()
 
@@ -5663,7 +5667,7 @@ function PlayerManager:drop_carry(zipline_unit)
 	end
 end
 
--- Lines 5557-5573
+-- Lines 5563-5579
 function PlayerManager:server_drop_carry(carry_id, carry_multiplier, dye_initiated, has_dye_pack, dye_value_multiplier, position, rotation, dir, throw_distance_multiplier_upgrade_level, zipline_unit, peer)
 	if not self:verify_carry(peer, carry_id) then
 		return
@@ -5682,7 +5686,7 @@ function PlayerManager:server_drop_carry(carry_id, carry_multiplier, dye_initiat
 	return unit
 end
 
--- Lines 5575-5607
+-- Lines 5581-5613
 function PlayerManager:sync_carry_data(unit, carry_id, carry_multiplier, dye_initiated, has_dye_pack, dye_value_multiplier, position, dir, throw_distance_multiplier_upgrade_level, zipline_unit, peer_id)
 	local throw_distance_multiplier = self:upgrade_value_by_level("carry", "throw_distance_multiplier", throw_distance_multiplier_upgrade_level, 1)
 	local carry_type = tweak_data.carry[carry_id].type
@@ -5714,7 +5718,7 @@ function PlayerManager:sync_carry_data(unit, carry_id, carry_multiplier, dye_ini
 	unit:interaction():register_collision_callbacks()
 end
 
--- Lines 5610-5636
+-- Lines 5616-5642
 function PlayerManager:force_drop_carry()
 	local carry_data = self:get_my_carry_data()
 
@@ -5746,7 +5750,7 @@ function PlayerManager:force_drop_carry()
 	self:update_removed_synced_carry_to_peers()
 end
 
--- Lines 5638-5657
+-- Lines 5644-5663
 function PlayerManager:clear_carry(soft_reset)
 	local carry_data = self:get_my_carry_data()
 
@@ -5771,21 +5775,21 @@ function PlayerManager:clear_carry(soft_reset)
 	end
 end
 
--- Lines 5659-5662
+-- Lines 5665-5668
 function PlayerManager:is_berserker()
 	local player_unit = self:player_unit()
 
 	return alive(player_unit) and player_unit:character_damage() and player_unit:character_damage():is_berserker() or false
 end
 
--- Lines 5664-5668
+-- Lines 5670-5674
 function PlayerManager:get_damage_health_ratio(health_ratio, category)
 	local damage_ratio = 1 - health_ratio / math.max(0.01, self:_get_damage_health_ratio_threshold(category))
 
 	return math.max(damage_ratio, 0)
 end
 
--- Lines 5670-5678
+-- Lines 5676-5684
 function PlayerManager:_get_damage_health_ratio_threshold(category)
 	local threshold = tweak_data.upgrades.player_damage_health_ratio_threshold
 
@@ -5796,12 +5800,12 @@ function PlayerManager:_get_damage_health_ratio_threshold(category)
 	return threshold
 end
 
--- Lines 5680-5685
+-- Lines 5686-5691
 function PlayerManager:is_damage_health_ratio_active(health_ratio)
 	return self:has_category_upgrade("player", "melee_damage_health_ratio_multiplier") and self:get_damage_health_ratio(health_ratio, "melee") > 0 or self:has_category_upgrade("player", "armor_regen_damage_health_ratio_multiplier") and self:get_damage_health_ratio(health_ratio, "armor_regen") > 0 or self:has_category_upgrade("player", "damage_health_ratio_multiplier") and self:get_damage_health_ratio(health_ratio, "damage") > 0 or self:has_category_upgrade("player", "movement_speed_damage_health_ratio_multiplier") and self:get_damage_health_ratio(health_ratio, "movement_speed") > 0
 end
 
--- Lines 5688-5694
+-- Lines 5694-5700
 function PlayerManager:get_current_state()
 	local player = self:player_unit()
 
@@ -5812,29 +5816,29 @@ function PlayerManager:get_current_state()
 	return nil
 end
 
--- Lines 5697-5699
+-- Lines 5703-5705
 function PlayerManager:is_carrying()
 	return self:get_my_carry_data() and true or false
 end
 
--- Lines 5701-5704
+-- Lines 5707-5710
 function PlayerManager:current_carry_id()
 	local my_carry_data = self:get_my_carry_data()
 
 	return my_carry_data and my_carry_data.carry_id or nil
 end
 
--- Lines 5706-5708
+-- Lines 5712-5714
 function PlayerManager:carry_blocked_by_cooldown()
 	return self._carry_blocked_cooldown_t and self._carry_blocked_cooldown_t > Application:time() or false
 end
 
--- Lines 5710-5712
+-- Lines 5716-5718
 function PlayerManager:can_carry(carry_id)
 	return true
 end
 
--- Lines 5715-5737
+-- Lines 5721-5743
 function PlayerManager:check_damage_carry(attack_data)
 	local carry_data = self:get_my_carry_data()
 
@@ -5858,7 +5862,7 @@ function PlayerManager:check_damage_carry(attack_data)
 	managers.hud:set_teammate_carry_info(HUDManager.PLAYER_PANEL, carry_id, managers.loot:get_real_value(carry_id, carry_data.multiplier))
 end
 
--- Lines 5739-5761
+-- Lines 5745-5767
 function PlayerManager:dye_pack_exploded()
 	local carry_data = self:get_my_carry_data()
 
@@ -5880,7 +5884,7 @@ function PlayerManager:dye_pack_exploded()
 	managers.hud:set_teammate_carry_info(HUDManager.PLAYER_PANEL, carry_id, managers.loot:get_real_value(carry_id, carry_data.multiplier))
 end
 
--- Lines 5763-5772
+-- Lines 5769-5778
 function PlayerManager:remove_ammo_from_pool(percent)
 	local player_unit = self:player_unit()
 
@@ -5896,69 +5900,69 @@ function PlayerManager:remove_ammo_from_pool(percent)
 	managers.hud:set_ammo_amount(index, current_weapon:ammo_info())
 end
 
--- Lines 5776-5778
+-- Lines 5782-5784
 function PlayerManager:count_up_player_minions()
 	self._local_player_minions = math.min(self._local_player_minions + 1, self:upgrade_value("player", "convert_enemies_max_minions", 0))
 end
 
--- Lines 5780-5782
+-- Lines 5786-5788
 function PlayerManager:count_down_player_minions()
 	self._local_player_minions = math.max(self._local_player_minions - 1, 0)
 end
 
--- Lines 5784-5786
+-- Lines 5790-5792
 function PlayerManager:reset_minions()
 	self._local_player_minions = 0
 end
 
--- Lines 5788-5790
+-- Lines 5794-5796
 function PlayerManager:num_local_minions()
 	return self._local_player_minions
 end
 
--- Lines 5792-5794
+-- Lines 5798-5800
 function PlayerManager:chk_minion_limit_reached()
 	return self._local_player_minions >= self:upgrade_value("player", "convert_enemies_max_minions", 0)
 end
 
--- Lines 5798-5800
+-- Lines 5804-5806
 function PlayerManager:on_used_body_bag()
 	self:_set_body_bags_amount(self._local_player_body_bags - 1)
 end
 
--- Lines 5802-5804
+-- Lines 5808-5810
 function PlayerManager:reset_used_body_bag()
 	self:_set_body_bags_amount(self:total_body_bags())
 end
 
--- Lines 5806-5808
+-- Lines 5812-5814
 function PlayerManager:chk_body_bags_depleted()
 	return self._local_player_body_bags <= 0
 end
 
--- Lines 5810-5813
+-- Lines 5816-5819
 function PlayerManager:_set_body_bags_amount(body_bags_amount)
 	self._local_player_body_bags = math.clamp(body_bags_amount, 0, self:max_body_bags())
 
 	managers.hud:on_ext_inventory_changed()
 end
 
--- Lines 5815-5817
+-- Lines 5821-5823
 function PlayerManager:add_body_bags_amount(body_bags_amount)
 	self:_set_body_bags_amount(self._local_player_body_bags + body_bags_amount)
 end
 
--- Lines 5819-5821
+-- Lines 5825-5827
 function PlayerManager:get_body_bags_amount()
 	return self._local_player_body_bags
 end
 
--- Lines 5823-5825
+-- Lines 5829-5831
 function PlayerManager:has_total_body_bags()
 	return self._local_player_body_bags == self:total_body_bags()
 end
 
--- Lines 5827-5833
+-- Lines 5833-5839
 function PlayerManager:total_body_bags()
 	local bags = self:upgrade_value("player", "corpse_dispose_amount", 0)
 
@@ -5967,17 +5971,17 @@ function PlayerManager:total_body_bags()
 	return bags
 end
 
--- Lines 5835-5837
+-- Lines 5841-5843
 function PlayerManager:has_max_body_bags()
 	return self._local_player_body_bags == self:max_body_bags()
 end
 
--- Lines 5839-5841
+-- Lines 5845-5847
 function PlayerManager:max_body_bags()
 	return self:total_body_bags() + self:upgrade_value("player", "extra_corpse_dispose_amount", 0)
 end
 
--- Lines 5845-5851
+-- Lines 5851-5857
 function PlayerManager:change_player_look(new_look)
 	self._player_mesh_suffix = new_look
 
@@ -5986,22 +5990,22 @@ function PlayerManager:change_player_look(new_look)
 	end
 end
 
--- Lines 5855-5857
+-- Lines 5861-5863
 function PlayerManager:player_timer()
 	return self._player_timer
 end
 
--- Lines 5861-5871
+-- Lines 5867-5877
 function PlayerManager:add_weapon_ammo_gain(name_id, amount)
 	return
 end
 
--- Lines 5873-5882
+-- Lines 5879-5888
 function PlayerManager:report_weapon_ammo_gains()
 	return
 end
 
--- Lines 5887-5895
+-- Lines 5893-5901
 function PlayerManager:save(data)
 	local state = {
 		kit = self._global.kit,
@@ -6012,7 +6016,7 @@ function PlayerManager:save(data)
 	data.PlayerManager = state
 end
 
--- Lines 5898-5908
+-- Lines 5904-5914
 function PlayerManager:load(data)
 	self:aquire_default_upgrades()
 
@@ -6027,17 +6031,17 @@ function PlayerManager:load(data)
 	end
 end
 
--- Lines 5910-5912
+-- Lines 5916-5918
 function PlayerManager:set_content_update_viewed(content_update)
 	self._global.viewed_content_updates[content_update] = true
 end
 
--- Lines 5914-5916
+-- Lines 5920-5922
 function PlayerManager:get_content_update_viewed(content_update)
 	return self._global.viewed_content_updates[content_update] or false
 end
 
--- Lines 5918-5930
+-- Lines 5924-5936
 function PlayerManager:_verify_loaded_data()
 	for slot, equipment_id in ipairs(self._global.kit.equipment_slots) do
 		if not tweak_data.equipments[equipment_id] then
@@ -6052,7 +6056,7 @@ function PlayerManager:_verify_loaded_data()
 	end
 end
 
--- Lines 5935-5944
+-- Lines 5941-5950
 function PlayerManager:sync_save(data)
 	Application:trace("PlayerManager:sync_save: ", inspect(self._global.synced_bipod))
 
@@ -6065,7 +6069,7 @@ function PlayerManager:sync_save(data)
 	data.PlayerManager = state
 end
 
--- Lines 5947-5955
+-- Lines 5953-5961
 function PlayerManager:sync_load(data)
 	local state = data.PlayerManager
 
@@ -6078,12 +6082,12 @@ function PlayerManager:sync_load(data)
 	Application:trace("PlayerManager:sync_load: ", inspect(self._global.synced_bipod))
 end
 
--- Lines 5958-5960
+-- Lines 5964-5966
 function PlayerManager:on_simulation_started()
 	self._respawn = false
 end
 
--- Lines 5963-5971
+-- Lines 5969-5977
 function PlayerManager:reset()
 	if managers.hud then
 		managers.hud:clear_player_special_equipments()
@@ -6096,7 +6100,7 @@ function PlayerManager:reset()
 	self:aquire_default_upgrades()
 end
 
--- Lines 5974-5983
+-- Lines 5980-5989
 function PlayerManager:soft_reset()
 	self._listener_holder = EventListenerHolder:new()
 
@@ -6113,23 +6117,23 @@ function PlayerManager:soft_reset()
 	self._throw_regen_kills = nil
 end
 
--- Lines 5986-5988
+-- Lines 5992-5994
 function PlayerManager:on_peer_synch_request(peer)
 	self:player_unit():network():synch_to_peer(peer)
 end
 
--- Lines 5991-5993
+-- Lines 5997-5999
 function PlayerManager:get_equipment_setting(equipment, key)
 	return self._global.equipment_settings[equipment] and self._global.equipment_settings[equipment][key]
 end
 
--- Lines 5995-5998
+-- Lines 6001-6004
 function PlayerManager:set_equipment_setting(equipment, key, value)
 	self._global.equipment_settings[equipment] = self._global.equipment_settings[equipment] or {}
 	self._global.equipment_settings[equipment][key] = value
 end
 
--- Lines 6000-6007
+-- Lines 6006-6013
 function PlayerManager:remove_equipment_setting(equipment, key)
 	self._global.equipment_settings[equipment] = self._global.equipment_settings[equipment] or {}
 	self._global.equipment_settings[equipment][key] = nil
@@ -6139,7 +6143,7 @@ function PlayerManager:remove_equipment_setting(equipment, key)
 	end
 end
 
--- Lines 6010-6018
+-- Lines 6016-6024
 function PlayerManager:update_husk_bipod_to_peer(peer)
 	Application:trace("PlayerManager:update_husk_bipod_to_peer")
 
@@ -6153,14 +6157,14 @@ function PlayerManager:update_husk_bipod_to_peer(peer)
 	end
 end
 
--- Lines 6020-6025
+-- Lines 6026-6031
 function PlayerManager:set_husk_bipod_data(data)
 	Application:trace("PlayerManager:set_husk_bipod_data( data ): ", inspect(data))
 
 	self._global.synced_bipod = data
 end
 
--- Lines 6027-6033
+-- Lines 6033-6039
 function PlayerManager:set_bipod_data_for_peer(data)
 	if not self._global.synced_bipod then
 		self._global.synced_bipod = {}
@@ -6172,12 +6176,12 @@ function PlayerManager:set_bipod_data_for_peer(data)
 	}
 end
 
--- Lines 6035-6037
+-- Lines 6041-6043
 function PlayerManager:get_bipod_data_for_peer(peer_id)
 	return self._global.synced_bipod[peer_id]
 end
 
--- Lines 6039-6043
+-- Lines 6045-6049
 function PlayerManager:set_synced_bipod(peer, bipod_pos, body_pos)
 	Application:trace("PlayerManager:set_synced_bipod")
 
@@ -6189,7 +6193,7 @@ function PlayerManager:set_synced_bipod(peer, bipod_pos, body_pos)
 	}
 end
 
--- Lines 6046-6062
+-- Lines 6052-6068
 function PlayerManager:enter_vehicle(vehicle, locator)
 	local peer_id = managers.network:session():local_peer():id()
 	local player = self:local_player()
@@ -6206,7 +6210,7 @@ function PlayerManager:enter_vehicle(vehicle, locator)
 	end
 end
 
--- Lines 6064-6087
+-- Lines 6070-6093
 function PlayerManager:server_enter_vehicle(vehicle, peer_id, player, seat_name)
 	if not alive(player) or not alive(vehicle) then
 		return
@@ -6233,12 +6237,12 @@ function PlayerManager:server_enter_vehicle(vehicle, peer_id, player, seat_name)
 	return false
 end
 
--- Lines 6089-6091
+-- Lines 6095-6097
 function PlayerManager:sync_enter_vehicle(vehicle, peer_id, player, seat_name)
 	self:_enter_vehicle(vehicle, peer_id, player, seat_name)
 end
 
--- Lines 6093-6138
+-- Lines 6099-6144
 function PlayerManager:_enter_vehicle(vehicle, peer_id, player, seat_name)
 	if not alive(player) or not alive(vehicle) then
 		return
@@ -6284,7 +6288,7 @@ function PlayerManager:_enter_vehicle(vehicle, peer_id, player, seat_name)
 	managers.vehicle:on_player_entered_vehicle(vehicle, player)
 end
 
--- Lines 6140-6148
+-- Lines 6146-6154
 function PlayerManager:get_vehicle()
 	if managers.network:session() then
 		local peer_id = managers.network:session():local_peer():id()
@@ -6296,7 +6300,7 @@ function PlayerManager:get_vehicle()
 	end
 end
 
--- Lines 6150-6157
+-- Lines 6156-6163
 function PlayerManager:get_vehicle_for_peer(peer_id)
 	if managers.network:session() then
 		local vehicle = self._global.synced_vehicle_data[peer_id]
@@ -6307,7 +6311,7 @@ function PlayerManager:get_vehicle_for_peer(peer_id)
 	end
 end
 
--- Lines 6159-6170
+-- Lines 6165-6176
 function PlayerManager:exit_vehicle()
 	local peer_id = managers.network:session():local_peer():id()
 	local vehicle_data = self._global.synced_vehicle_data[peer_id]
@@ -6322,12 +6326,12 @@ function PlayerManager:exit_vehicle()
 	self:_exit_vehicle(peer_id, player)
 end
 
--- Lines 6172-6174
+-- Lines 6178-6180
 function PlayerManager:sync_exit_vehicle(peer_id, player)
 	self:_exit_vehicle(peer_id, player)
 end
 
--- Lines 6176-6191
+-- Lines 6182-6197
 function PlayerManager:_exit_vehicle(peer_id, player)
 	local vehicle_data = self._global.synced_vehicle_data[peer_id]
 
@@ -6347,7 +6351,7 @@ function PlayerManager:_exit_vehicle(peer_id, player)
 	managers.vehicle:on_player_exited_vehicle(vehicle_data.vehicle, player)
 end
 
--- Lines 6194-6203
+-- Lines 6200-6209
 function PlayerManager:update_player_list(unit, health)
 	for i in pairs(self._player_list) do
 		local p = self._player_list[i]
@@ -6365,7 +6369,7 @@ function PlayerManager:update_player_list(unit, health)
 	})
 end
 
--- Lines 6205-6213
+-- Lines 6211-6219
 function PlayerManager:debug_print_player_status()
 	local count = 0
 
@@ -6380,7 +6384,7 @@ function PlayerManager:debug_print_player_status()
 	print("num players: ", count)
 end
 
--- Lines 6215-6223
+-- Lines 6221-6229
 function PlayerManager:remove_from_player_list(unit)
 	for i in pairs(self._player_list) do
 		local p = self._player_list[i]
@@ -6393,7 +6397,7 @@ function PlayerManager:remove_from_player_list(unit)
 	end
 end
 
--- Lines 6225-6234
+-- Lines 6231-6240
 function PlayerManager:on_ammo_increase(ammo)
 	local equipped_unit = self:get_current_state()._equipped_unit:base()
 	local equipped_selection = self:get_current_state()._ext_inventory:equipped_selection()
@@ -6405,7 +6409,7 @@ function PlayerManager:on_ammo_increase(ammo)
 	end
 end
 
--- Lines 6236-6246
+-- Lines 6242-6252
 function PlayerManager:equipped_weapon_index()
 	local current_state = self:get_current_state()
 	local equipped_unit = current_state._equipped_unit:base()._unit
@@ -6420,7 +6424,7 @@ function PlayerManager:equipped_weapon_index()
 	return 1
 end
 
--- Lines 6248-6255
+-- Lines 6254-6261
 function PlayerManager:equipped_weapon_unit()
 	local current_state = self:get_current_state()
 
@@ -6433,7 +6437,7 @@ function PlayerManager:equipped_weapon_unit()
 	return nil
 end
 
--- Lines 6257-6271
+-- Lines 6263-6277
 function PlayerManager:_is_all_in_custody(ignored_peer_id)
 	for _, peer in pairs(managers.network:session():all_peers()) do
 		if peer and alive(peer:unit()) and peer:id() ~= ignored_peer_id then
@@ -6450,7 +6454,7 @@ function PlayerManager:_is_all_in_custody(ignored_peer_id)
 	return true
 end
 
--- Lines 6274-6321
+-- Lines 6280-6327
 function PlayerManager:on_enter_custody(_player, already_dead)
 	local player = _player or self:player_unit()
 
@@ -6497,12 +6501,12 @@ function PlayerManager:on_enter_custody(_player, already_dead)
 	managers.hud:remove_interact()
 end
 
--- Lines 6323-6333
+-- Lines 6329-6339
 function PlayerManager:captured_hostage()
 	return
 end
 
--- Lines 6335-6350
+-- Lines 6341-6356
 function PlayerManager:init_auto_respawn_callback(position, peer_id, force)
 	self._clbk_super_syndrome_respawn = "PlayerManager"
 
@@ -6518,7 +6522,7 @@ function PlayerManager:init_auto_respawn_callback(position, peer_id, force)
 	managers.trade:pause_trade(pause_trade)
 end
 
--- Lines 6352-6363
+-- Lines 6358-6369
 function PlayerManager:clbk_super_syndrome_respawn(data)
 	local trade_manager = managers.trade
 
@@ -6536,7 +6540,7 @@ function PlayerManager:clbk_super_syndrome_respawn(data)
 	end
 end
 
--- Lines 6366-6387
+-- Lines 6372-6393
 function PlayerManager:on_hallowSPOOCed()
 	local player = self:local_player()
 	local t = Application:time()
@@ -6564,7 +6568,7 @@ function PlayerManager:on_hallowSPOOCed()
 	end
 end
 
--- Lines 6389-6431
+-- Lines 6395-6437
 function PlayerManager:attempt_ability(ability)
 	if not self:player_unit() then
 		return false
@@ -6599,7 +6603,7 @@ function PlayerManager:attempt_ability(ability)
 	return true
 end
 
--- Lines 6434-6450
+-- Lines 6440-6456
 function PlayerManager:_attempt_chico_injector()
 	if self:has_activate_temporary_upgrade("temporary", "chico_injector") then
 		return false
@@ -6611,7 +6615,7 @@ function PlayerManager:_attempt_chico_injector()
 	managers.network:session():send_to_peers("sync_ability_hud", now + duration, duration)
 	self:activate_temporary_upgrade("temporary", "chico_injector")
 
-	-- Lines 6445-6447
+	-- Lines 6451-6453
 	local function speed_up_on_kill()
 		managers.player:speed_up_grenade_cooldown(1)
 	end
@@ -6621,7 +6625,7 @@ function PlayerManager:_attempt_chico_injector()
 	return true
 end
 
--- Lines 6454-6482
+-- Lines 6460-6488
 function PlayerManager:_attempt_pocket_ecm_jammer()
 	local player_inventory = self:player_unit():inventory()
 
@@ -6643,7 +6647,7 @@ function PlayerManager:_attempt_pocket_ecm_jammer()
 
 	local base_upgrade = self:upgrade_value("player", "pocket_ecm_jammer_base")
 
-	-- Lines 6474-6476
+	-- Lines 6480-6482
 	local function speed_up_on_kill()
 		managers.player:speed_up_grenade_cooldown(base_upgrade.cooldown_drain)
 	end
@@ -6654,7 +6658,7 @@ function PlayerManager:_attempt_pocket_ecm_jammer()
 	return true
 end
 
--- Lines 6486-6536
+-- Lines 6492-6542
 function PlayerManager:_attempt_tag_team()
 	local tagged
 	local player = managers.player:player_unit()
@@ -6695,7 +6699,7 @@ function PlayerManager:_attempt_tag_team()
 	return true
 end
 
--- Lines 6538-6545
+-- Lines 6544-6551
 function PlayerManager:sync_tag_team(tagged, owner, end_time)
 	if tagged == self:local_player() then
 		local tagged_id = managers.network:session():peer_by_unit(tagged):id()
@@ -6706,12 +6710,12 @@ function PlayerManager:sync_tag_team(tagged, owner, end_time)
 	end
 end
 
--- Lines 6547-6549
+-- Lines 6553-6555
 function PlayerManager:end_tag_team(tagged, owner)
 	self._listener_holder:call("tag_team_end", tagged, owner)
 end
 
--- Lines 6553-6603
+-- Lines 6559-6609
 function PlayerManager:_attempt_copr_ability()
 	if self:has_activate_temporary_upgrade("temporary", "copr_ability") then
 		return false
@@ -6747,7 +6751,7 @@ function PlayerManager:_attempt_copr_ability()
 	local speed_up_on_kill_time = self:upgrade_value("player", "copr_speed_up_on_kill", 0)
 
 	if speed_up_on_kill_time > 0 then
-		-- Lines 6586-6588
+		-- Lines 6592-6594
 		local function speed_up_on_kill_func()
 			managers.player:speed_up_grenade_cooldown(speed_up_on_kill_time)
 		end
@@ -6770,14 +6774,14 @@ function PlayerManager:_attempt_copr_ability()
 	return true
 end
 
--- Lines 6605-6609
+-- Lines 6611-6615
 function PlayerManager:add_copr_risen_cooldown()
 	self:speed_up_grenade_cooldown(-tweak_data.upgrades.copr_risen_cooldown_add)
 	self:unregister_message("ability_activated", "copr_risen_cooldown_key")
 	self:set_property("copr_risen_cooldown_added", true)
 end
 
--- Lines 6611-6616
+-- Lines 6617-6622
 function PlayerManager:remove_copr_risen_cooldown()
 	if self:get_property("copr_risen_cooldown_added") then
 		self:speed_up_grenade_cooldown(tweak_data.upgrades.copr_risen_cooldown_add)
@@ -6785,7 +6789,7 @@ function PlayerManager:remove_copr_risen_cooldown()
 	end
 end
 
--- Lines 6618-6634
+-- Lines 6624-6640
 function PlayerManager:force_end_copr_ability()
 	if self:has_activate_temporary_upgrade("temporary", "copr_ability") then
 		self:deactivate_temporary_upgrade("temporary", "copr_ability")
@@ -6804,7 +6808,7 @@ function PlayerManager:force_end_copr_ability()
 	end
 end
 
--- Lines 6636-6660
+-- Lines 6642-6666
 function PlayerManager:clbk_copr_ability_ended()
 	self:deactivate_temporary_upgrade("temporary", "copr_ability")
 
@@ -6828,7 +6832,7 @@ function PlayerManager:clbk_copr_ability_ended()
 	managers.hud:set_copr_indicator(false)
 end
 
--- Lines 6662-6677
+-- Lines 6668-6683
 function PlayerManager:count_copr_ability_players()
 	local count = 0
 
@@ -6847,7 +6851,7 @@ function PlayerManager:count_copr_ability_players()
 	return count
 end
 
--- Lines 6680-6689
+-- Lines 6686-6695
 function PlayerManager:_update_timers(t)
 	local timers_copy = table.map_copy(self._timers)
 
@@ -6862,7 +6866,7 @@ function PlayerManager:_update_timers(t)
 	end
 end
 
--- Lines 6691-6694
+-- Lines 6697-6700
 function PlayerManager:start_timer(key, duration, callback)
 	local end_time = TimerManager:game():time() + duration
 
@@ -6872,7 +6876,7 @@ function PlayerManager:start_timer(key, duration, callback)
 	}
 end
 
--- Lines 6696-6700
+-- Lines 6702-6706
 function PlayerManager:get_timer(key)
 	if not key then
 		return
@@ -6883,12 +6887,12 @@ function PlayerManager:get_timer(key)
 	return timer and timer.t > TimerManager:game():time() and timer.t or nil
 end
 
--- Lines 6702-6704
+-- Lines 6708-6710
 function PlayerManager:has_active_timer(key)
 	return self:get_timer(key) ~= nil
 end
 
--- Lines 6706-6710
+-- Lines 6712-6716
 function PlayerManager:get_timer_remaining(key)
 	local time = self:get_timer(key)
 	local now = TimerManager:game():time()
@@ -6896,12 +6900,12 @@ function PlayerManager:get_timer_remaining(key)
 	return time and time - now
 end
 
--- Lines 6712-6714
+-- Lines 6718-6720
 function PlayerManager:clear_timers()
 	self._timers = {}
 end
 
--- Lines 6716-6720
+-- Lines 6722-6726
 function PlayerManager:reset_ability_hud()
 	managers.hud:set_player_grenade_cooldown(nil)
 	managers.hud:set_player_ability_radial({
@@ -6912,7 +6916,7 @@ function PlayerManager:reset_ability_hud()
 	self._should_reset_ability_hud = nil
 end
 
--- Lines 6723-6734
+-- Lines 6729-6740
 function PlayerManager:update_smoke_screens(t, dt)
 	if #self._smoke_screen_effects > 0 then
 		for i, smoke_screen_effect in table.reverse_ipairs(self._smoke_screen_effects) do
@@ -6926,17 +6930,17 @@ function PlayerManager:update_smoke_screens(t, dt)
 	end
 end
 
--- Lines 6739-6741
+-- Lines 6745-6747
 function PlayerManager:smoke_screens()
 	return self._smoke_screen_effects
 end
 
--- Lines 6743-6753
+-- Lines 6749-6759
 function PlayerManager:spawn_smoke_screen(position, normal, grenade_unit, has_dodge_bonus)
 	table.insert(self._smoke_screen_effects, SmokeScreenEffect:new(position, normal, nil, has_dodge_bonus, grenade_unit))
 end
 
--- Lines 6755-6761
+-- Lines 6761-6767
 function PlayerManager:_dodge_shot_gain(gain_value)
 	if gain_value then
 		self._dodge_shot_gain_value = gain_value
@@ -6945,17 +6949,17 @@ function PlayerManager:_dodge_shot_gain(gain_value)
 	end
 end
 
--- Lines 6763-6765
+-- Lines 6769-6771
 function PlayerManager:_dodge_replenish_armor()
 	self:player_unit():character_damage():_regenerate_armor()
 end
 
--- Lines 6769-6771
+-- Lines 6775-6777
 function PlayerManager:spawn_poison_gas(position, normal, projectile_tweak, grenade_unit)
 	table.insert(self._poison_gas_effects, PoisonGasEffect:new(position, normal, projectile_tweak, grenade_unit))
 end
 
--- Lines 6773-6784
+-- Lines 6779-6790
 function PlayerManager:update_poison_gas(t, dt)
 	if #self._poison_gas_effects > 0 then
 		for i, poison_gas_effect in table.reverse_ipairs(self._poison_gas_effects) do
@@ -6969,7 +6973,7 @@ function PlayerManager:update_poison_gas(t, dt)
 	end
 end
 
--- Lines 6822-6829
+-- Lines 6828-6835
 function PlayerManager:crew_add_concealment(new_value)
 	self:update_cached_detection_risk()
 
@@ -6978,7 +6982,7 @@ function PlayerManager:crew_add_concealment(new_value)
 	end
 end
 
--- Lines 6831-6842
+-- Lines 6837-6848
 function PlayerManager:crew_ai_ap_ammo(new_value)
 	for u_key, u_data in pairs(managers.groupai:state():all_AI_criminals()) do
 		if not u_data.is_deployable then
@@ -6991,7 +6995,7 @@ function PlayerManager:crew_ai_ap_ammo(new_value)
 	end
 end
 
--- Lines 6863-6888
+-- Lines 6869-6894
 function PlayerManager:server_player_turret_action(action, turret_unit, peer_id, player_unit)
 	print("server_player_turret_action", action, turret_unit, peer_id, player_unit)
 
@@ -7018,7 +7022,7 @@ function PlayerManager:server_player_turret_action(action, turret_unit, peer_id,
 	return state_changed
 end
 
--- Lines 6890-6901
+-- Lines 6896-6907
 function PlayerManager:sync_enter_player_turret(turret_unit, peer_id, player_unit)
 	print("sync_enter_player_turret", turret_unit, peer_id, player_unit)
 
@@ -7035,7 +7039,7 @@ function PlayerManager:sync_enter_player_turret(turret_unit, peer_id, player_uni
 	end
 end
 
--- Lines 6903-6910
+-- Lines 6909-6916
 function PlayerManager:sync_exit_player_turret(peer_id, player_unit)
 	print("sync_exit_player_turret", peer_id, player_unit)
 
@@ -7048,7 +7052,7 @@ function PlayerManager:sync_exit_player_turret(peer_id, player_unit)
 	self._global.synced_player_turret_unit[peer_id] = nil
 end
 
--- Lines 6912-6919
+-- Lines 6918-6925
 function PlayerManager:get_local_player_turret()
 	if managers.network:session() then
 		local peer_id = managers.network:session():local_peer():id()
@@ -7059,12 +7063,12 @@ function PlayerManager:get_local_player_turret()
 	return nil
 end
 
--- Lines 6921-6923
+-- Lines 6927-6929
 function PlayerManager:get_player_turret_for_peer(peer_id)
 	return self._global.synced_player_turret_unit[peer_id]
 end
 
--- Lines 6926-6932
+-- Lines 6932-6938
 function PlayerManager:update_husk_player_turret_to_peer(sync_peer)
 	local local_peer_id = managers.network:session():local_peer():id()
 	local turret_unit = self._global.synced_player_turret_unit[local_peer_id]
@@ -7074,7 +7078,7 @@ function PlayerManager:update_husk_player_turret_to_peer(sync_peer)
 	end
 end
 
--- Lines 6934-6941
+-- Lines 6940-6947
 function PlayerManager:set_synced_player_turret(peer, turret_unit)
 	if alive(turret_unit) then
 		local peer_id = peer:id()

@@ -1,6 +1,6 @@
 InfamyTweakData = InfamyTweakData or class()
 
--- Lines 3-877
+-- Lines 3-870
 function InfamyTweakData:init()
 	-- Lines 4-4
 	local function digest(value)
@@ -1239,17 +1239,12 @@ function InfamyTweakData:init()
 		upgrades = {
 			{
 				nil,
-				"weapon_mods",
-				"wpn_fps_upg_charm_diamond"
-			},
-			{
-				nil,
-				"weapon_skins",
-				"color_in33_05"
-			},
-			{
-				nil,
 				"masks",
+				"overkillpunk"
+			},
+			{
+				nil,
+				"player_styles",
 				"overkillpunk"
 			},
 			{
@@ -1259,8 +1254,13 @@ function InfamyTweakData:init()
 			},
 			{
 				nil,
-				"player_styles",
-				"overkillpunk"
+				"weapon_skins",
+				"color_in33_05"
+			},
+			{
+				nil,
+				"weapon_mods",
+				"wpn_fps_upg_charm_diamond"
 			}
 		}
 	}
@@ -1320,7 +1320,7 @@ function InfamyTweakData:init()
 	}
 end
 
--- Lines 879-886
+-- Lines 872-879
 function InfamyTweakData:get_infamy_item_rank_requirement(infamy_item)
 	for rank, item in pairs(self.tree) do
 		if item == infamy_item then

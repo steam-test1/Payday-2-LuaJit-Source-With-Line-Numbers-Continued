@@ -997,7 +997,7 @@ function CustomSafehouseGuiTrophyItem:inside(x, y)
 	return self._panel:inside(x, y)
 end
 
--- Lines 887-899
+-- Lines 887-900
 function CustomSafehouseGuiTrophyItem:show()
 	self._select_rect:set_visible(true)
 	self._complete_checkbox_highlight:set_visible(true)
@@ -1010,7 +1010,7 @@ function CustomSafehouseGuiTrophyItem:show()
 	end
 end
 
--- Lines 901-914
+-- Lines 902-915
 function CustomSafehouseGuiTrophyItem:hide()
 	self._select_rect:set_visible(false)
 	self._complete_checkbox_highlight:set_visible(false)
@@ -1024,22 +1024,22 @@ function CustomSafehouseGuiTrophyItem:hide()
 	end
 end
 
--- Lines 916-918
+-- Lines 917-919
 function CustomSafehouseGuiTrophyItem:top()
 	return self._panel:top()
 end
 
--- Lines 920-922
+-- Lines 921-923
 function CustomSafehouseGuiTrophyItem:bottom()
 	return self._panel:bottom()
 end
 
--- Lines 924-926
+-- Lines 925-927
 function CustomSafehouseGuiTrophyItem:visible()
 	return self._select_rect:visible()
 end
 
--- Lines 928-934
+-- Lines 929-935
 function CustomSafehouseGuiTrophyItem:refresh()
 	if self._selected then
 		self:show()
@@ -1048,31 +1048,31 @@ function CustomSafehouseGuiTrophyItem:refresh()
 	end
 end
 
--- Lines 936-938
+-- Lines 937-939
 function CustomSafehouseGuiTrophyItem:_update_position()
 	self._panel:set_y((self._scroll_offset or 0) + (self._priority - 1) * large_font_size + self._priority)
 end
 
--- Lines 940-943
+-- Lines 941-944
 function CustomSafehouseGuiTrophyItem:set_position(i)
 	self._priority = i
 
 	self:_update_position()
 end
 
--- Lines 945-948
+-- Lines 946-949
 function CustomSafehouseGuiTrophyItem:set_scroll_offset(offset)
 	self._scroll_offset = offset
 
 	self:_update_position()
 end
 
--- Lines 950-952
+-- Lines 951-953
 function CustomSafehouseGuiTrophyItem:priority()
 	return self._priority
 end
 
--- Lines 954-966
+-- Lines 955-967
 function CustomSafehouseGuiTrophyItem:complete()
 	if not self._is_complete then
 		self._is_complete = true
@@ -1084,12 +1084,12 @@ function CustomSafehouseGuiTrophyItem:complete()
 	end
 end
 
--- Lines 968-970
+-- Lines 969-971
 function CustomSafehouseGuiTrophyItem:is_complete()
 	return self._is_complete
 end
 
--- Lines 972-977
+-- Lines 973-978
 function CustomSafehouseGuiTrophyItem:link(up, down)
 	self._links = {
 		up = up,
@@ -1097,12 +1097,12 @@ function CustomSafehouseGuiTrophyItem:link(up, down)
 	}
 end
 
--- Lines 979-981
+-- Lines 980-982
 function CustomSafehouseGuiTrophyItem:get_linked(link)
 	return self._links and self._links[link]
 end
 
--- Lines 983-991
+-- Lines 984-992
 function CustomSafehouseGuiTrophyItem:trigger(parent)
 	if not Global.game_settings.is_playing then
 		managers.custom_safehouse:set_trophy_displayed(self:trophy_data().id, not self:trophy_data().displayed)
@@ -1116,18 +1116,19 @@ end
 
 CustomSafehouseGuiProgressItem = CustomSafehouseGuiProgressItem or class(CustomSafehouseGuiItem)
 CustomSafehouseGuiProgressItem.h = small_font_size * 1.3
+CustomSafehouseGuiProgressItem.ALPHA_PROGRESS = 0.2
+CustomSafehouseGuiProgressItem.ALPHA_COMPLETE = 0.4
 
--- Lines 998-1076
+-- Lines 1002-1084
 function CustomSafehouseGuiProgressItem:init(parent_panel, trophy_objective)
 	self._parent = parent_panel
 	self._objective = trophy_objective
 	self._panel = parent_panel:panel({
-		w = parent_panel:w(),
-		h = self.h
+		w = self.w or parent_panel:w(),
+		h = self.h or parent_panel:h()
 	})
 	self._text = self._panel:text({
 		align = "left",
-		blend_mode = "add",
 		halign = "scale",
 		layer = 1,
 		name = "text",
@@ -1140,6 +1141,10 @@ function CustomSafehouseGuiProgressItem:init(parent_panel, trophy_objective)
 		w = self._panel:w(),
 		h = self._panel:h()
 	})
+
+	local color = trophy_objective.completed and tweak_data.screen_colors.challenge_completed_color or tweak_data.screen_colors.button_stage_3
+	local alpha_progress = CustomSafehouseGuiProgressItem.ALPHA_PROGRESS
+	local alpha_complete = CustomSafehouseGuiProgressItem.ALPHA_COMPLETE
 
 	if trophy_objective.max_progress > 1 then
 		self._progress_panel = self._panel:panel({
@@ -1154,19 +1159,20 @@ function CustomSafehouseGuiProgressItem:init(parent_panel, trophy_objective)
 				1
 			}
 		})
-
-		local color = trophy_objective.completed and tweak_data.screen_colors.challenge_completed_color or tweak_data.screen_colors.button_stage_3
-
 		self._progress_fill = self._progress_panel:rect({
 			w = self._panel:w() * (trophy_objective.progress / trophy_objective.max_progress),
-			color = color:with_alpha(0.4)
+			color = color:with_alpha(alpha_complete)
+		})
+		self._progress_bg = self._panel:rect({
+			x = self._progress_fill:w(),
+			w = self._panel:w() - self._progress_fill:w(),
+			color = color:with_alpha(trophy_objective.completed and alpha_complete or alpha_progress)
 		})
 
 		self._text:set_x(PANEL_PADDING)
 
 		self._progress_text = self._panel:text({
 			align = "right",
-			blend_mode = "add",
 			halign = "scale",
 			layer = 1,
 			name = "progress_text",
@@ -1203,32 +1209,37 @@ function CustomSafehouseGuiProgressItem:init(parent_panel, trophy_objective)
 	end
 end
 
--- Lines 1078-1080
+-- Lines 1086-1088
 function CustomSafehouseGuiProgressItem:destroy()
 	self._parent:remove(self._panel)
 end
 
--- Lines 1082-1084
+-- Lines 1090-1092
 function CustomSafehouseGuiProgressItem:top()
 	return self._panel:top()
 end
 
--- Lines 1086-1088
+-- Lines 1094-1096
 function CustomSafehouseGuiProgressItem:bottom()
 	return self._panel:bottom()
 end
 
--- Lines 1090-1092
+-- Lines 1098-1100
 function CustomSafehouseGuiProgressItem:set_top(y)
 	return self._panel:set_top(y)
 end
 
--- Lines 1094-1096
+-- Lines 1102-1104
 function CustomSafehouseGuiProgressItem:set_bottom(y)
 	return self._panel:set_bottom(y)
 end
 
--- Lines 1098-1114
+-- Lines 1106-1108
+function CustomSafehouseGuiProgressItem:panel()
+	return self._panel
+end
+
+-- Lines 1116-1131
 function CustomSafehouseGuiProgressItem:set_w(w)
 	self._panel:set_w(w)
 

@@ -44,6 +44,18 @@ local DEFAULT_CUSTOMIZE_MASK_BLUEPRINT = {
 	}
 }
 
+BlackMarketManager.invalid_unusable_reasons = {
+	bad_global_value = "bad_global_value",
+	bad_mask_id = "bad_mask_id",
+	bad_material_id = "bad_material_id",
+	bad_part_id = "bad_part_id",
+	bad_texture_id = "bad_texture_id",
+	bad_weapon_factory_id = "bad_weapon_factory_id",
+	bad_weapon_factory_mismatch = "bad_weapon_factory_mismatch",
+	bad_weapon_id = "bad_weapon_id",
+	duped_part_id = "duped_part_id"
+}
+
 -- Lines 52-54
 function BlackMarketManager:init()
 	self:_setup()
@@ -305,7 +317,7 @@ function BlackMarketManager:_setup_track_global_values()
 	return new_to_track
 end
 
--- Lines 332-342
+-- Lines 332-346
 function BlackMarketManager:_setup_masks()
 	local masks = {}
 
@@ -323,7 +335,7 @@ function BlackMarketManager:_setup_masks()
 	masks[self._defaults.mask].equipped = true
 end
 
--- Lines 344-357
+-- Lines 348-365
 function BlackMarketManager:_setup_characters()
 	local characters = {}
 
@@ -345,7 +357,7 @@ function BlackMarketManager:_setup_characters()
 	}
 end
 
--- Lines 359-366
+-- Lines 367-375
 function BlackMarketManager:_setup_unlocked_mask_slots()
 	local unlocked_mask_slots = {}
 
@@ -356,7 +368,7 @@ function BlackMarketManager:_setup_unlocked_mask_slots()
 	end
 end
 
--- Lines 368-378
+-- Lines 377-389
 function BlackMarketManager:_setup_unlocked_weapon_slots()
 	local unlocked_weapon_slots = {}
 
@@ -370,7 +382,7 @@ function BlackMarketManager:_setup_unlocked_weapon_slots()
 	end
 end
 
--- Lines 380-392
+-- Lines 391-405
 function BlackMarketManager:_give_infamy_colors()
 	local clrs = {
 		"black_solid",
@@ -399,7 +411,7 @@ function BlackMarketManager:_give_infamy_colors()
 	end
 end
 
--- Lines 394-482
+-- Lines 407-495
 function BlackMarketManager:_separate_mask_colors()
 	local colors, color_tweak_data
 
@@ -487,7 +499,7 @@ function BlackMarketManager:_separate_mask_colors()
 	end
 end
 
--- Lines 487-516
+-- Lines 500-529
 function BlackMarketManager:_setup_weapons()
 	local weapons = {}
 
@@ -523,12 +535,12 @@ BlackMarketManager.weapons_to_buy = {}
 BlackMarketManager.weapons_to_buy.mac11 = true
 BlackMarketManager.weapons_to_buy.raging_bull = true
 
--- Lines 523-525
+-- Lines 536-538
 function BlackMarketManager:mask_data(mask)
 	return Global.blackmarket_manager.masks[mask]
 end
 
--- Lines 527-539
+-- Lines 540-552
 function BlackMarketManager:weapon_unlocked(weapon_id)
 	local data = Global.blackmarket_manager.weapons[weapon_id]
 
@@ -543,11 +555,15 @@ function BlackMarketManager:weapon_unlocked(weapon_id)
 	return data.unlocked
 end
 
--- Lines 541-614
+-- Lines 554-627
 function BlackMarketManager:weapon_unlocked_by_crafted(category, slot)
 	local crafted = self._global.crafted_items[category][slot]
 
 	if not crafted then
+		return false
+	end
+
+	if crafted.invalid_unusable then
 		return false
 	end
 
@@ -604,7 +620,7 @@ function BlackMarketManager:weapon_unlocked_by_crafted(category, slot)
 	return unlocked
 end
 
--- Lines 616-625
+-- Lines 629-638
 function BlackMarketManager:weapon_level(weapon_id)
 	for level, level_data in pairs(tweak_data.upgrades.level_tree) do
 		for _, upgrade in ipairs(level_data.upgrades) do
@@ -617,7 +633,7 @@ function BlackMarketManager:weapon_level(weapon_id)
 	return 0
 end
 
--- Lines 627-637
+-- Lines 640-650
 function BlackMarketManager:equipped_item(category)
 	if category == "primaries" then
 		return self:equipped_primary()
@@ -638,7 +654,7 @@ function BlackMarketManager:equipped_item(category)
 	end
 end
 
--- Lines 640-653
+-- Lines 653-666
 function BlackMarketManager:equipped_character()
 	local forced_character = self:forced_character()
 
@@ -653,7 +669,7 @@ function BlackMarketManager:equipped_character()
 	end
 end
 
--- Lines 655-665
+-- Lines 668-678
 function BlackMarketManager:equipped_mask()
 	if not Global.blackmarket_manager.crafted_items.masks then
 		self:aquire_default_masks()
@@ -666,7 +682,7 @@ function BlackMarketManager:equipped_mask()
 	end
 end
 
--- Lines 667-677
+-- Lines 680-690
 function BlackMarketManager:equipped_mask_slot()
 	if not Global.blackmarket_manager.crafted_items.masks then
 		self:aquire_default_masks()
@@ -679,14 +695,14 @@ function BlackMarketManager:equipped_mask_slot()
 	end
 end
 
--- Lines 679-682
+-- Lines 692-695
 function BlackMarketManager:equipped_deployable(slot)
 	slot = slot or 1
 
 	return managers.player and managers.player:equipment_in_slot(slot)
 end
 
--- Lines 684-693
+-- Lines 697-706
 function BlackMarketManager:equipped_deployable_slot(deployable_name)
 	for slot, name in pairs(managers.player:equipment_slots()) do
 		if name == deployable_name then
@@ -699,7 +715,7 @@ function BlackMarketManager:equipped_deployable_slot(deployable_name)
 	return nil
 end
 
--- Lines 695-731
+-- Lines 708-744
 function BlackMarketManager:equipped_armor(chk_armor_kit, chk_player_state)
 	if chk_player_state and managers.player:current_state() == "civilian" then
 		return self._defaults.armor
@@ -732,7 +748,7 @@ function BlackMarketManager:equipped_armor(chk_armor_kit, chk_player_state)
 	return self._defaults.armor
 end
 
--- Lines 733-753
+-- Lines 746-766
 function BlackMarketManager:set_equipped_armor_skin(skin_id, loading)
 	if not skin_id then
 		return
@@ -759,7 +775,7 @@ function BlackMarketManager:set_equipped_armor_skin(skin_id, loading)
 	end
 end
 
--- Lines 755-760
+-- Lines 768-773
 function BlackMarketManager:equipped_armor_skin()
 	if Global.blackmarket_manager.equipped_armor_skin then
 		return tweak_data.economy:get_armor_skin_id(Global.blackmarket_manager.equipped_armor_skin)
@@ -768,12 +784,12 @@ function BlackMarketManager:equipped_armor_skin()
 	return self._defaults.armor_skin
 end
 
--- Lines 762-764
+-- Lines 775-777
 function BlackMarketManager:equipped_projectile()
 	return self:equipped_grenade()
 end
 
--- Lines 766-770
+-- Lines 779-783
 function BlackMarketManager:equipped_grenade_allows_pickups()
 	local id = self:equipped_grenade()
 	local grenade_tweak = id and tweak_data.blackmarket.projectiles[id]
@@ -781,7 +797,7 @@ function BlackMarketManager:equipped_grenade_allows_pickups()
 	return grenade_tweak and not grenade_tweak.base_cooldown
 end
 
--- Lines 772-777
+-- Lines 785-790
 function BlackMarketManager:has_equipped_ability()
 	local id = self:equipped_grenade()
 
@@ -790,7 +806,7 @@ function BlackMarketManager:has_equipped_ability()
 	end
 end
 
--- Lines 779-799
+-- Lines 792-812
 function BlackMarketManager:equipped_grenade()
 	local forced_throwable = self:forced_throwable()
 
@@ -815,7 +831,7 @@ function BlackMarketManager:equipped_grenade()
 	return self._defaults.grenade, Global.blackmarket_manager.grenades[self._defaults.grenade].amount
 end
 
--- Lines 801-811
+-- Lines 814-824
 function BlackMarketManager:equipped_melee_weapon()
 	local melee_weapon
 
@@ -832,7 +848,7 @@ function BlackMarketManager:equipped_melee_weapon()
 	return self._defaults.melee_weapon
 end
 
--- Lines 813-829
+-- Lines 826-842
 function BlackMarketManager:equipped_melee_weapon_damage_info(lerp_value)
 	lerp_value = lerp_value or 0
 
@@ -852,7 +868,7 @@ function BlackMarketManager:equipped_melee_weapon_damage_info(lerp_value)
 	return dmg, dmg_effect
 end
 
--- Lines 831-839
+-- Lines 844-852
 function BlackMarketManager:equipped_primary()
 	local cached_data = self._equipped_primary_data_cache
 
@@ -863,7 +879,7 @@ function BlackMarketManager:equipped_primary()
 	return self:equipped_weapon("primaries", "primary")
 end
 
--- Lines 841-849
+-- Lines 854-862
 function BlackMarketManager:equipped_secondary()
 	local cached_data = self._equipped_secondary_data_cache
 
@@ -874,7 +890,7 @@ function BlackMarketManager:equipped_secondary()
 	return self:equipped_weapon("secondaries", "secondary")
 end
 
--- Lines 851-907
+-- Lines 864-920
 function BlackMarketManager:equipped_weapon(category, weap_category)
 	local forced_weapon = self:forced_weapon(weap_category)
 
@@ -886,17 +902,6 @@ function BlackMarketManager:equipped_weapon(category, weap_category)
 
 	if not Global.blackmarket_manager.crafted_items[category] then
 		self:aquire_default_weapons()
-	else
-		local weap_factory_manager = managers.weapon_factory
-		local weap_verify_f = weap_factory_manager.verify_weapon
-		local on_sell_weap_f = self.on_sell_weapon
-		local cur_equip_data
-
-		for s, crafted in pairs(Global.blackmarket_manager.crafted_items[category]) do
-			if not weap_verify_f(weap_factory_manager, crafted.weapon_id, crafted.factory_id) then
-				on_sell_weap_f(self, category, s, not crafted.equipped)
-			end
-		end
 	end
 
 	for slot, data in pairs(Global.blackmarket_manager.crafted_items[category]) do
@@ -924,12 +929,12 @@ function BlackMarketManager:equipped_weapon(category, weap_category)
 	return data
 end
 
--- Lines 909-915
+-- Lines 922-928
 function BlackMarketManager:set_weapon_equipped_cache(weapon_category, data)
 	self["_equipped_" .. weapon_category .. "_data_cache"] = data
 end
 
--- Lines 917-923
+-- Lines 930-936
 function BlackMarketManager:clean_weapon_equipped_cache()
 	self._equipped_primary_data_cache = nil
 	self._equipped_secondary_data_cache = nil
@@ -937,7 +942,7 @@ function BlackMarketManager:clean_weapon_equipped_cache()
 	self._forced_secondary_data_cache = nil
 end
 
--- Lines 925-936
+-- Lines 938-949
 function BlackMarketManager:equipped_weapon_slot(category)
 	if not Global.blackmarket_manager.crafted_items[category] then
 		return nil
@@ -952,7 +957,7 @@ function BlackMarketManager:equipped_weapon_slot(category)
 	return nil
 end
 
--- Lines 938-949
+-- Lines 951-962
 function BlackMarketManager:equipped_armor_slot()
 	if not Global.blackmarket_manager.armors then
 		return nil
@@ -967,7 +972,7 @@ function BlackMarketManager:equipped_armor_slot()
 	return nil
 end
 
--- Lines 951-964
+-- Lines 964-977
 function BlackMarketManager:equipped_grenade_slot()
 	if not Global.blackmarket_manager.grenades then
 		return nil
@@ -982,7 +987,7 @@ function BlackMarketManager:equipped_grenade_slot()
 	return nil
 end
 
--- Lines 966-977
+-- Lines 979-990
 function BlackMarketManager:equipped_melee_weapon_slot()
 	if not Global.blackmarket_manager.melee_weapons then
 		return nil
@@ -997,7 +1002,7 @@ function BlackMarketManager:equipped_melee_weapon_slot()
 	return nil
 end
 
--- Lines 979-993
+-- Lines 992-1006
 function BlackMarketManager:equipped_bayonet(weapon_id)
 	local available_weapon_mods = managers.weapon_factory:get_parts_from_weapon_id(weapon_id)
 	local equipped_weapon_mods = managers.blackmarket:equipped_item("primaries").blueprint
@@ -1015,7 +1020,7 @@ function BlackMarketManager:equipped_bayonet(weapon_id)
 	return nil
 end
 
--- Lines 995-1011
+-- Lines 1008-1024
 function BlackMarketManager:equipped_bipod(weapon_id)
 	local available_weapon_mods = managers.weapon_factory:get_parts_from_weapon_id(weapon_id)
 
@@ -1038,7 +1043,7 @@ function BlackMarketManager:equipped_bipod(weapon_id)
 	return nil
 end
 
--- Lines 1014-1020
+-- Lines 1027-1033
 function BlackMarketManager:equipped_van_skin()
 	if Global.blackmarket_manager.equipped_van_skin then
 		return Global.blackmarket_manager.equipped_van_skin
@@ -1047,7 +1052,7 @@ function BlackMarketManager:equipped_van_skin()
 	end
 end
 
--- Lines 1025-1079
+-- Lines 1038-1092
 function BlackMarketManager:_check_achievements(category)
 	local cat_ids = Idstring(category)
 
@@ -1111,7 +1116,7 @@ function BlackMarketManager:_check_achievements(category)
 	end
 end
 
--- Lines 1083-1155
+-- Lines 1096-1168
 function BlackMarketManager:equip_weapon(category, slot, skip_outfit)
 	if not Global.blackmarket_manager.crafted_items[category] then
 		return false
@@ -1123,9 +1128,7 @@ function BlackMarketManager:equip_weapon(category, slot, skip_outfit)
 	local cache_data_override
 
 	for s, crafted in pairs(Global.blackmarket_manager.crafted_items[category]) do
-		if not weap_verify_f(weap_factory_manager, crafted.weapon_id, crafted.factory_id) then
-			on_sell_weap_f(self, category, s, not crafted.equipped)
-		elseif s == slot and self:weapon_unlocked_by_crafted(category, slot) then
+		if s == slot and self:weapon_unlocked_by_crafted(category, slot) then
 			crafted.equipped = true
 			cache_data_override = crafted
 		else
@@ -1172,7 +1175,7 @@ function BlackMarketManager:equip_weapon(category, slot, skip_outfit)
 	return true
 end
 
--- Lines 1158-1197
+-- Lines 1171-1210
 function BlackMarketManager:equip_deployable(data, loading)
 	local deployable_id = data.name
 	local slot = data.target_slot
@@ -1203,7 +1206,7 @@ function BlackMarketManager:equip_deployable(data, loading)
 	end
 end
 
--- Lines 1199-1213
+-- Lines 1212-1226
 function BlackMarketManager:equip_character(character_name)
 	local character_id = self:get_character_id_by_character_name(character_name)
 
@@ -1222,7 +1225,7 @@ function BlackMarketManager:equip_character(character_name)
 	end
 end
 
--- Lines 1215-1238
+-- Lines 1228-1251
 function BlackMarketManager:equip_armor(armor_id)
 	for s, data in pairs(Global.blackmarket_manager.armors) do
 		if s == armor_id and not data.unlocked then
@@ -1249,7 +1252,7 @@ function BlackMarketManager:equip_armor(armor_id)
 	end
 end
 
--- Lines 1240-1249
+-- Lines 1253-1262
 function BlackMarketManager:equip_grenade(grenade_id)
 	for s, data in pairs(Global.blackmarket_manager.grenades) do
 		data.equipped = s == grenade_id
@@ -1262,7 +1265,7 @@ function BlackMarketManager:equip_grenade(grenade_id)
 	end
 end
 
--- Lines 1251-1262
+-- Lines 1264-1275
 function BlackMarketManager:equip_melee_weapon(melee_weapon_id)
 	for s, data in pairs(Global.blackmarket_manager.melee_weapons) do
 		data.equipped = s == melee_weapon_id
@@ -1276,7 +1279,7 @@ function BlackMarketManager:equip_melee_weapon(melee_weapon_id)
 	end
 end
 
--- Lines 1264-1283
+-- Lines 1277-1296
 function BlackMarketManager:_update_cached_mask()
 	do return end
 
@@ -1299,7 +1302,7 @@ function BlackMarketManager:_update_cached_mask()
 	Global.cached_player_mask = nil
 end
 
--- Lines 1285-1314
+-- Lines 1298-1327
 function BlackMarketManager:equip_mask(slot)
 	local category = "masks"
 
@@ -1332,7 +1335,7 @@ function BlackMarketManager:equip_mask(slot)
 	return true
 end
 
--- Lines 1317-1324
+-- Lines 1330-1337
 function BlackMarketManager:equip_van_skin(van_skin)
 	local van_tweak = tweak_data.van.skins[van_skin]
 
@@ -1345,7 +1348,7 @@ function BlackMarketManager:equip_van_skin(van_skin)
 	return true
 end
 
--- Lines 1327-1353
+-- Lines 1340-1366
 function BlackMarketManager:mask_blueprint_from_outfit_string(outfit_string)
 	local data = string.split(outfit_string or "", " ")
 	local material_id = data[self:outfit_string_index("mask_material")] or "plastic"
@@ -1379,7 +1382,7 @@ function BlackMarketManager:mask_blueprint_from_outfit_string(outfit_string)
 	return blueprint
 end
 
--- Lines 1355-1374
+-- Lines 1368-1387
 function BlackMarketManager:_outfit_string_mask()
 	local s = ""
 	local equipped = managers.blackmarket:equipped_mask()
@@ -1403,7 +1406,7 @@ function BlackMarketManager:_outfit_string_mask()
 	return s
 end
 
--- Lines 1376-1408
+-- Lines 1389-1421
 function BlackMarketManager:cosmetics_from_outfit_string(outfit_string)
 	local cosmetics_data = string.split(outfit_string or "", "-")
 	local weapon_skin_id = cosmetics_data[1] or "nil"
@@ -1430,7 +1433,7 @@ function BlackMarketManager:cosmetics_from_outfit_string(outfit_string)
 	return nil
 end
 
--- Lines 1410-1432
+-- Lines 1423-1445
 function BlackMarketManager:outfit_string_from_cosmetics(cosmetics)
 	if not cosmetics then
 		return "nil-1-0"
@@ -1468,12 +1471,12 @@ local BM_STRING_TO_INDEX = {
 	skills = 18
 }
 
--- Lines 1457-1459
+-- Lines 1470-1472
 function BlackMarketManager:outfit_string_index(type)
 	return BM_STRING_TO_INDEX[type]
 end
 
--- Lines 1461-1534
+-- Lines 1474-1547
 function BlackMarketManager:unpack_outfit_from_string(outfit_string)
 	local data = string.split(outfit_string or "", " ")
 
@@ -1494,7 +1497,7 @@ function BlackMarketManager:unpack_outfit_from_string(outfit_string)
 	local armor_data = string.split(armor_string, "-")
 	local armor_index = 0
 
-	-- Lines 1480-1483
+	-- Lines 1493-1496
 	local function next_armor_value()
 		armor_index = armor_index + 1
 
@@ -1546,7 +1549,7 @@ function BlackMarketManager:unpack_outfit_from_string(outfit_string)
 	return outfit
 end
 
--- Lines 1536-1559
+-- Lines 1549-1572
 function BlackMarketManager:get_silencer_concealment_modifiers(weapon)
 	local factory_id = weapon.factory_id
 	local blueprint = weapon.blueprint
@@ -1576,7 +1579,7 @@ function BlackMarketManager:get_silencer_concealment_modifiers(weapon)
 	return bonus
 end
 
--- Lines 1561-1653
+-- Lines 1574-1666
 function BlackMarketManager:outfit_string()
 	local s = ""
 
@@ -1673,7 +1676,7 @@ function BlackMarketManager:outfit_string()
 	return s
 end
 
--- Lines 1655-1715
+-- Lines 1668-1728
 function BlackMarketManager:outfit_string_from_list(outfit)
 	local s = ""
 
@@ -1725,14 +1728,14 @@ function BlackMarketManager:outfit_string_from_list(outfit)
 	return s
 end
 
--- Lines 1718-1720
+-- Lines 1731-1733
 function BlackMarketManager:henchman_loadout_string(index)
 	return self:henchman_loadout_string_from_loadout(self:henchman_loadout(index))
 end
 
--- Lines 1722-1755
+-- Lines 1735-1768
 function BlackMarketManager:henchman_loadout_string_from_loadout(loadout)
-	-- Lines 1723-1730
+	-- Lines 1736-1743
 	local function get_string(data, name, ...)
 		if not name or not data then
 			assert(type(data) ~= table, "This shouldn't be a table!")
@@ -1768,13 +1771,13 @@ function BlackMarketManager:henchman_loadout_string_from_loadout(loadout)
 	return s
 end
 
--- Lines 1757-1806
+-- Lines 1770-1819
 function BlackMarketManager:unpack_henchman_loadout_string(string)
 	local rtn = {}
 	local data = string.split(string or "", " ")
 	local index = 1
 
-	-- Lines 1762-1771
+	-- Lines 1775-1784
 	local function get_data()
 		local rtn = data[index]
 
@@ -1814,14 +1817,14 @@ function BlackMarketManager:unpack_henchman_loadout_string(string)
 	return rtn
 end
 
--- Lines 1808-1812
+-- Lines 1821-1825
 function BlackMarketManager:preferred_henchmen(index)
 	self._global._preferred_henchmen = self._global._preferred_henchmen or {}
 
 	return not index and self._global._preferred_henchmen or self._global._preferred_henchmen[index]
 end
 
--- Lines 1814-1843
+-- Lines 1827-1856
 function BlackMarketManager:set_preferred_henchmen(index, character)
 	self._global._preferred_henchmen = self._global._preferred_henchmen or {}
 
@@ -1854,7 +1857,7 @@ function BlackMarketManager:set_preferred_henchmen(index, character)
 	end
 end
 
--- Lines 1845-1871
+-- Lines 1858-1884
 function BlackMarketManager:buy_crew_item(item)
 	local is_boost = tweak_data.upgrades.crew_skill_definitions[item]
 	local is_ability = tweak_data.upgrades.crew_ability_definitions[item]
@@ -1874,7 +1877,7 @@ function BlackMarketManager:buy_crew_item(item)
 	end
 end
 
--- Lines 1873-1885
+-- Lines 1886-1898
 function BlackMarketManager:crew_item_cost(item)
 	local is_boost = tweak_data.upgrades.crew_skill_definitions[item]
 	local is_ability = tweak_data.upgrades.crew_ability_definitions[item]
@@ -1882,7 +1885,7 @@ function BlackMarketManager:crew_item_cost(item)
 	return is_boost and tweak_data.safehouse.prices.crew_boost or tweak_data.safehouse.prices.crew_ability
 end
 
--- Lines 1887-1895
+-- Lines 1900-1908
 function BlackMarketManager:can_afford_crew_item(item)
 	local coins = 0
 
@@ -1891,18 +1894,18 @@ function BlackMarketManager:can_afford_crew_item(item)
 	return coins >= self:crew_item_cost(item)
 end
 
--- Lines 1897-1900
+-- Lines 1910-1913
 function BlackMarketManager:_unlock_crew_item(item)
 	self._global._unlocked_crew_items = self._global._unlocked_crew_items or {}
 	self._global._unlocked_crew_items[item] = true
 end
 
--- Lines 1902-1904
+-- Lines 1915-1917
 function BlackMarketManager:is_crew_item_unlocked(item)
 	return self._global._unlocked_crew_items and self._global._unlocked_crew_items[item]
 end
 
--- Lines 1906-1913
+-- Lines 1919-1926
 function BlackMarketManager:_setup_unlocked_crew_items()
 	self._global._unlocked_crew_items = self._global._unlocked_crew_items or {}
 
@@ -1912,7 +1915,7 @@ function BlackMarketManager:_setup_unlocked_crew_items()
 	self:_unlock_crew_item("crew_evasive")
 end
 
--- Lines 1915-1923
+-- Lines 1928-1936
 function BlackMarketManager:henchman_loadout(index, should_filter_usage)
 	self._global._selected_henchmen = self._global._selected_henchmen or {}
 	self._global._selected_henchmen[index] = self._global._selected_henchmen[index] or deep_clone(self._defaults.henchman)
@@ -1922,24 +1925,24 @@ function BlackMarketManager:henchman_loadout(index, should_filter_usage)
 	return loadout
 end
 
--- Lines 1925-1928
+-- Lines 1938-1941
 function BlackMarketManager:set_henchman_loadout(index, loadout)
 	self._global._selected_henchmen = self._global._selected_henchmen or {}
 	self._global._selected_henchmen[index] = loadout
 end
 
--- Lines 1930-1933
+-- Lines 1943-1946
 function BlackMarketManager:reset_henchman_loadout(index)
 	self._global._selected_henchmen = self._global._selected_henchmen or {}
 	self._global._selected_henchmen[index] = nil
 end
 
--- Lines 1936-1938
+-- Lines 1949-1951
 function BlackMarketManager:signature()
 	return managers.network.account:inventory_outfit_signature()
 end
 
--- Lines 1940-1950
+-- Lines 1953-1963
 function BlackMarketManager:load_equipped_weapons()
 	do
 		local weapon = self:equipped_primary()
@@ -1952,7 +1955,7 @@ function BlackMarketManager:load_equipped_weapons()
 	managers.weapon_factory:preload_blueprint(weapon.factory_id, weapon.blueprint, false, false, callback(self, self, "resource_loaded_callback", "secondaries"), false)
 end
 
--- Lines 1952-1965
+-- Lines 1965-1978
 function BlackMarketManager:load_all_crafted_weapons()
 	print("--PRIMARIES-------------------------")
 
@@ -1969,33 +1972,33 @@ function BlackMarketManager:load_all_crafted_weapons()
 	end
 end
 
--- Lines 1968-1971
+-- Lines 1981-1984
 function BlackMarketManager:preload_equipped_weapons()
 	self:preload_primary_weapon()
 	self:preload_secondary_weapon()
 end
 
--- Lines 1973-1976
+-- Lines 1986-1989
 function BlackMarketManager:preload_primary_weapon()
 	local weapon = self:equipped_primary()
 
 	self:preload_weapon_blueprint("primaries", weapon.factory_id, weapon.blueprint)
 end
 
--- Lines 1978-1981
+-- Lines 1991-1994
 function BlackMarketManager:preload_secondary_weapon()
 	local weapon = self:equipped_secondary()
 
 	self:preload_weapon_blueprint("secondaries", weapon.factory_id, weapon.blueprint)
 end
 
--- Lines 1983-2007
+-- Lines 1996-2020
 function BlackMarketManager:load_economy_safe(safe_entry, safe_scene_data)
 	local safe_name = safe_scene_data.safe_data.safe_name
 	local drill_name = safe_scene_data.drill_data.drill_name
 	local saferoom_name = safe_scene_data.saferoom_data.saferoom_name
 
-	-- Lines 1988-1996
+	-- Lines 2001-2009
 	local function load_done()
 		safe_scene_data.safe_data.ready = true
 		safe_scene_data.drill_data.ready = true
@@ -2038,7 +2041,7 @@ function BlackMarketManager:load_economy_safe(safe_entry, safe_scene_data)
 	})
 end
 
--- Lines 2009-2045
+-- Lines 2022-2058
 function BlackMarketManager:preload_weapon_blueprint(category, factory_id, blueprint, spawn_workbench)
 	local parts = managers.weapon_factory:preload_blueprint(factory_id, blueprint, false, false, function()
 		return
@@ -2097,7 +2100,7 @@ function BlackMarketManager:preload_weapon_blueprint(category, factory_id, bluep
 	})
 end
 
--- Lines 2047-2067
+-- Lines 2060-2080
 function BlackMarketManager:resource_loaded_callback(category, loaded_table, parts)
 	if not category then
 		return
@@ -2120,7 +2123,7 @@ function BlackMarketManager:resource_loaded_callback(category, loaded_table, par
 	self._category_resource_loaded[category] = loaded_table
 end
 
--- Lines 2069-2080
+-- Lines 2082-2093
 function BlackMarketManager:release_preloaded_category(category)
 	if self._category_resource_loaded[category] then
 		for part_id, unload in pairs(self._category_resource_loaded[category]) do
@@ -2135,7 +2138,7 @@ function BlackMarketManager:release_preloaded_category(category)
 	end
 end
 
--- Lines 2082-2094
+-- Lines 2095-2107
 function BlackMarketManager:release_preloaded_blueprints()
 	for category, data in pairs(self._category_resource_loaded) do
 		for part_id, unload in pairs(data) do
@@ -2150,12 +2153,12 @@ function BlackMarketManager:release_preloaded_blueprints()
 	self._category_resource_loaded = {}
 end
 
--- Lines 2096-2098
+-- Lines 2109-2111
 function BlackMarketManager:is_preloading_weapons()
 	return #self._preloading_list > 0
 end
 
--- Lines 2100-2189
+-- Lines 2113-2202
 function BlackMarketManager:create_preload_ws()
 	if self._preload_ws then
 		return
@@ -2171,12 +2174,12 @@ function BlackMarketManager:create_preload_ws()
 
 	new_script.progress = 1
 
-	-- Lines 2110-2112
+	-- Lines 2123-2125
 	function new_script.step_progress()
 		new_script.set_progress(new_script.progress + 1)
 	end
 
-	-- Lines 2113-2127
+	-- Lines 2126-2140
 	function new_script.set_progress(progress)
 		new_script.progress = progress
 
@@ -2277,7 +2280,7 @@ function BlackMarketManager:create_preload_ws()
 	})
 	panel:script().set_progress(1)
 
-	-- Lines 2183-2187
+	-- Lines 2196-2200
 	local function fade_in_animation(panel)
 		panel:hide()
 		coroutine.yield()
@@ -2287,13 +2290,13 @@ function BlackMarketManager:create_preload_ws()
 	panel:animate(fade_in_animation)
 end
 
--- Lines 2193-2196
+-- Lines 2206-2209
 function BlackMarketManager:buy_unlock_mask_slot(slot)
 	managers.money:on_buy_mask_slot(slot)
 	self:_unlock_mask_slot(slot)
 end
 
--- Lines 2198-2203
+-- Lines 2211-2216
 function BlackMarketManager:_unlock_mask_slot(slot)
 	if not self._global.unlocked_mask_slots then
 		self:_setup_unlocked_mask_slots()
@@ -2302,7 +2305,7 @@ function BlackMarketManager:_unlock_mask_slot(slot)
 	self._global.unlocked_mask_slots[slot] = true
 end
 
--- Lines 2205-2210
+-- Lines 2218-2223
 function BlackMarketManager:_lock_mask_slot(slot)
 	if not self._global.unlocked_mask_slots then
 		self:_setup_unlocked_mask_slots()
@@ -2311,18 +2314,18 @@ function BlackMarketManager:_lock_mask_slot(slot)
 	self._global.unlocked_mask_slots[slot] = false
 end
 
--- Lines 2212-2214
+-- Lines 2225-2227
 function BlackMarketManager:is_mask_slot_unlocked(slot)
 	return self._global.unlocked_mask_slots and self._global.unlocked_mask_slots[slot] or false
 end
 
--- Lines 2218-2221
+-- Lines 2231-2234
 function BlackMarketManager:buy_unlock_weapon_slot(category, slot)
 	managers.money:on_buy_weapon_slot(slot)
 	self:_unlock_weapon_slot(category, slot)
 end
 
--- Lines 2223-2228
+-- Lines 2236-2241
 function BlackMarketManager:_unlock_weapon_slot(category, slot)
 	if not self._global.unlocked_weapon_slots then
 		self:_setup_unlocked_weapon_slots()
@@ -2331,7 +2334,7 @@ function BlackMarketManager:_unlock_weapon_slot(category, slot)
 	self._global.unlocked_weapon_slots[category][slot] = true
 end
 
--- Lines 2230-2235
+-- Lines 2243-2248
 function BlackMarketManager:_lock_weapon_slot(category, slot)
 	if not self._global.unlocked_weapon_slots then
 		self:_setup_unlocked_weapon_slots()
@@ -2340,12 +2343,12 @@ function BlackMarketManager:_lock_weapon_slot(category, slot)
 	self._global.unlocked_weapon_slots[category][slot] = false
 end
 
--- Lines 2237-2239
+-- Lines 2250-2252
 function BlackMarketManager:is_weapon_slot_unlocked(category, slot)
 	return self._global.unlocked_weapon_slots and self._global.unlocked_weapon_slots[category] and self._global.unlocked_weapon_slots[category][slot] or false
 end
 
--- Lines 2241-2252
+-- Lines 2254-2265
 function BlackMarketManager:is_crafted_weapon_modified(category, slot)
 	local weapon = self._global.crafted_items[category][slot]
 
@@ -2361,7 +2364,7 @@ function BlackMarketManager:is_crafted_weapon_modified(category, slot)
 	return self:is_weapon_modified(factory_id, blueprint)
 end
 
--- Lines 2254-2269
+-- Lines 2267-2282
 function BlackMarketManager:is_weapon_modified(factory_id, blueprint)
 	local weapon = tweak_data.weapon.factory[factory_id]
 
@@ -2380,7 +2383,7 @@ function BlackMarketManager:is_weapon_modified(factory_id, blueprint)
 	return false
 end
 
--- Lines 2271-2283
+-- Lines 2284-2296
 function BlackMarketManager:ignore_damage_upgrades(weapon_id, blueprint)
 	if blueprint then
 		local factory_id = managers.weapon_factory:get_factory_id_by_weapon_id(weapon_id)
@@ -2394,7 +2397,7 @@ function BlackMarketManager:ignore_damage_upgrades(weapon_id, blueprint)
 	return tweak_data.weapon[weapon_id] and tweak_data.weapon[weapon_id].ignore_damage_upgrades
 end
 
--- Lines 2286-2342
+-- Lines 2299-2355
 function BlackMarketManager:update(t, dt)
 	if #self._preloading_list > 0 then
 		if not self._preload_ws then
@@ -2426,7 +2429,7 @@ function BlackMarketManager:update(t, dt)
 					if next_in_line.package then
 						managers.weapon_factory:load_package(next_in_line.package)
 					elseif next_in_line.load_me.name then
-						-- Lines 2318-2320
+						-- Lines 2331-2333
 						local function f()
 							self._streaming_preload = nil
 						end
@@ -2455,21 +2458,21 @@ function BlackMarketManager:update(t, dt)
 	end
 end
 
--- Lines 2346-2361
+-- Lines 2359-2374
 function BlackMarketManager:get_loot_drop_xp_value_scaled(value_id)
 	local value = tweak_data:get_value("experience_manager", "loot_drop_value", value_id) or 0
 
 	return value
 end
 
--- Lines 2365-2380
+-- Lines 2378-2393
 function BlackMarketManager:get_loot_drop_cash_value_scaled(value_id)
 	local value = tweak_data:get_value("money_manager", "loot_drop_cash", value_id) or 100
 
 	return value
 end
 
--- Lines 2382-2439
+-- Lines 2395-2452
 function BlackMarketManager:add_to_inventory(global_value, category, id, not_new)
 	print("[BlackMarketManager:add_to_inventory] global_value, category, id, not_new", global_value, category, id, not_new)
 
@@ -2521,7 +2524,7 @@ function BlackMarketManager:add_to_inventory(global_value, category, id, not_new
 	self:dispatch_event("added_to_inventory", id, category, global_value)
 end
 
--- Lines 2441-2445
+-- Lines 2454-2458
 function BlackMarketManager:_add_gvi_to_inventory(global_value, category, id)
 	self._global.global_value_items[global_value].inventory[category] = self._global.global_value_items[global_value].inventory[category] or {}
 
@@ -2530,7 +2533,7 @@ function BlackMarketManager:_add_gvi_to_inventory(global_value, category, id)
 	inv_data[id] = (inv_data[id] or 0) + 1
 end
 
--- Lines 2447-2455
+-- Lines 2460-2468
 function BlackMarketManager:_remove_gvi_from_inventory(global_value, category, id)
 	local inv_data = self._global.global_value_items[global_value].inventory[category]
 
@@ -2543,7 +2546,7 @@ function BlackMarketManager:_remove_gvi_from_inventory(global_value, category, i
 	end
 end
 
--- Lines 2457-2462
+-- Lines 2470-2475
 function BlackMarketManager:_add_gvi_to_crafted_item(global_value, category, slot, id)
 	self._global.global_value_items[global_value].crafted_items[category] = self._global.global_value_items[global_value].crafted_items[category] or {}
 
@@ -2553,7 +2556,7 @@ function BlackMarketManager:_add_gvi_to_crafted_item(global_value, category, slo
 	craft_data[slot][id] = (craft_data[slot][id] or 0) + 1
 end
 
--- Lines 2464-2476
+-- Lines 2477-2489
 function BlackMarketManager:_remove_gvi_from_crafted_item(global_value, category, slot, id)
 	local craft_data = self._global.global_value_items[global_value].crafted_items[category]
 
@@ -2570,7 +2573,7 @@ function BlackMarketManager:_remove_gvi_from_crafted_item(global_value, category
 	end
 end
 
--- Lines 2478-2504
+-- Lines 2491-2517
 function BlackMarketManager:alter_global_value_item(global_value, category, slot, id, ...)
 	if not self._global.global_value_items or not self._global.global_value_items[global_value] then
 		return
@@ -2601,7 +2604,7 @@ function BlackMarketManager:alter_global_value_item(global_value, category, slot
 	end
 end
 
--- Lines 2506-2521
+-- Lines 2519-2534
 function BlackMarketManager:fetch_new_items_unlocked()
 	local data = {}
 
@@ -2625,7 +2628,7 @@ function BlackMarketManager:fetch_new_items_unlocked()
 	return data
 end
 
--- Lines 2523-2539
+-- Lines 2536-2552
 function BlackMarketManager:remove_new_drop(global_value, category, id)
 	if not self._global.new_drops[global_value] then
 		return
@@ -2646,7 +2649,7 @@ function BlackMarketManager:remove_new_drop(global_value, category, id)
 	end
 end
 
--- Lines 2541-2545
+-- Lines 2554-2558
 function BlackMarketManager:remove_all_new_drop()
 	local cleared = table.size(self._global.new_drops) > 0
 
@@ -2655,7 +2658,7 @@ function BlackMarketManager:remove_all_new_drop()
 	return cleared
 end
 
--- Lines 2547-2562
+-- Lines 2560-2575
 function BlackMarketManager:get_weapon_new_part_drops(id)
 	local uses_parts = managers.weapon_factory:get_parts_from_factory_id(id) or {}
 	local new_parts = {}
@@ -2675,7 +2678,7 @@ function BlackMarketManager:get_weapon_new_part_drops(id)
 	return new_parts
 end
 
--- Lines 2564-2572
+-- Lines 2577-2585
 function BlackMarketManager:check_new_drop(global_value, category, id)
 	if not self._global.new_drops[global_value] then
 		return false
@@ -2688,7 +2691,7 @@ function BlackMarketManager:check_new_drop(global_value, category, id)
 	return self._global.new_drops[global_value][category][id] and true or false
 end
 
--- Lines 2574-2583
+-- Lines 2587-2596
 function BlackMarketManager:check_new_drop_category(global_value, category)
 	if not self._global.new_drops[global_value] then
 		return false
@@ -2701,7 +2704,7 @@ function BlackMarketManager:check_new_drop_category(global_value, category)
 	return table.size(self._global.new_drops[global_value][category]) > 0 and true or false
 end
 
--- Lines 2585-2591
+-- Lines 2598-2604
 function BlackMarketManager:got_any_new_drop()
 	local amount_new_loot = table.size(self._global.new_drops)
 
@@ -2712,7 +2715,7 @@ function BlackMarketManager:got_any_new_drop()
 	return false
 end
 
--- Lines 2593-2678
+-- Lines 2606-2691
 function BlackMarketManager:got_new_drop(global_value, category, id)
 	local category_ids = Idstring(category)
 
@@ -2804,7 +2807,7 @@ function BlackMarketManager:got_new_drop(global_value, category, id)
 	return false
 end
 
--- Lines 2680-2693
+-- Lines 2693-2706
 function BlackMarketManager:get_inventory_category(category)
 	local t = {}
 
@@ -2827,7 +2830,7 @@ function BlackMarketManager:get_inventory_category(category)
 	return t
 end
 
--- Lines 2695-2713
+-- Lines 2708-2726
 function BlackMarketManager:merge_inventory_masks()
 	local normals = self._global.inventory.normal.masks or {}
 
@@ -2849,7 +2852,7 @@ function BlackMarketManager:merge_inventory_masks()
 	end
 end
 
--- Lines 2715-2726
+-- Lines 2728-2739
 function BlackMarketManager:get_inventory_masks()
 	local masks = {}
 
@@ -2868,7 +2871,7 @@ function BlackMarketManager:get_inventory_masks()
 	return masks
 end
 
--- Lines 2728-2733
+-- Lines 2741-2746
 function BlackMarketManager:get_global_value(category, name_id)
 	local category = tweak_data.blackmarket[category] or tweak_data.economy[category]
 	local data = category[name_id]
@@ -2876,7 +2879,7 @@ function BlackMarketManager:get_global_value(category, name_id)
 	return data.infamous and "infamous" or data.global_value or data.dlc or data.dlcs and data.dlcs[1] or "normal"
 end
 
--- Lines 2735-2741
+-- Lines 2748-2754
 function BlackMarketManager:get_crafted_category(category)
 	if not self._global.crafted_items then
 		return
@@ -2885,7 +2888,7 @@ function BlackMarketManager:get_crafted_category(category)
 	return self._global.crafted_items[category]
 end
 
--- Lines 2743-2753
+-- Lines 2756-2766
 function BlackMarketManager:get_crafted_category_slot(category, slot)
 	if not self._global.crafted_items then
 		return
@@ -2898,12 +2901,12 @@ function BlackMarketManager:get_crafted_category_slot(category, slot)
 	return self._global.crafted_items[category][slot]
 end
 
--- Lines 2755-2757
+-- Lines 2768-2770
 function BlackMarketManager:get_weapon_data(weapon_id)
 	return self._global.weapons[weapon_id]
 end
 
--- Lines 2760-2790
+-- Lines 2773-2803
 function BlackMarketManager:get_crafted_custom_name(category, slot, add_quotation)
 	local crafted = self:get_crafted_category_slot(category, slot)
 
@@ -2932,7 +2935,7 @@ function BlackMarketManager:get_crafted_custom_name(category, slot, add_quotatio
 	end
 end
 
--- Lines 2793-2809
+-- Lines 2806-2822
 function BlackMarketManager:set_crafted_custom_name(category, slot, custom_name)
 	local crafted = self:get_crafted_category_slot(category, slot)
 
@@ -2951,7 +2954,7 @@ function BlackMarketManager:set_crafted_custom_name(category, slot, custom_name)
 	crafted.custom_name = custom_name ~= "" and custom_name
 end
 
--- Lines 2811-2828
+-- Lines 2824-2841
 function BlackMarketManager:get_mask_name_by_category_slot(category, slot)
 	local crafted_slot = self:get_crafted_category_slot(category, slot)
 
@@ -2972,7 +2975,7 @@ function BlackMarketManager:get_mask_name_by_category_slot(category, slot)
 	return ""
 end
 
--- Lines 2830-2872
+-- Lines 2843-2885
 function BlackMarketManager:get_weapon_name_by_category_slot(category, slot)
 	if category == "primaries" then
 		local forced_primary = self:forced_primary()
@@ -3009,7 +3012,7 @@ function BlackMarketManager:get_weapon_name_by_category_slot(category, slot)
 	return ""
 end
 
--- Lines 2874-2885
+-- Lines 2887-2898
 function BlackMarketManager:get_weapon_category(category)
 	local weapon_index = {
 		primaries = 2,
@@ -3029,7 +3032,7 @@ function BlackMarketManager:get_weapon_category(category)
 	return t
 end
 
--- Lines 2887-2901
+-- Lines 2900-2914
 function BlackMarketManager:get_weapon_blueprint(category, slot)
 	if not self._global.crafted_items then
 		return
@@ -3046,17 +3049,17 @@ function BlackMarketManager:get_weapon_blueprint(category, slot)
 	return self._global.crafted_items[category][slot].blueprint
 end
 
--- Lines 2903-2905
+-- Lines 2916-2918
 function BlackMarketManager:get_perks_from_weapon_blueprint(factory_id, blueprint)
 	return managers.weapon_factory:get_perks(factory_id, blueprint)
 end
 
--- Lines 2907-2909
+-- Lines 2920-2922
 function BlackMarketManager:get_perks_from_part(part_id)
 	return managers.weapon_factory:get_perks_from_part_id(part_id)
 end
 
--- Lines 2912-2919
+-- Lines 2925-2932
 function BlackMarketManager:get_melee_weapon_stats(melee_weapon_id)
 	local data = self:get_melee_weapon_data(melee_weapon_id)
 
@@ -3067,7 +3070,7 @@ function BlackMarketManager:get_melee_weapon_stats(melee_weapon_id)
 	return {}
 end
 
--- Lines 2922-2954
+-- Lines 2935-2967
 function BlackMarketManager:_get_weapon_stats(weapon_id, blueprint, cosmetics)
 	local factory_id = managers.weapon_factory:get_factory_id_by_weapon_id(weapon_id)
 	local weapon_tweak_data = tweak_data.weapon[weapon_id] or {}
@@ -3102,7 +3105,7 @@ function BlackMarketManager:_get_weapon_stats(weapon_id, blueprint, cosmetics)
 	return weapon_stats
 end
 
--- Lines 2956-2970
+-- Lines 2969-2983
 function BlackMarketManager:get_weapon_stats(category, slot, blueprint)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:get_weapon_stats] Trying to get weapon stats on weapon that doesn't exist", category, slot)
@@ -3121,12 +3124,12 @@ function BlackMarketManager:get_weapon_stats(category, slot, blueprint)
 	return self:_get_weapon_stats(crafted.weapon_id, blueprint, crafted.cosmetics)
 end
 
--- Lines 2972-2974
+-- Lines 2985-2987
 function BlackMarketManager:get_weapon_stats_without_mod(category, slot, part_id)
 	return self:get_weapon_stats_with_mod(category, slot, part_id, true)
 end
 
--- Lines 2976-2997
+-- Lines 2989-3010
 function BlackMarketManager:get_weapon_stats_with_mod(category, slot, part_id, remove_mod)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:get_weapon_stats_with_mod] Trying to get weapon stats on weapon that doesn't exist", category, slot)
@@ -3146,22 +3149,22 @@ function BlackMarketManager:get_weapon_stats_with_mod(category, slot, part_id, r
 	return self:_get_weapon_stats(crafted.weapon_id, blueprint, crafted.cosmetics)
 end
 
--- Lines 2999-3002
+-- Lines 3012-3015
 function BlackMarketManager:calculate_weapon_visibility(weapon)
 	return #tweak_data.weapon.stats.concealment - self:calculate_weapon_concealment(weapon)
 end
 
--- Lines 3004-3006
+-- Lines 3017-3019
 function BlackMarketManager:calculate_armor_visibility(armor)
 	return #tweak_data.weapon.stats.concealment - self:_calculate_armor_concealment(armor or self:equipped_armor(true))
 end
 
--- Lines 3008-3010
+-- Lines 3021-3023
 function BlackMarketManager:calculate_melee_weapon_visibility(melee_weapon)
 	return #tweak_data.weapon.stats.concealment - self:_calculate_melee_weapon_concealment(melee_weapon or self:equipped_melee_weapon())
 end
 
--- Lines 3012-3018
+-- Lines 3025-3031
 function BlackMarketManager:calculate_weapon_concealment(weapon)
 	if type(weapon) == "string" then
 		weapon = weapon == "primaries" and self:equipped_primary() or weapon == "secondaries" and self:equipped_secondary()
@@ -3170,12 +3173,12 @@ function BlackMarketManager:calculate_weapon_concealment(weapon)
 	return self:_calculate_weapon_concealment(weapon)
 end
 
--- Lines 3020-3022
+-- Lines 3033-3035
 function BlackMarketManager:calculate_armor_concealment(armor)
 	return self:_calculate_armor_concealment(armor or self:equipped_armor(true))
 end
 
--- Lines 3024-3052
+-- Lines 3037-3065
 function BlackMarketManager:_calculate_weapon_concealment(weapon)
 	local factory_id = weapon.factory_id
 	local weapon_id = weapon.weapon_id or managers.weapon_factory:get_weapon_id_by_factory_id(factory_id)
@@ -3204,7 +3207,7 @@ function BlackMarketManager:_calculate_weapon_concealment(weapon)
 	return (base_stats.concealment + bonus + (parts_stats.concealment or 0) + (bonus_stats.concealment or 0)) * (modifiers_stats and modifiers_stats.concealment or 1)
 end
 
--- Lines 3054-3058
+-- Lines 3067-3071
 function BlackMarketManager:_calculate_armor_concealment(armor)
 	local armor_data = tweak_data.blackmarket.armors[armor]
 	local body_armor_value = managers.player:body_armor_value("concealment", armor_data.upgrade_level)
@@ -3212,14 +3215,14 @@ function BlackMarketManager:_calculate_armor_concealment(armor)
 	return body_armor_value
 end
 
--- Lines 3060-3063
+-- Lines 3073-3076
 function BlackMarketManager:_calculate_melee_weapon_concealment(melee_weapon)
 	local melee_weapon_data = tweak_data.blackmarket.melee_weapons[melee_weapon].stats
 
 	return melee_weapon_data.concealment or #tweak_data.weapon.stats.concealment
 end
 
--- Lines 3065-3087
+-- Lines 3078-3100
 function BlackMarketManager:_get_concealment(primary, secondary, armor, melee_weapon, modifier)
 	local stats_tweak_data = tweak_data.weapon.stats
 	local primary_visibility = self:calculate_weapon_visibility(primary)
@@ -3239,24 +3242,24 @@ function BlackMarketManager:_get_concealment(primary, secondary, armor, melee_we
 	return stats_tweak_data.concealment[total_concealment], total_concealment
 end
 
--- Lines 3089-3091
+-- Lines 3102-3104
 function BlackMarketManager:_get_concealment_from_local_player(ignore_armor_kit)
 	return self:_get_concealment(self:equipped_primary(), self:equipped_secondary(), self:equipped_armor(not ignore_armor_kit), self:equipped_melee_weapon(), self:visibility_modifiers())
 end
 
--- Lines 3093-3095
+-- Lines 3106-3108
 function BlackMarketManager:_get_concealment_from_outfit_string(outfit_string)
 	return self:_get_concealment(outfit_string.primary, outfit_string.secondary, outfit_string.armor_current or outfit_string.armor, outfit_string.melee_weapon, -outfit_string.concealment_modifier)
 end
 
--- Lines 3097-3100
+-- Lines 3110-3113
 function BlackMarketManager:_get_concealment_from_peer(peer)
 	local outfit = peer:blackmarket_outfit()
 
 	return self:_get_concealment(outfit.primary, outfit.secondary, outfit.armor_current or outfit.armor, outfit.melee_weapon, -outfit.concealment_modifier, peer)
 end
 
--- Lines 3102-3116
+-- Lines 3115-3129
 function BlackMarketManager:get_real_visibility_index_from_custom_data(data)
 	local stats_tweak_data = tweak_data.weapon.stats
 	local primary_visibility = self:calculate_weapon_visibility(data.primaries or "primaries")
@@ -3270,7 +3273,7 @@ function BlackMarketManager:get_real_visibility_index_from_custom_data(data)
 	return total_concealment
 end
 
--- Lines 3118-3132
+-- Lines 3131-3145
 function BlackMarketManager:get_real_visibility_index_of_local_player()
 	local stats_tweak_data = tweak_data.weapon.stats
 	local primary_visibility = self:calculate_weapon_visibility("primaries")
@@ -3284,22 +3287,22 @@ function BlackMarketManager:get_real_visibility_index_of_local_player()
 	return total_concealment
 end
 
--- Lines 3134-3136
+-- Lines 3147-3149
 function BlackMarketManager:get_suspicion_of_local_player()
 	return self:_get_concealment_from_local_player()
 end
 
--- Lines 3139-3141
+-- Lines 3152-3154
 function BlackMarketManager:get_concealment_of_peer(peer)
 	return self:_get_concealment_from_peer(peer)
 end
 
--- Lines 3143-3145
+-- Lines 3156-3158
 function BlackMarketManager:_get_concealment_of_outfit_string(outfit_string)
 	return self:_get_concealment_from_outfit_string(outfit_string)
 end
 
--- Lines 3147-3156
+-- Lines 3160-3169
 function BlackMarketManager:_calculate_suspicion_offset(index, lerp)
 	local con_val = tweak_data.weapon.stats.concealment[index]
 	local min_val = tweak_data.weapon.stats.concealment[1]
@@ -3311,21 +3314,21 @@ function BlackMarketManager:_calculate_suspicion_offset(index, lerp)
 	return math.lerp(0, lerp, susp_lerp)
 end
 
--- Lines 3158-3161
+-- Lines 3171-3174
 function BlackMarketManager:get_suspicion_offset_of_outfit_string(outfit_string, lerp)
 	local con_mul, index = self:_get_concealment_of_outfit_string(outfit_string)
 
 	return self:_calculate_suspicion_offset(index, lerp), index == 1
 end
 
--- Lines 3163-3166
+-- Lines 3176-3179
 function BlackMarketManager:get_suspicion_offset_of_peer(peer, lerp)
 	local con_mul, index = self:get_concealment_of_peer(peer)
 
 	return self:_calculate_suspicion_offset(index, lerp)
 end
 
--- Lines 3168-3172
+-- Lines 3181-3185
 function BlackMarketManager:get_suspicion_offset_of_local(lerp, ignore_armor_kit)
 	local con_mul, index = self:_get_concealment_from_local_player(ignore_armor_kit)
 	local val = self:_calculate_suspicion_offset(index, lerp or 1)
@@ -3333,7 +3336,7 @@ function BlackMarketManager:get_suspicion_offset_of_local(lerp, ignore_armor_kit
 	return val, index == 1, index == #tweak_data.weapon.stats.concealment - 1
 end
 
--- Lines 3174-3180
+-- Lines 3187-3193
 function BlackMarketManager:get_suspicion_offset_from_custom_data(data, lerp)
 	local index = self:get_real_visibility_index_from_custom_data(data)
 
@@ -3344,7 +3347,7 @@ function BlackMarketManager:get_suspicion_offset_from_custom_data(data, lerp)
 	return val, index == 1, index == #tweak_data.weapon.stats.concealment - 1
 end
 
--- Lines 3182-3199
+-- Lines 3195-3212
 function BlackMarketManager:visibility_modifiers()
 	local skill_bonuses = 0
 
@@ -3367,7 +3370,7 @@ function BlackMarketManager:visibility_modifiers()
 	return skill_bonuses
 end
 
--- Lines 3201-3218
+-- Lines 3214-3231
 function BlackMarketManager:concealment_modifier(type, upgrade_level)
 	local modifier = 0
 
@@ -3385,7 +3388,7 @@ function BlackMarketManager:concealment_modifier(type, upgrade_level)
 	return modifier
 end
 
--- Lines 3221-3284
+-- Lines 3234-3297
 function BlackMarketManager:modify_damage_falloff(damage_falloff, custom_stats)
 	if damage_falloff and custom_stats then
 		for part_id, stats in pairs(custom_stats) do
@@ -3445,7 +3448,7 @@ function BlackMarketManager:modify_damage_falloff(damage_falloff, custom_stats)
 	end
 end
 
--- Lines 3290-3296
+-- Lines 3303-3309
 function BlackMarketManager:team_visibility_modifiers()
 	local modifier = 0
 
@@ -3454,7 +3457,7 @@ function BlackMarketManager:team_visibility_modifiers()
 	return modifier
 end
 
--- Lines 3299-3337
+-- Lines 3312-3350
 function BlackMarketManager:get_lootdropable_mods_by_weapon_id(weapon_id, global_value, is_challenge_drop)
 	local droppable_parts = self:get_dropable_mods_by_weapon_id(weapon_id)
 	local loot_table = {}
@@ -3464,7 +3467,7 @@ function BlackMarketManager:get_lootdropable_mods_by_weapon_id(weapon_id, global
 		global_value = false
 	end
 
-	-- Lines 3308-3314
+	-- Lines 3321-3327
 	local function chk_dlc_func(global_value)
 		local all_dlc_data = Global.dlc_manager.all_dlc_data
 
@@ -3497,7 +3500,7 @@ function BlackMarketManager:get_lootdropable_mods_by_weapon_id(weapon_id, global
 	return loot_table, limited_loot_table
 end
 
--- Lines 3339-3454
+-- Lines 3352-3467
 function BlackMarketManager:get_dropable_mods_by_weapon_id(weapon_id, weapon_data)
 	local weapon_mods = managers.weapon_factory:get_parts_from_weapon_id(weapon_id)
 
@@ -3631,7 +3634,7 @@ function BlackMarketManager:get_dropable_mods_by_weapon_id(weapon_id, weapon_dat
 	return dropable_mods
 end
 
--- Lines 3456-3463
+-- Lines 3469-3476
 function BlackMarketManager:sell_item(item_data)
 	if not self:remove_item(item_data.global_value, item_data.category, item_data.id) then
 		Application:error("[BlackMarketManager:sell_item] Failed to sell item", item_data.global_value, item_data.category, item_data.id)
@@ -3642,7 +3645,7 @@ function BlackMarketManager:sell_item(item_data)
 	self:_sell_item(item_data)
 end
 
--- Lines 3465-3472
+-- Lines 3478-3485
 function BlackMarketManager:_sell_item(item_data)
 	local item_def = tweak_data.blackmarket[item_data.category][item_data.id]
 	local value_multiplier = tweak_data.lootdrop.global_values[item_data.global_value].value_multiplier
@@ -3652,7 +3655,7 @@ function BlackMarketManager:_sell_item(item_data)
 	print("Sold for", money, "! (", pc, value_multiplier, managers.plater:upgrade_value("player", "sell_cost_multiplier", 1), ")")
 end
 
--- Lines 3475-3501
+-- Lines 3488-3514
 function BlackMarketManager:test_craft_mask(slot)
 	slot = slot or 1
 
@@ -3701,7 +3704,7 @@ function BlackMarketManager:test_craft_mask(slot)
 	self:craft_item("masks", slot, blueprint)
 end
 
--- Lines 3503-3513
+-- Lines 3516-3526
 function BlackMarketManager:has_parts_for_blueprint(category, blueprint)
 	for category, data in pairs(blueprint) do
 		if not self:has_item(data.global_value, category, data.id) then
@@ -3716,7 +3719,7 @@ function BlackMarketManager:has_parts_for_blueprint(category, blueprint)
 	return true
 end
 
--- Lines 3515-3542
+-- Lines 3528-3555
 function BlackMarketManager:get_crafted_item_amount(category, id)
 	local crafted_category = self._global.crafted_items[category]
 
@@ -3749,7 +3752,7 @@ function BlackMarketManager:get_crafted_item_amount(category, id)
 	return item_amount
 end
 
--- Lines 3544-3550
+-- Lines 3557-3563
 function BlackMarketManager:get_crafted_part_global_value(category, slot, part_id)
 	local global_values = self._global.crafted_items[category][slot].global_values
 
@@ -3758,7 +3761,7 @@ function BlackMarketManager:get_crafted_part_global_value(category, slot, part_i
 	end
 end
 
--- Lines 3552-3560
+-- Lines 3565-3573
 function BlackMarketManager:get_inventory_item_global_values(category, id)
 	local global_values = {}
 
@@ -3771,7 +3774,7 @@ function BlackMarketManager:get_inventory_item_global_values(category, id)
 	return global_values
 end
 
--- Lines 3562-3574
+-- Lines 3575-3587
 function BlackMarketManager:has_inventory_item(default_global_value, category, id)
 	if self:get_item_amount(default_global_value, category, id, true) > 0 then
 		return true
@@ -3784,7 +3787,7 @@ function BlackMarketManager:has_inventory_item(default_global_value, category, i
 	end
 end
 
--- Lines 3576-3610
+-- Lines 3589-3623
 function BlackMarketManager:get_item_amount(global_value, category, id, no_prints)
 	local global_value_data = self._global.inventory[global_value]
 
@@ -3829,7 +3832,7 @@ function BlackMarketManager:get_item_amount(global_value, category, id, no_print
 	return item_amount
 end
 
--- Lines 3612-3634
+-- Lines 3625-3647
 function BlackMarketManager:has_item(global_value, category, id)
 	local global_value_data = self._global.inventory[global_value]
 
@@ -3858,7 +3861,7 @@ function BlackMarketManager:has_item(global_value, category, id)
 	return true
 end
 
--- Lines 3636-3649
+-- Lines 3649-3662
 function BlackMarketManager:remove_item(global_value, category, id)
 	if not self:has_item(global_value, category, id) then
 		return false
@@ -3877,7 +3880,7 @@ function BlackMarketManager:remove_item(global_value, category, id)
 	return true
 end
 
--- Lines 3651-3668
+-- Lines 3664-3681
 function BlackMarketManager:craft_item(category, slot, blueprint)
 	if not self:has_parts_for_blueprint(category, blueprint) then
 		Application:error("[BlackMarketManager:craft_item] Blueprint not valid", category)
@@ -3894,7 +3897,7 @@ function BlackMarketManager:craft_item(category, slot, blueprint)
 	self._global.crafted_items[category][slot] = blueprint
 end
 
--- Lines 3670-3690
+-- Lines 3683-3703
 function BlackMarketManager:sell_crafted_item(category, slot)
 	if not self._global.crafted_items[category] then
 		Application:error("[BlackMarketManager:sell_crafted_item] No crafted items of category", category)
@@ -3924,7 +3927,7 @@ function BlackMarketManager:sell_crafted_item(category, slot)
 	self._global.crafted_items[category][slot] = nil
 end
 
--- Lines 3692-3709
+-- Lines 3705-3722
 function BlackMarketManager:uncraft_item(category, slot)
 	if not self._global.crafted_items[category] then
 		Application:error("[BlackMarketManager:uncraft_item] No crafted items of category", category)
@@ -3947,7 +3950,7 @@ function BlackMarketManager:uncraft_item(category, slot)
 	self._global.crafted_items[category][slot] = nil
 end
 
--- Lines 3711-3733
+-- Lines 3724-3746
 function BlackMarketManager:check_will_have_free_slot(category)
 	if not self._global.crafted_items[category] then
 		return false
@@ -3973,12 +3976,12 @@ function BlackMarketManager:check_will_have_free_slot(category)
 	return false
 end
 
--- Lines 3735-3737
+-- Lines 3748-3750
 function BlackMarketManager:preview_deployable(deployable_id)
 	managers.menu_scene:spawn_deployable(deployable_id)
 end
 
--- Lines 3739-3751
+-- Lines 3752-3764
 function BlackMarketManager:_get_free_weapon_slot(category)
 	if not self._global.crafted_items[category] then
 		return 1
@@ -3993,7 +3996,7 @@ function BlackMarketManager:_get_free_weapon_slot(category)
 	end
 end
 
--- Lines 3753-4024
+-- Lines 3766-4037
 function BlackMarketManager:player_loadout_data(show_all_icons)
 	local primary_texture = "guis/textures/pd2/endscreen/what_is_this"
 	local primary_bg_texture = "guis/textures/pd2/endscreen/what_is_this"
@@ -4225,22 +4228,22 @@ function BlackMarketManager:player_loadout_data(show_all_icons)
 	return data
 end
 
--- Lines 4026-4028
+-- Lines 4039-4041
 function BlackMarketManager:get_mask_icon(mask_id, character)
 	return tweak_data.blackmarket:get_mask_icon(mask_id, character or self:get_preferred_character())
 end
 
--- Lines 4030-4032
+-- Lines 4043-4045
 function BlackMarketManager:get_mask_materials_icon(material_id)
 	return tweak_data.blackmarket:get_mask_materials_icon(material_id)
 end
 
--- Lines 4034-4036
+-- Lines 4047-4049
 function BlackMarketManager:get_character_icon(character)
 	return tweak_data.blackmarket:get_character_icon(character)
 end
 
--- Lines 4038-4061
+-- Lines 4051-4074
 function BlackMarketManager:_get_item_icon(item_id, tweak_table, path)
 	local item_tweak = tweak_table[item_id]
 
@@ -4260,7 +4263,7 @@ function BlackMarketManager:_get_item_icon(item_id, tweak_table, path)
 	return texture_path
 end
 
--- Lines 4063-4068
+-- Lines 4076-4081
 function BlackMarketManager:get_melee_weapon_icon(melee_id)
 	local tweak_table = tweak_data.blackmarket.melee_weapons
 	local path = "textures/pd2/blackmarket/icons/melee_weapons/"
@@ -4268,7 +4271,7 @@ function BlackMarketManager:get_melee_weapon_icon(melee_id)
 	return self:_get_item_icon(melee_id, tweak_table, path)
 end
 
--- Lines 4070-4075
+-- Lines 4083-4088
 function BlackMarketManager:get_throwable_icon(throwable_id)
 	local tweak_table = tweak_data.blackmarket.projectiles
 	local path = "textures/pd2/blackmarket/icons/grenades/"
@@ -4276,7 +4279,7 @@ function BlackMarketManager:get_throwable_icon(throwable_id)
 	return self:_get_item_icon(throwable_id, tweak_table, path)
 end
 
--- Lines 4077-4082
+-- Lines 4090-4095
 function BlackMarketManager:get_armor_icon(armor_id)
 	local tweak_table = tweak_data.blackmarket.armors
 	local path = "textures/pd2/blackmarket/icons/armors/"
@@ -4284,7 +4287,7 @@ function BlackMarketManager:get_armor_icon(armor_id)
 	return self:_get_item_icon(armor_id, tweak_table, path)
 end
 
--- Lines 4084-4089
+-- Lines 4097-4102
 function BlackMarketManager:get_player_style_icon(style_id)
 	local tweak_table = tweak_data.blackmarket.player_styles
 	local path = "textures/pd2/blackmarket/icons/player_styles/"
@@ -4292,7 +4295,7 @@ function BlackMarketManager:get_player_style_icon(style_id)
 	return self:_get_item_icon(style_id, tweak_table, path)
 end
 
--- Lines 4091-4096
+-- Lines 4104-4109
 function BlackMarketManager:get_glove_icon(style_id)
 	local tweak_table = tweak_data.blackmarket.gloves
 	local path = "textures/pd2/blackmarket/icons/gloves/"
@@ -4300,7 +4303,7 @@ function BlackMarketManager:get_glove_icon(style_id)
 	return self:_get_item_icon(style_id, tweak_table, path)
 end
 
--- Lines 4098-4103
+-- Lines 4111-4116
 function BlackMarketManager:get_deployable_icon(deployable_id)
 	local tweak_table = tweak_data.blackmarket.deployables
 	local path = "textures/pd2/blackmarket/icons/deployables/"
@@ -4308,7 +4311,7 @@ function BlackMarketManager:get_deployable_icon(deployable_id)
 	return self:_get_item_icon(deployable_id, tweak_table, path)
 end
 
--- Lines 4105-4122
+-- Lines 4118-4135
 function BlackMarketManager:equip_previous_weapon(category)
 	if not Global.blackmarket_manager.crafted_items[category] then
 		return nil
@@ -4330,7 +4333,7 @@ function BlackMarketManager:equip_previous_weapon(category)
 	end
 end
 
--- Lines 4124-4141
+-- Lines 4137-4154
 function BlackMarketManager:equip_next_weapon(category)
 	if not Global.blackmarket_manager.crafted_items[category] then
 		return nil
@@ -4352,7 +4355,7 @@ function BlackMarketManager:equip_next_weapon(category)
 	end
 end
 
--- Lines 4143-4281
+-- Lines 4156-4294
 function BlackMarketManager:get_sorted_melee_weapons(hide_locked, id_list_only)
 	local items = {}
 	local global_value, td, category
@@ -4387,7 +4390,7 @@ function BlackMarketManager:get_sorted_melee_weapons(hide_locked, id_list_only)
 		locked_sort_numbers[id] = tweak_data.gui:get_locked_sort_number(dlc, func, skill)
 	end
 
-	-- Lines 4188-4249
+	-- Lines 4201-4262
 	local function sort_func(x, y)
 		xd = x[2]
 		yd = y[2]
@@ -4480,7 +4483,7 @@ function BlackMarketManager:get_sorted_melee_weapons(hide_locked, id_list_only)
 	return sorted_categories, item_categories, override_slots
 end
 
--- Lines 4283-4298
+-- Lines 4296-4311
 function BlackMarketManager:equip_next_melee_weapon()
 	local melee_weapons = self:get_sorted_melee_weapons(true, true) or {}
 	local equipped_melee_weapon = self:equipped_melee_weapon()
@@ -4500,7 +4503,7 @@ function BlackMarketManager:equip_next_melee_weapon()
 	return true
 end
 
--- Lines 4300-4318
+-- Lines 4313-4331
 function BlackMarketManager:equip_previous_melee_weapon()
 	local melee_weapons = self:get_sorted_melee_weapons(true, true) or {}
 	local equipped_melee_weapon = self:equipped_melee_weapon()
@@ -4525,7 +4528,7 @@ function BlackMarketManager:equip_previous_melee_weapon()
 	return true
 end
 
--- Lines 4321-4342
+-- Lines 4334-4355
 function BlackMarketManager:equip_previous_grenade()
 	local sort_data = self:get_sorted_grenades(true)
 	local equipped_grenade = self:equipped_grenade()
@@ -4550,7 +4553,7 @@ function BlackMarketManager:equip_previous_grenade()
 	end
 end
 
--- Lines 4344-4365
+-- Lines 4357-4378
 function BlackMarketManager:equip_next_grenade()
 	local sort_data = self:get_sorted_grenades(true)
 	local equipped_grenade = self:equipped_grenade()
@@ -4575,7 +4578,7 @@ function BlackMarketManager:equip_next_grenade()
 	end
 end
 
--- Lines 4368-4389
+-- Lines 4381-4402
 function BlackMarketManager:equip_previous_armor()
 	local sort_data = self:get_sorted_armors(true)
 	local equipped_armor = self:equipped_armor()
@@ -4600,7 +4603,7 @@ function BlackMarketManager:equip_previous_armor()
 	end
 end
 
--- Lines 4391-4412
+-- Lines 4404-4425
 function BlackMarketManager:equip_next_armor()
 	local sort_data = self:get_sorted_armors(true)
 	local equipped_armor = self:equipped_armor()
@@ -4625,7 +4628,7 @@ function BlackMarketManager:equip_next_armor()
 	end
 end
 
--- Lines 4415-4444
+-- Lines 4428-4457
 function BlackMarketManager:equip_previous_deployable(slot)
 	slot = slot or 1
 
@@ -4664,7 +4667,7 @@ function BlackMarketManager:equip_previous_deployable(slot)
 	end
 end
 
--- Lines 4446-4475
+-- Lines 4459-4488
 function BlackMarketManager:equip_next_deployable(slot)
 	slot = slot or 1
 
@@ -4703,11 +4706,15 @@ function BlackMarketManager:equip_next_deployable(slot)
 	end
 end
 
--- Lines 4477-4526
+-- Lines 4490-4539
 function BlackMarketManager:crafted_mask_unlocked(slot)
 	local crafted = Global.blackmarket_manager.crafted_items.masks[slot]
 
 	if not crafted then
+		return nil
+	end
+
+	if crafted.invalid_unusable then
 		return nil
 	end
 
@@ -4746,7 +4753,7 @@ function BlackMarketManager:crafted_mask_unlocked(slot)
 	return not is_locked, locked_global_value
 end
 
--- Lines 4529-4558
+-- Lines 4542-4571
 function BlackMarketManager:equip_previous_mask()
 	local category = "masks"
 
@@ -4775,7 +4782,7 @@ function BlackMarketManager:equip_previous_mask()
 	end
 end
 
--- Lines 4560-4589
+-- Lines 4573-4602
 function BlackMarketManager:equip_next_mask()
 	local category = "masks"
 
@@ -4804,7 +4811,7 @@ function BlackMarketManager:equip_next_mask()
 	end
 end
 
--- Lines 4684-4696
+-- Lines 4697-4709
 function BlackMarketManager:get_sorted_characters(hide_locked)
 	local sort_data = {}
 
@@ -4821,7 +4828,7 @@ function BlackMarketManager:get_sorted_characters(hide_locked)
 	return sort_data
 end
 
--- Lines 4698-4731
+-- Lines 4711-4744
 function BlackMarketManager:equip_previous_character()
 	local sort_data = self:get_sorted_characters(true)
 	local preferred_characters = self:get_preferred_characters_list()
@@ -4860,7 +4867,7 @@ function BlackMarketManager:equip_previous_character()
 	end
 end
 
--- Lines 4733-4766
+-- Lines 4746-4779
 function BlackMarketManager:equip_next_character()
 	local sort_data = self:get_sorted_characters(true)
 	local preferred_characters = self:get_preferred_characters_list()
@@ -4899,7 +4906,7 @@ function BlackMarketManager:equip_next_character()
 	end
 end
 
--- Lines 4769-4797
+-- Lines 4782-4810
 function BlackMarketManager:on_aquired_weapon_platform(upgrade, id, loading)
 	if _G.IS_VR and tweak_data.vr:is_locked("weapons", id) then
 		return
@@ -4925,7 +4932,7 @@ function BlackMarketManager:on_aquired_weapon_platform(upgrade, id, loading)
 	end
 end
 
--- Lines 4799-4820
+-- Lines 4812-4833
 function BlackMarketManager:on_unaquired_weapon_platform(upgrade, id)
 	self._global.weapons[id].unlocked = false
 
@@ -4948,7 +4955,7 @@ function BlackMarketManager:on_unaquired_weapon_platform(upgrade, id)
 	end
 end
 
--- Lines 4822-4843
+-- Lines 4835-4856
 function BlackMarketManager:on_aquired_melee_weapon(upgrade, id, loading)
 	if not self._global.melee_weapons[id] then
 		Application:error("[BlackMarketManager:on_aquired_melee_weapon] Melee weapon do not exist in blackmarket", "melee_weapon_id", id)
@@ -4970,7 +4977,7 @@ function BlackMarketManager:on_aquired_melee_weapon(upgrade, id, loading)
 	end
 end
 
--- Lines 4845-4854
+-- Lines 4858-4867
 function BlackMarketManager:on_unaquired_melee_weapon(upgrade, id)
 	local equipped_melee_weapon = managers.blackmarket:equipped_melee_weapon()
 
@@ -4984,7 +4991,7 @@ function BlackMarketManager:on_unaquired_melee_weapon(upgrade, id)
 	end
 end
 
--- Lines 4856-4875
+-- Lines 4869-4888
 function BlackMarketManager:on_aquired_grenade(upgrade, id, loading)
 	if not self._global.grenades[id] then
 		Application:error("[BlackMarketManager:on_aquired_grenade] Grenade do not exist in blackmarket", "grenade_id", id)
@@ -5007,7 +5014,7 @@ function BlackMarketManager:on_aquired_grenade(upgrade, id, loading)
 	end
 end
 
--- Lines 4877-4887
+-- Lines 4890-4900
 function BlackMarketManager:on_unaquired_grenade(upgrade, id)
 	self._global.grenades[id].unlocked = false
 	self._global.grenades[id].owned = false
@@ -5022,7 +5029,7 @@ function BlackMarketManager:on_unaquired_grenade(upgrade, id)
 	end
 end
 
--- Lines 4891-4930
+-- Lines 4904-4943
 function BlackMarketManager:aquire_default_weapons(only_enable)
 	local glock_17 = self._global and self._global.weapons and self._global.weapons.glock_17
 
@@ -5059,7 +5066,7 @@ function BlackMarketManager:aquire_default_weapons(only_enable)
 	end
 end
 
--- Lines 4933-4996
+-- Lines 4946-5009
 function BlackMarketManager:on_buy_weapon_platform(category, weapon_id, slot, free)
 	if category ~= "primaries" and category ~= "secondaries" then
 		return
@@ -5133,14 +5140,14 @@ function BlackMarketManager:on_buy_weapon_platform(category, weapon_id, slot, fr
 	end
 end
 
--- Lines 4998-5005
+-- Lines 5011-5018
 function BlackMarketManager:on_sell_weapon_part(part_id, global_value)
 	managers.money:on_sell_weapon_part(part_id, global_value)
 	self:alter_global_value_item(global_value, "weapon_mods", nil, part_id, INV_REMOVE)
 	self:remove_item(global_value, "weapon_mods", part_id)
 end
 
--- Lines 5007-5044
+-- Lines 5020-5057
 function BlackMarketManager:add_crafted_weapon_blueprint_to_inventory(category, slot, ignore_blueprint)
 	local crafted = self._global.crafted_items[category] and self._global.crafted_items[category][slot]
 
@@ -5177,7 +5184,7 @@ function BlackMarketManager:add_crafted_weapon_blueprint_to_inventory(category, 
 	end
 end
 
--- Lines 5046-5086
+-- Lines 5059-5099
 function BlackMarketManager:on_sell_weapon(category, slot, skip_verification)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:on_sell_weapon] Nothing to sell in this space. cat/slot:", category, slot)
@@ -5213,7 +5220,32 @@ function BlackMarketManager:on_sell_weapon(category, slot, skip_verification)
 	end
 end
 
--- Lines 5112-5122
+-- Lines 5102-5120
+function BlackMarketManager:on_invalid_lock_craft(category, slot, reason, skip_verification)
+	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
+		Application:error("[BlackMarketManager:on_invalid_lock_craft] Nothing to mark in this space. cat/slot:", category, slot)
+
+		return
+	end
+
+	Application:debug("[BlackMarketManager:BMK] Masking invalid cat/slot/reason:", category, slot, reason)
+
+	local item = self._global.crafted_items[category][slot]
+
+	item.invalid_unusable = item.invalid_unusable or {}
+	item.invalid_unusable[reason] = true
+
+	if not skip_verification then
+		self:_verfify_equipped_category(category)
+	end
+end
+
+-- Lines 5122-5124
+function BlackMarketManager:new_invalid_unusable_crafted_item()
+	return self._new_invalid_unusable_crafted_item
+end
+
+-- Lines 5127-5137
 function BlackMarketManager:_update_menu_scene_primary()
 	if not managers.menu_scene then
 		return
@@ -5228,7 +5260,7 @@ function BlackMarketManager:_update_menu_scene_primary()
 	end
 end
 
--- Lines 5124-5134
+-- Lines 5139-5149
 function BlackMarketManager:_update_menu_scene_secondary()
 	if not managers.menu_scene then
 		return
@@ -5243,7 +5275,7 @@ function BlackMarketManager:_update_menu_scene_secondary()
 	end
 end
 
--- Lines 5137-5219
+-- Lines 5152-5234
 function BlackMarketManager:get_weapon_icon_path(weapon_id, cosmetics)
 	local akimbo_gui_data = tweak_data.weapon[weapon_id] and tweak_data.weapon[weapon_id].akimbo_gui_data
 	local use_cosmetics = cosmetics and cosmetics.id and cosmetics.id ~= "nil" and true or false
@@ -5299,12 +5331,12 @@ function BlackMarketManager:get_weapon_icon_path(weapon_id, cosmetics)
 	return texture_path, rarity_path
 end
 
--- Lines 5221-5223
+-- Lines 5236-5238
 function BlackMarketManager:get_cosmetic_rarity_bg(rarity)
 	return tweak_data.economy.rarities[rarity] and tweak_data.economy.rarities[rarity].bg_texture
 end
 
--- Lines 5225-5242
+-- Lines 5240-5257
 function BlackMarketManager:get_modify_weapon_consequence(category, slot, part_id, remove_part)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:get_modify_weapon_consequence] Weapon doesn't exist", category, slot)
@@ -5319,7 +5351,7 @@ function BlackMarketManager:get_modify_weapon_consequence(category, slot, part_i
 	return replaces, removes
 end
 
--- Lines 5244-5252
+-- Lines 5259-5267
 function BlackMarketManager:can_modify_weapon(category, slot, part_id)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:can_modify_weapon] Weapon doesn't exist", category, slot)
@@ -5332,7 +5364,7 @@ function BlackMarketManager:can_modify_weapon(category, slot, part_id)
 	return managers.weapon_factory:can_add_part(craft_data.factory_id, part_id, craft_data.blueprint)
 end
 
--- Lines 5254-5262
+-- Lines 5269-5277
 function BlackMarketManager:remove_weapon_part(category, slot, global_value, part_id, loading)
 	if not part_id or not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:remove_weapon_part] Trying to remove part", part_id, "from weapon that doesn't exist", category, slot)
@@ -5345,7 +5377,7 @@ function BlackMarketManager:remove_weapon_part(category, slot, global_value, par
 	return true
 end
 
--- Lines 5264-5343
+-- Lines 5279-5358
 function BlackMarketManager:modify_weapon(category, slot, global_value, part_id, remove_part, loading)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:modify_weapon] Trying to modify weapon that doesn't exist", category, slot)
@@ -5419,7 +5451,7 @@ function BlackMarketManager:modify_weapon(category, slot, global_value, part_id,
 	end
 end
 
--- Lines 5345-5367
+-- Lines 5360-5382
 function BlackMarketManager:buy_and_modify_weapon(category, slot, global_value, part_id, free_of_charge, no_consume, loading)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:buy_and_modify_weapon] Trying to buy and modify weapon that doesn't exist", category, slot)
@@ -5441,7 +5473,7 @@ function BlackMarketManager:buy_and_modify_weapon(category, slot, global_value, 
 	end
 end
 
--- Lines 5369-5402
+-- Lines 5384-5417
 function BlackMarketManager:_on_modified_weapon(category, slot)
 	local crafted = self:get_crafted_category_slot(category, slot)
 	local blueprint = crafted and crafted.blueprint or {}
@@ -5484,7 +5516,7 @@ function BlackMarketManager:_on_modified_weapon(category, slot)
 	MenuCallbackHandler:_update_outfit_information()
 end
 
--- Lines 5404-5412
+-- Lines 5419-5427
 function BlackMarketManager:view_weapon_platform(weapon_id, open_node_cb)
 	local factory_id = managers.weapon_factory:get_factory_id_by_weapon_id(weapon_id)
 	local blueprint = deep_clone(managers.weapon_factory:get_default_blueprint_by_factory_id(factory_id))
@@ -5502,7 +5534,7 @@ function BlackMarketManager:view_weapon_platform(weapon_id, open_node_cb)
 	})
 end
 
--- Lines 5414-5438
+-- Lines 5429-5453
 function BlackMarketManager:view_weapon(category, slot, open_node_cb, spawn_workbench, custom_data)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:view_weapon] Trying to view weapon that doesn't exist", category, slot)
@@ -5536,7 +5568,7 @@ function BlackMarketManager:view_weapon(category, slot, open_node_cb, spawn_work
 	})
 end
 
--- Lines 5440-5457
+-- Lines 5455-5472
 function BlackMarketManager:view_weapon_with_mod(category, slot, part_id, open_node_cb, spawn_workbench, custom_data)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:view_weapon_with_mod] Trying to view weapon that doesn't exist", category, slot)
@@ -5571,7 +5603,7 @@ function BlackMarketManager:view_weapon_with_mod(category, slot, part_id, open_n
 	})
 end
 
--- Lines 5459-5476
+-- Lines 5474-5491
 function BlackMarketManager:view_weapon_without_mod(category, slot, part_id, open_node_cb, spawn_workbench, custom_data)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:view_weapon_with_mod] Trying to view weapon that doesn't exist", category, slot)
@@ -5606,7 +5638,7 @@ function BlackMarketManager:view_weapon_without_mod(category, slot, part_id, ope
 	})
 end
 
--- Lines 5478-5545
+-- Lines 5493-5560
 function BlackMarketManager:view_weapon_with_cosmetics(category, slot, cosmetics, open_node_cb, spawn_workbench, custom_data)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:view_weapon] Trying to view weapon that doesn't exist", category, slot)
@@ -5666,7 +5698,7 @@ function BlackMarketManager:view_weapon_with_cosmetics(category, slot, cosmetics
 	})
 end
 
--- Lines 5548-5585
+-- Lines 5563-5600
 function BlackMarketManager:view_weapon_platform_with_cosmetics(weapon_id, cosmetics, open_node_cb, spawn_workbench, custom_data)
 	local factory_id = managers.weapon_factory:get_factory_id_by_weapon_id(weapon_id)
 	local blueprint = deep_clone(managers.weapon_factory:get_default_blueprint_by_factory_id(factory_id))
@@ -5712,12 +5744,12 @@ function BlackMarketManager:view_weapon_platform_with_cosmetics(weapon_id, cosme
 	})
 end
 
--- Lines 5587-5589
+-- Lines 5602-5604
 function BlackMarketManager:last_previewed_cosmetic()
 	return self._last_viewed_cosmetic_id
 end
 
--- Lines 5593-5616
+-- Lines 5608-5631
 function BlackMarketManager:is_previewing_legendary_skin(mod_type)
 	if not self._last_viewed_cosmetic_id then
 		return false
@@ -5740,22 +5772,22 @@ function BlackMarketManager:is_previewing_legendary_skin(mod_type)
 	return false
 end
 
--- Lines 5618-5620
+-- Lines 5633-5635
 function BlackMarketManager:preview_grenade(grenade_id)
 	managers.menu_scene:spawn_grenade(grenade_id)
 end
 
--- Lines 5622-5624
+-- Lines 5637-5639
 function BlackMarketManager:preview_melee_weapon(melee_weapon_id)
 	managers.menu_scene:spawn_melee_weapon(melee_weapon_id)
 end
 
--- Lines 5626-5628
+-- Lines 5641-5643
 function BlackMarketManager:get_melee_weapon_data(melee_weapon_id)
 	return tweak_data.blackmarket.melee_weapons[melee_weapon_id]
 end
 
--- Lines 5630-5635
+-- Lines 5645-5650
 function BlackMarketManager:set_melee_weapon_favorite(melee_weapon_id, favorite)
 	local weapon_data = self._global.melee_weapons[melee_weapon_id]
 
@@ -5764,7 +5796,7 @@ function BlackMarketManager:set_melee_weapon_favorite(melee_weapon_id, favorite)
 	end
 end
 
--- Lines 5637-5674
+-- Lines 5652-5689
 function BlackMarketManager:view_armor_skin(cosmetics_id, done_cb)
 	local resources = {}
 	local armor_id = managers.menu_scene:get_character_armor()
@@ -5828,7 +5860,7 @@ function BlackMarketManager:view_armor_skin(cosmetics_id, done_cb)
 	end
 end
 
--- Lines 5676-5715
+-- Lines 5691-5730
 function BlackMarketManager:view_player_style(player_style, material_variation, done_cb)
 	local resources = {}
 	local character_name = managers.menu_scene:get_character_name()
@@ -5901,7 +5933,7 @@ function BlackMarketManager:view_player_style(player_style, material_variation, 
 	end
 end
 
--- Lines 5717-5748
+-- Lines 5732-5763
 function BlackMarketManager:view_gloves(glove_id, done_cb)
 	local resources = {}
 	local character_name = managers.menu_scene:get_character_name()
@@ -5952,7 +5984,7 @@ function BlackMarketManager:view_gloves(glove_id, done_cb)
 	end
 end
 
--- Lines 5752-5825
+-- Lines 5767-5840
 function BlackMarketManager:get_sorted_grenades(hide_locked)
 	local sort_data = {}
 	local xd, yd, x_td, y_td, x_sn, y_sn, x_gv, y_gv
@@ -6022,7 +6054,7 @@ function BlackMarketManager:get_sorted_grenades(hide_locked)
 	return sort_data
 end
 
--- Lines 5829-5857
+-- Lines 5844-5872
 function BlackMarketManager:get_sorted_armors(hide_locked)
 	local sort_data = {}
 
@@ -6056,7 +6088,7 @@ function BlackMarketManager:get_sorted_armors(hide_locked)
 	return sort_data, armor_level_data
 end
 
--- Lines 5861-5875
+-- Lines 5876-5890
 function BlackMarketManager:get_sorted_deployables(hide_locked)
 	local sort_data = {}
 
@@ -6076,17 +6108,17 @@ function BlackMarketManager:get_sorted_deployables(hide_locked)
 	return sort_data
 end
 
--- Lines 5879-5881
+-- Lines 5894-5896
 function BlackMarketManager:get_hold_crafted_item()
 	return self._hold_crafted_item
 end
 
--- Lines 5883-5885
+-- Lines 5898-5900
 function BlackMarketManager:drop_hold_crafted_item()
 	self._hold_crafted_item = nil
 end
 
--- Lines 5887-5889
+-- Lines 5902-5904
 function BlackMarketManager:pickup_crafted_item(category, slot)
 	self._hold_crafted_item = {
 		category = category,
@@ -6094,7 +6126,7 @@ function BlackMarketManager:pickup_crafted_item(category, slot)
 	}
 end
 
--- Lines 5891-5905
+-- Lines 5906-5920
 function BlackMarketManager:place_crafted_item(category, slot)
 	if not self._hold_crafted_item then
 		return
@@ -6112,7 +6144,7 @@ function BlackMarketManager:place_crafted_item(category, slot)
 	self._hold_crafted_item = nil
 end
 
--- Lines 5908-5928
+-- Lines 5923-5943
 function BlackMarketManager:on_aquired_armor(upgrade, id, loading)
 	if not self._global.armors[upgrade.armor_id] then
 		Application:error("[BlackMarketManager:on_aquired_armor] Armor do not exist in blackmarket", "armor_id", upgrade.armor_id)
@@ -6136,7 +6168,7 @@ function BlackMarketManager:on_aquired_armor(upgrade, id, loading)
 	end
 end
 
--- Lines 5930-5946
+-- Lines 5945-5961
 function BlackMarketManager:on_unaquired_armor(upgrade, id)
 	self._global.armors[upgrade.armor_id].unlocked = false
 	self._global.armors[upgrade.armor_id].owned = false
@@ -6155,7 +6187,7 @@ function BlackMarketManager:on_unaquired_armor(upgrade, id)
 	end
 end
 
--- Lines 5948-5961
+-- Lines 5963-5976
 function BlackMarketManager:_is_armor_skin_valid(skin_id)
 	local td = tweak_data.economy.armor_skins[skin_id]
 
@@ -6170,7 +6202,7 @@ function BlackMarketManager:_is_armor_skin_valid(skin_id)
 	return true
 end
 
--- Lines 5963-5970
+-- Lines 5978-5985
 function BlackMarketManager:_get_default_armor_skin()
 	for id, skin in pairs(tweak_data.economy.armor_skins) do
 		if skin.default then
@@ -6181,7 +6213,7 @@ function BlackMarketManager:_get_default_armor_skin()
 	return nil
 end
 
--- Lines 5972-5997
+-- Lines 5987-6012
 function BlackMarketManager:armor_skin_unlocked(skin_id)
 	if not self:_is_armor_skin_valid(skin_id) then
 		Application:stack_dump_error("Attempting to check if invalid armor skin is unlocked.", skin_id)
@@ -6202,7 +6234,7 @@ function BlackMarketManager:armor_skin_unlocked(skin_id)
 	return false
 end
 
--- Lines 5999-6009
+-- Lines 6014-6024
 function BlackMarketManager:on_aquired_armor_skin(skin_id)
 	if not self:_is_armor_skin_valid(skin_id) then
 		Application:stack_dump_error("Attempting to aquire invalid armor skin.", skin_id)
@@ -6213,7 +6245,7 @@ function BlackMarketManager:on_aquired_armor_skin(skin_id)
 	self._global.armor_skins[skin_id].unlocked = true
 end
 
--- Lines 6011-6027
+-- Lines 6026-6042
 function BlackMarketManager:on_unaquired_armor_skin(skin_id)
 	if not self:_is_armor_skin_valid(skin_id) then
 		Application:stack_dump_error("Attempting to unaquire invalid armor skin.", skin_id)
@@ -6228,12 +6260,12 @@ function BlackMarketManager:on_unaquired_armor_skin(skin_id)
 	end
 end
 
--- Lines 6037-6039
+-- Lines 6052-6054
 function BlackMarketManager:_is_player_style_valid(player_style)
 	return Global.blackmarket_manager.player_styles[player_style] and true or false
 end
 
--- Lines 6041-6048
+-- Lines 6056-6063
 function BlackMarketManager:_is_suit_variation_valid(player_style, material_variation)
 	if not self:_is_player_style_valid(player_style) then
 		return false
@@ -6244,17 +6276,17 @@ function BlackMarketManager:_is_suit_variation_valid(player_style, material_vari
 	return Global.blackmarket_manager.player_styles[player_style].material_variations[material_variation] and true or false
 end
 
--- Lines 6074-6076
+-- Lines 6089-6091
 function BlackMarketManager:get_default_player_style()
 	return self._defaults.player_style
 end
 
--- Lines 6078-6080
+-- Lines 6093-6095
 function BlackMarketManager:_get_default_suit_variation()
 	return "default"
 end
 
--- Lines 6082-6094
+-- Lines 6097-6109
 function BlackMarketManager:player_style_unlocked(player_style)
 	if not self:_is_player_style_valid(player_style) then
 		return false
@@ -6263,7 +6295,7 @@ function BlackMarketManager:player_style_unlocked(player_style)
 	return Global.blackmarket_manager.player_styles[player_style].unlocked and true or false
 end
 
--- Lines 6096-6113
+-- Lines 6111-6128
 function BlackMarketManager:suit_variation_unlocked(player_style, material_variation)
 	if not self:_is_suit_variation_valid(player_style, material_variation) then
 		return false
@@ -6278,7 +6310,7 @@ function BlackMarketManager:suit_variation_unlocked(player_style, material_varia
 	return Global.blackmarket_manager.player_styles[player_style].material_variations[material_variation].unlocked and true or false
 end
 
--- Lines 6115-6134
+-- Lines 6130-6149
 function BlackMarketManager:on_aquired_player_style(player_style)
 	if not self:_is_player_style_valid(player_style) then
 		return
@@ -6300,7 +6332,7 @@ function BlackMarketManager:on_aquired_player_style(player_style)
 	end
 end
 
--- Lines 6136-6148
+-- Lines 6151-6163
 function BlackMarketManager:on_unaquired_player_style(player_style)
 	if not self:_is_player_style_valid(player_style) then
 		return
@@ -6313,7 +6345,7 @@ function BlackMarketManager:on_unaquired_player_style(player_style)
 	end
 end
 
--- Lines 6150-6170
+-- Lines 6165-6185
 function BlackMarketManager:on_aquired_suit_variation(player_style, material_variation)
 	material_variation = material_variation or "default"
 
@@ -6336,7 +6368,7 @@ function BlackMarketManager:on_aquired_suit_variation(player_style, material_var
 	Global.blackmarket_manager.player_styles[player_style].material_variations[material_variation].unlocked = true
 end
 
--- Lines 6172-6189
+-- Lines 6187-6204
 function BlackMarketManager:on_unaquired_suit_variation(player_style, material_variation)
 	material_variation = material_variation or "default"
 
@@ -6355,7 +6387,7 @@ function BlackMarketManager:on_unaquired_suit_variation(player_style, material_v
 	end
 end
 
--- Lines 6191-6210
+-- Lines 6206-6225
 function BlackMarketManager:set_equipped_player_style(player_style, loading)
 	if self:player_style_unlocked(player_style) then
 		Global.blackmarket_manager.equipped_player_style = player_style
@@ -6378,22 +6410,22 @@ function BlackMarketManager:set_equipped_player_style(player_style, loading)
 	return false
 end
 
--- Lines 6212-6214
+-- Lines 6227-6229
 function BlackMarketManager:equipped_player_style()
 	return Global.blackmarket_manager.equipped_player_style or self:get_default_player_style()
 end
 
--- Lines 6216-6218
+-- Lines 6231-6233
 function BlackMarketManager:equipped_suit_variation()
 	return self:get_suit_variation(self:equipped_player_style())
 end
 
--- Lines 6220-6222
+-- Lines 6235-6237
 function BlackMarketManager:equipped_suit_string()
 	return tweak_data.blackmarket:create_suit_string(self:equipped_player_style(), self:equipped_suit_variation())
 end
 
--- Lines 6224-6244
+-- Lines 6239-6259
 function BlackMarketManager:set_suit_variation(player_style, material_variation, loading)
 	player_style = player_style or self:equipped_player_style()
 
@@ -6418,14 +6450,14 @@ function BlackMarketManager:set_suit_variation(player_style, material_variation,
 	return false
 end
 
--- Lines 6246-6249
+-- Lines 6261-6264
 function BlackMarketManager:get_suit_variation(player_style)
 	player_style = player_style or self:equipped_player_style()
 
 	return self:_is_player_style_valid(player_style) and Global.blackmarket_manager.player_styles[player_style].equipped_material_variation or "default"
 end
 
--- Lines 6251-6257
+-- Lines 6266-6272
 function BlackMarketManager:get_suit_variations()
 	local suit_variations = {}
 
@@ -6436,7 +6468,7 @@ function BlackMarketManager:get_suit_variations()
 	return suit_variations
 end
 
--- Lines 6259-6277
+-- Lines 6274-6292
 function BlackMarketManager:set_suit_variations(suit_variations, loading)
 	local equipped_player_style = self:equipped_player_style()
 	local equipped_material_variation, material_variation
@@ -6459,7 +6491,7 @@ function BlackMarketManager:set_suit_variations(suit_variations, loading)
 	end
 end
 
--- Lines 6279-6286
+-- Lines 6294-6301
 function BlackMarketManager:get_all_suit_variations(player_style)
 	player_style = player_style or self:equipped_player_style()
 
@@ -6470,7 +6502,7 @@ function BlackMarketManager:get_all_suit_variations(player_style)
 	return tweak_data.blackmarket:get_suit_variations_sorted(player_style)
 end
 
--- Lines 6288-6302
+-- Lines 6303-6317
 function BlackMarketManager:get_unlocked_player_styles(skip_default)
 	local unlocked_player_styles = {}
 
@@ -6483,7 +6515,7 @@ function BlackMarketManager:get_unlocked_player_styles(skip_default)
 	return unlocked_player_styles
 end
 
--- Lines 6304-6317
+-- Lines 6319-6332
 function BlackMarketManager:equip_previous_player_style()
 	local equipped_player_style = self:equipped_player_style()
 	local unlocked_player_styles = self:get_unlocked_player_styles(true)
@@ -6500,7 +6532,7 @@ function BlackMarketManager:equip_previous_player_style()
 	end
 end
 
--- Lines 6319-6332
+-- Lines 6334-6347
 function BlackMarketManager:equip_next_player_style()
 	local equipped_player_style = self:equipped_player_style()
 	local unlocked_player_styles = self:get_unlocked_player_styles(true)
@@ -6517,17 +6549,17 @@ function BlackMarketManager:equip_next_player_style()
 	end
 end
 
--- Lines 6345-6347
+-- Lines 6360-6362
 function BlackMarketManager:_is_glove_id_valid(glove_id)
 	return Global.blackmarket_manager.gloves[glove_id] and true or false
 end
 
--- Lines 6349-6351
+-- Lines 6364-6366
 function BlackMarketManager:get_default_glove_id()
 	return self._defaults.glove_id
 end
 
--- Lines 6353-6365
+-- Lines 6368-6380
 function BlackMarketManager:glove_id_unlocked(glove_id)
 	if not self:_is_glove_id_valid(glove_id) then
 		return false
@@ -6536,7 +6568,7 @@ function BlackMarketManager:glove_id_unlocked(glove_id)
 	return Global.blackmarket_manager.gloves[glove_id].unlocked and true or false
 end
 
--- Lines 6367-6380
+-- Lines 6382-6395
 function BlackMarketManager:on_aquired_glove_id(glove_id)
 	if not self:_is_glove_id_valid(glove_id) then
 		return
@@ -6552,7 +6584,7 @@ function BlackMarketManager:on_aquired_glove_id(glove_id)
 	self._global.gloves[glove_id].unlocked = true
 end
 
--- Lines 6382-6394
+-- Lines 6397-6409
 function BlackMarketManager:on_unaquired_glove_id(glove_id)
 	if not self:_is_glove_id_valid(glove_id) then
 		return
@@ -6565,7 +6597,7 @@ function BlackMarketManager:on_unaquired_glove_id(glove_id)
 	end
 end
 
--- Lines 6396-6415
+-- Lines 6411-6430
 function BlackMarketManager:set_equipped_glove_id(glove_id, loading)
 	if self:glove_id_unlocked(glove_id) then
 		Global.blackmarket_manager.equipped_glove_id = glove_id
@@ -6588,12 +6620,12 @@ function BlackMarketManager:set_equipped_glove_id(glove_id, loading)
 	return false
 end
 
--- Lines 6417-6419
+-- Lines 6432-6434
 function BlackMarketManager:equipped_glove_id()
 	return Global.blackmarket_manager.equipped_glove_id or self:get_default_glove_id()
 end
 
--- Lines 6421-6434
+-- Lines 6436-6449
 function BlackMarketManager:get_unlocked_gloves(skip_default)
 	local unlocked_gloves = {}
 
@@ -6606,7 +6638,7 @@ function BlackMarketManager:get_unlocked_gloves(skip_default)
 	return unlocked_gloves
 end
 
--- Lines 6436-6449
+-- Lines 6451-6464
 function BlackMarketManager:equip_previous_glove_id()
 	local equipped_glove_id = self:equipped_glove_id()
 	local unlocked_gloves = self:get_unlocked_gloves(true)
@@ -6623,7 +6655,7 @@ function BlackMarketManager:equip_previous_glove_id()
 	end
 end
 
--- Lines 6451-6464
+-- Lines 6466-6479
 function BlackMarketManager:equip_next_glove_id()
 	local equipped_glove_id = self:equipped_glove_id()
 	local unlocked_gloves = self:get_unlocked_gloves(true)
@@ -6640,7 +6672,7 @@ function BlackMarketManager:equip_next_glove_id()
 	end
 end
 
--- Lines 6479-6502
+-- Lines 6494-6517
 function BlackMarketManager:_verify_preferred_characters()
 	local used_characters = {}
 	local preferred_characters = {}
@@ -6668,7 +6700,7 @@ function BlackMarketManager:_verify_preferred_characters()
 	self._global._preferred_characters[1] = self._global._preferred_characters[1] or self._defaults.preferred_character
 end
 
--- Lines 6505-6529
+-- Lines 6520-6544
 function BlackMarketManager:_update_preferred_character(update_character)
 	self:_verify_preferred_characters()
 
@@ -6694,7 +6726,7 @@ function BlackMarketManager:_update_preferred_character(update_character)
 	end
 end
 
--- Lines 6531-6537
+-- Lines 6546-6552
 function BlackMarketManager:swap_preferred_character(first_index, second_index)
 	local temp = self._global._preferred_characters[first_index]
 
@@ -6704,7 +6736,7 @@ function BlackMarketManager:swap_preferred_character(first_index, second_index)
 	self:_update_preferred_character(first_index == 1 or second_index == 1)
 end
 
--- Lines 6539-6543
+-- Lines 6554-6558
 function BlackMarketManager:clear_preferred_characters()
 	local update_menu_scene = self._global._preferred_characters[1] == self._defaults.preferred_character
 
@@ -6713,7 +6745,7 @@ function BlackMarketManager:clear_preferred_characters()
 	self:_update_preferred_character(update_menu_scene)
 end
 
--- Lines 6545-6557
+-- Lines 6560-6572
 function BlackMarketManager:set_preferred_character(character, index)
 	local new_name = CriminalsManager.convert_old_to_new_character_workname(character)
 	local char_tweak = tweak_data.blackmarket.characters.locked[new_name] or tweak_data.blackmarket.characters[new_name]
@@ -6729,7 +6761,7 @@ function BlackMarketManager:set_preferred_character(character, index)
 	self:_update_preferred_character(index == 1)
 end
 
--- Lines 6559-6565
+-- Lines 6574-6580
 function BlackMarketManager:get_character_id_by_character_name(character_name)
 	local new_name = CriminalsManager.convert_old_to_new_character_workname(character_name)
 
@@ -6740,17 +6772,17 @@ function BlackMarketManager:get_character_id_by_character_name(character_name)
 	return character_name
 end
 
--- Lines 6567-6569
+-- Lines 6582-6584
 function BlackMarketManager:get_preferred_characters_list()
 	return clone(self._global._preferred_characters)
 end
 
--- Lines 6571-6573
+-- Lines 6586-6588
 function BlackMarketManager:num_preferred_characters()
 	return #self._global._preferred_characters
 end
 
--- Lines 6575-6584
+-- Lines 6590-6599
 function BlackMarketManager:get_preferred_character(index)
 	local forced_character = self:forced_character()
 
@@ -6761,7 +6793,7 @@ function BlackMarketManager:get_preferred_character(index)
 	return self._global._preferred_characters and self._global._preferred_characters[index or 1] or self._global._preferred_character or self._defaults.preferred_character
 end
 
--- Lines 6586-6599
+-- Lines 6601-6614
 function BlackMarketManager:get_preferred_character_string()
 	if not self._global._preferred_characters then
 		return self._global._preferred_character or self._defaults.preferred_character
@@ -6780,17 +6812,17 @@ function BlackMarketManager:get_preferred_character_string()
 	return s
 end
 
--- Lines 6601-6603
+-- Lines 6616-6618
 function BlackMarketManager:get_preferred_character_real_name(index)
 	return managers.localization:text("menu_" .. tostring(self:get_preferred_character(index) or self._defaults.preferred_character))
 end
 
--- Lines 6605-6607
+-- Lines 6620-6622
 function BlackMarketManager:get_category_default(category)
 	return self._defaults and self._defaults[category]
 end
 
--- Lines 6610-6633
+-- Lines 6625-6648
 function BlackMarketManager:set_part_texture_switch(category, slot, part_id, data_string)
 	local part_data = tweak_data.weapon.factory.parts[part_id]
 
@@ -6821,7 +6853,7 @@ function BlackMarketManager:set_part_texture_switch(category, slot, part_id, dat
 	end
 end
 
--- Lines 6635-6645
+-- Lines 6650-6660
 function BlackMarketManager:get_part_texture_switch_data(category, slot, part_id)
 	local crafted_category = self._global.crafted_items[category]
 	local crafted_item = crafted_category and crafted_category[slot]
@@ -6835,7 +6867,7 @@ function BlackMarketManager:get_part_texture_switch_data(category, slot, part_id
 	return color_index, type_index
 end
 
--- Lines 6647-6659
+-- Lines 6662-6674
 function BlackMarketManager:get_part_texture_switch(category, slot, part_id)
 	local crafted_category = self._global.crafted_items[category]
 	local crafted_item = crafted_category and crafted_category[slot]
@@ -6850,7 +6882,7 @@ function BlackMarketManager:get_part_texture_switch(category, slot, part_id)
 	return self:get_texture_switch_from_data(data_string, part_id)
 end
 
--- Lines 6661-6706
+-- Lines 6676-6721
 function BlackMarketManager:get_texture_switch_from_data(data_string, part_id)
 	local part_data = tweak_data.weapon.factory.parts[part_id]
 
@@ -6901,7 +6933,7 @@ function BlackMarketManager:get_texture_switch_from_data(data_string, part_id)
 	return texture
 end
 
--- Lines 6708-6715
+-- Lines 6723-6730
 function BlackMarketManager:get_weapon_texture_switches(category, slot, weapon)
 	weapon = weapon or self._global.crafted_items[category][slot]
 
@@ -6912,7 +6944,7 @@ function BlackMarketManager:get_weapon_texture_switches(category, slot, weapon)
 	return weapon.texture_switches
 end
 
--- Lines 6720-6746
+-- Lines 6735-6761
 function BlackMarketManager:set_part_custom_colors(category, slot, part_id, colors)
 	local part_data = tweak_data.weapon.factory.parts[part_id]
 
@@ -6945,7 +6977,7 @@ function BlackMarketManager:set_part_custom_colors(category, slot, part_id, colo
 	crafted_item.custom_colors[part_id] = data_string
 end
 
--- Lines 6748-6790
+-- Lines 6763-6805
 function BlackMarketManager:get_part_custom_colors(category, slot, part_id, require_existing)
 	if require_existing == nil then
 		require_existing = false
@@ -6987,7 +7019,7 @@ function BlackMarketManager:get_part_custom_colors(category, slot, part_id, requ
 	end
 end
 
--- Lines 6792-6801
+-- Lines 6807-6816
 function BlackMarketManager:get_custom_colors_from_string(data_string)
 	local color_strs = string.split(data_string, ";")
 	local colors = {}
@@ -7003,7 +7035,7 @@ function BlackMarketManager:get_custom_colors_from_string(data_string)
 	return colors
 end
 
--- Lines 6807-6813
+-- Lines 6822-6828
 function BlackMarketManager:aquire_default_masks()
 	if not self._global.crafted_items.masks then
 		print("[BlackMarketManager:aquire_default_masks] Crafted masks was NIL, making default...")
@@ -7011,7 +7043,7 @@ function BlackMarketManager:aquire_default_masks()
 	end
 end
 
--- Lines 6815-6825
+-- Lines 6830-6840
 function BlackMarketManager:can_modify_mask(slot)
 	local mask = managers.blackmarket:get_crafted_category("masks")[slot]
 
@@ -7022,7 +7054,7 @@ function BlackMarketManager:can_modify_mask(slot)
 	return true
 end
 
--- Lines 6828-6890
+-- Lines 6843-6905
 function BlackMarketManager:start_customize_mask(slot)
 	local mask = managers.blackmarket:get_crafted_category("masks")[slot]
 
@@ -7068,7 +7100,7 @@ function BlackMarketManager:start_customize_mask(slot)
 	self:view_mask(slot, offset)
 end
 
--- Lines 6892-6911
+-- Lines 6907-6926
 function BlackMarketManager:select_customize_mask(category, id, global_value)
 	if not self._customize_mask then
 		Application:error("BlackMarketManager:select_customize_mask( category ), self._customize_mask is nil", category, id, global_value)
@@ -7090,7 +7122,7 @@ function BlackMarketManager:select_customize_mask(category, id, global_value)
 	return true
 end
 
--- Lines 6913-6921
+-- Lines 6928-6936
 function BlackMarketManager:customize_mask_category_id(category)
 	if not self._customize_mask then
 		Application:error("BlackMarketManager:customize_mask_category_id( category ), self._customize_mask is nil", category)
@@ -7101,7 +7133,7 @@ function BlackMarketManager:customize_mask_category_id(category)
 	return self._customize_mask[category] and self._customize_mask[category].id or ""
 end
 
--- Lines 6923-6938
+-- Lines 6938-6953
 function BlackMarketManager:customize_mask_category_default(category, include_color)
 	local is_a_color_category = category == "color_a" or category == "color_b" or category == "color_c" or category == "mask_colors"
 
@@ -7114,7 +7146,7 @@ function BlackMarketManager:customize_mask_category_default(category, include_co
 	return default_blueprint[category]
 end
 
--- Lines 6940-7067
+-- Lines 6955-7082
 function BlackMarketManager:get_mask_default_blueprint(mask_id)
 	local mask_tweak_data = tweak_data.blackmarket.masks[mask_id]
 	local default_blueprint = {}
@@ -7152,7 +7184,7 @@ function BlackMarketManager:get_mask_default_blueprint(mask_id)
 	local mask_default_blueprint = mask_tweak_data.default_blueprint
 
 	if mask_default_blueprint then
-		-- Lines 6965-6974
+		-- Lines 6980-6989
 		local function get_global_value_func(data)
 			local global_value = data.infamous and "infamous" or data.global_value or data.dlc or data.dlcs and data.dlcs[1] or "normal"
 
@@ -7250,7 +7282,7 @@ function BlackMarketManager:get_mask_default_blueprint(mask_id)
 	return default_blueprint
 end
 
--- Lines 7069-7081
+-- Lines 7084-7096
 function BlackMarketManager:get_customize_mask_id()
 	if not self._customize_mask then
 		return
@@ -7265,14 +7297,14 @@ function BlackMarketManager:get_customize_mask_id()
 	end
 end
 
--- Lines 7083-7086
+-- Lines 7098-7101
 function BlackMarketManager:get_customize_mask_value()
 	local blueprint = self:get_customized_mask_blueprint()
 
 	return managers.money:get_mask_crafting_price_modified(self._customize_mask.mask_id, self._customize_mask.global_value, blueprint), managers.money:can_afford_mask_crafting(self._customize_mask.mask_id, self._customize_mask.global_value, blueprint)
 end
 
--- Lines 7088-7093
+-- Lines 7103-7108
 function BlackMarketManager:warn_abort_customize_mask(params)
 	if self._customize_mask then
 		managers.menu:show_confirm_blackmarket_abort(params)
@@ -7281,19 +7313,19 @@ function BlackMarketManager:warn_abort_customize_mask(params)
 	end
 end
 
--- Lines 7095-7097
+-- Lines 7110-7112
 function BlackMarketManager:currently_customizing_mask()
 	return self._customize_mask and true or false
 end
 
--- Lines 7099-7102
+-- Lines 7114-7117
 function BlackMarketManager:abort_customize_mask()
 	self._customize_mask = nil
 
 	managers.menu_scene:remove_item()
 end
 
--- Lines 7104-7206
+-- Lines 7119-7221
 function BlackMarketManager:get_info_from_mask_blueprint(blueprint, mask_id)
 	local got_material = blueprint.material
 	local got_pattern = blueprint.pattern
@@ -7382,7 +7414,7 @@ function BlackMarketManager:get_info_from_mask_blueprint(blueprint, mask_id)
 	return status
 end
 
--- Lines 7208-7216
+-- Lines 7223-7231
 function BlackMarketManager:get_customize_mask_blueprint()
 	return {
 		material = self._customize_mask.materials,
@@ -7393,17 +7425,17 @@ function BlackMarketManager:get_customize_mask_blueprint()
 	}
 end
 
--- Lines 7218-7220
+-- Lines 7233-7235
 function BlackMarketManager:info_customize_mask()
 	return self:get_info_from_mask_blueprint(self:get_customize_mask_blueprint(), self._customize_mask.mask_id)
 end
 
--- Lines 7222-7224
+-- Lines 7237-7239
 function BlackMarketManager:can_view_customized_mask()
 	return self:can_finish_customize_mask(false)
 end
 
--- Lines 7226-7269
+-- Lines 7241-7284
 function BlackMarketManager:can_view_mask_blueprint(blueprint)
 	if not blueprint then
 		return false
@@ -7435,7 +7467,7 @@ function BlackMarketManager:can_view_mask_blueprint(blueprint)
 	return true
 end
 
--- Lines 7271-7333
+-- Lines 7286-7348
 function BlackMarketManager:can_view_customized_mask_with_mod(category, id, global_value)
 	local blueprint = self._customize_mask
 
@@ -7490,7 +7522,7 @@ function BlackMarketManager:can_view_customized_mask_with_mod(category, id, glob
 	return true
 end
 
--- Lines 7335-7359
+-- Lines 7350-7374
 function BlackMarketManager:view_customized_mask_with_mod(category, id)
 	if not self._customize_mask then
 		return
@@ -7522,7 +7554,7 @@ function BlackMarketManager:view_customized_mask_with_mod(category, id)
 	self:view_mask_with_blueprint(slot, blueprint)
 end
 
--- Lines 7361-7391
+-- Lines 7376-7406
 function BlackMarketManager:get_customized_mask_blueprint()
 	local blueprint = {}
 
@@ -7573,7 +7605,7 @@ function BlackMarketManager:get_customized_mask_blueprint()
 	return blueprint
 end
 
--- Lines 7393-7402
+-- Lines 7408-7417
 function BlackMarketManager:view_customized_mask()
 	if not self._customize_mask then
 		return
@@ -7585,12 +7617,12 @@ function BlackMarketManager:view_customized_mask()
 	self:view_mask_with_blueprint(slot, blueprint)
 end
 
--- Lines 7404-7406
+-- Lines 7419-7421
 function BlackMarketManager:get_customize_mask_base_value()
 	return managers.money:get_mask_base_value_modified(self._customize_mask.mask_id, self._customize_mask.global_value)
 end
 
--- Lines 7408-7414
+-- Lines 7423-7429
 function BlackMarketManager:can_afford_customize_mask()
 	if not managers.money:can_afford_mask_crafting(self._customize_mask.mask_id, self._customize_mask.global_value, self:get_customized_mask_blueprint()) then
 		return false
@@ -7599,7 +7631,7 @@ function BlackMarketManager:can_afford_customize_mask()
 	return true
 end
 
--- Lines 7419-7436
+-- Lines 7434-7451
 function BlackMarketManager:get_item_owned_stock_string(inv_type, global_value, id)
 	if tweak_data.blackmarket[inv_type] and tweak_data.blackmarket[inv_type][id] and tweak_data.blackmarket[inv_type][id].unlimited then
 		return managers.localization:text("bm_menu_item_unlocked")
@@ -7628,7 +7660,7 @@ function BlackMarketManager:get_item_owned_stock_string(inv_type, global_value, 
 	return tostring(data)
 end
 
--- Lines 7440-7484
+-- Lines 7455-7499
 function BlackMarketManager:can_finish_customize_mask(check_money)
 	if not self._customize_mask then
 		return false
@@ -7660,7 +7692,7 @@ function BlackMarketManager:can_finish_customize_mask(check_money)
 	return true
 end
 
--- Lines 7486-7560
+-- Lines 7501-7575
 function BlackMarketManager:finish_customize_mask()
 	print("[BlackMarketManager:finish_customize_mask]", inspect(self._customize_mask))
 
@@ -7722,14 +7754,14 @@ function BlackMarketManager:finish_customize_mask()
 	managers.achievment:award("masked_villain")
 end
 
--- Lines 7562-7566
+-- Lines 7577-7581
 function BlackMarketManager:on_buy_mask_to_inventory(mask_id, global_value, slot, item_id)
 	self:on_buy_mask(mask_id, global_value, slot, item_id)
 	self:remove_item(global_value, "masks", mask_id)
 	self:alter_global_value_item(global_value, "masks", slot, mask_id, INV_TO_CRAFT)
 end
 
--- Lines 7568-7591
+-- Lines 7583-7606
 function BlackMarketManager:on_buy_mask(mask_id, global_value, slot, item_id)
 	local category = "masks"
 
@@ -7769,7 +7801,7 @@ function BlackMarketManager:on_buy_mask(mask_id, global_value, slot, item_id)
 	self:_verfify_equipped_category(category)
 end
 
--- Lines 7593-7603
+-- Lines 7608-7618
 function BlackMarketManager:get_default_mask_blueprint()
 	local blueprint = {}
 
@@ -7797,7 +7829,7 @@ function BlackMarketManager:get_default_mask_blueprint()
 	return blueprint
 end
 
--- Lines 7605-7619
+-- Lines 7620-7634
 function BlackMarketManager:on_sell_inventory_mask(mask_id, global_value)
 	local blueprint = {}
 
@@ -7828,7 +7860,7 @@ function BlackMarketManager:on_sell_inventory_mask(mask_id, global_value)
 	end
 end
 
--- Lines 7621-7673
+-- Lines 7636-7688
 function BlackMarketManager:on_sell_mask(slot, skip_verification)
 	local category = "masks"
 
@@ -7873,12 +7905,12 @@ function BlackMarketManager:on_sell_mask(slot, skip_verification)
 	end
 end
 
--- Lines 7675-7677
+-- Lines 7690-7692
 function BlackMarketManager:view_mask_with_mask_id(mask_id)
 	managers.menu_scene:spawn_mask(mask_id)
 end
 
--- Lines 7679-7695
+-- Lines 7694-7710
 function BlackMarketManager:view_mask(slot, offset)
 	local category = "masks"
 
@@ -7895,7 +7927,7 @@ function BlackMarketManager:view_mask(slot, offset)
 	managers.menu_scene:spawn_mask(mask_id, blueprint, offset)
 end
 
--- Lines 7697-7718
+-- Lines 7712-7733
 function BlackMarketManager:view_mask_with_blueprint(slot, blueprint)
 	local category = "masks"
 
@@ -7917,7 +7949,7 @@ function BlackMarketManager:view_mask_with_blueprint(slot, blueprint)
 	end
 end
 
--- Lines 7720-7735
+-- Lines 7735-7750
 function BlackMarketManager:set_mask_blueprint(slot, blueprint)
 	print("[BlackMarketManager:set_mask_blueprint]", slot, inspect(blueprint))
 
@@ -7938,7 +7970,7 @@ function BlackMarketManager:set_mask_blueprint(slot, blueprint)
 	self._global.crafted_items[category][slot].blueprint = blueprint
 end
 
--- Lines 7739-7748
+-- Lines 7754-7763
 function BlackMarketManager:get_real_character(character_name, peer_id)
 	local character
 
@@ -7951,7 +7983,7 @@ function BlackMarketManager:get_real_character(character_name, peer_id)
 	return CriminalsManager.convert_old_to_new_character_workname(character)
 end
 
--- Lines 7750-7776
+-- Lines 7765-7791
 function BlackMarketManager:get_real_mask_id(mask_id, peer_id, char)
 	if not tweak_data.blackmarket.masks[mask_id] then
 		Application:error("[BlackMarketManager:get_real_mask_id] Missing mask:" .. mask_id .. ". Using dallas mask!")
@@ -7984,12 +8016,12 @@ function BlackMarketManager:get_real_mask_id(mask_id, peer_id, char)
 	return tweak_data.blackmarket.masks[mask_id][character] or "dallas"
 end
 
--- Lines 7778-7780
+-- Lines 7793-7795
 function BlackMarketManager:mask_unit_name_by_mask_id(mask_id, peer_id, character)
 	return tweak_data.blackmarket.masks[self:get_real_mask_id(mask_id, peer_id, character)].unit
 end
 
--- Lines 7782-7802
+-- Lines 7797-7817
 function BlackMarketManager:character_sequence_by_character_id(character_id, peer_id)
 	if not peer_id then
 		return self:character_sequence_by_character_name(character_id)
@@ -8013,42 +8045,42 @@ function BlackMarketManager:character_sequence_by_character_id(character_id, pee
 	return self:character_sequence_by_character_name(character)
 end
 
--- Lines 7804-7807
+-- Lines 7819-7822
 function BlackMarketManager:character_sequence_by_character_name(character)
 	character = CriminalsManager.convert_old_to_new_character_workname(character)
 
 	return self:_character_tweak_data_by_name(character).sequence
 end
 
--- Lines 7809-7812
+-- Lines 7824-7827
 function BlackMarketManager:character_mask_on_sequence_by_character_name(character)
 	character = CriminalsManager.convert_old_to_new_character_workname(character)
 
 	return self:_character_tweak_data_by_name(character).mask_on_sequence
 end
 
--- Lines 7814-7817
+-- Lines 7829-7832
 function BlackMarketManager:character_mask_off_sequence_by_character_name(character)
 	character = CriminalsManager.convert_old_to_new_character_workname(character)
 
 	return self:_character_tweak_data_by_name(character).mask_off_sequence
 end
 
--- Lines 7819-7822
+-- Lines 7834-7837
 function BlackMarketManager:character_face_mask_on_sequence_by_character_name(character)
 	character = CriminalsManager.convert_old_to_new_character_workname(character)
 
 	return self:_character_tweak_data_by_name(character).face_mask_on_sequence
 end
 
--- Lines 7824-7827
+-- Lines 7839-7842
 function BlackMarketManager:character_face_mask_off_sequence_by_character_name(character)
 	character = CriminalsManager.convert_old_to_new_character_workname(character)
 
 	return self:_character_tweak_data_by_name(character).face_mask_off_sequence
 end
 
--- Lines 7830-7857
+-- Lines 7845-7872
 function BlackMarketManager:character_material_by_character_name(character)
 	character = CriminalsManager.convert_old_to_new_character_workname(character)
 
@@ -8084,7 +8116,7 @@ function BlackMarketManager:character_material_by_character_name(character)
 	return material_config
 end
 
--- Lines 7859-7872
+-- Lines 7874-7887
 function BlackMarketManager:test_character_material_by_character_name(character)
 	local times = {}
 
@@ -8101,7 +8133,7 @@ function BlackMarketManager:test_character_material_by_character_name(character)
 	end
 end
 
--- Lines 7875-7881
+-- Lines 7890-7896
 function BlackMarketManager:_character_tweak_data_by_name(character_name)
 	if tweak_data.blackmarket.characters.locked[character_name] then
 		return tweak_data.blackmarket.characters.locked[character_name]
@@ -8110,7 +8142,7 @@ function BlackMarketManager:_character_tweak_data_by_name(character_name)
 	return tweak_data.blackmarket.characters[character_name]
 end
 
--- Lines 7883-7899
+-- Lines 7898-7914
 function BlackMarketManager:weapon_cosmetics_type_check(weapon_id, weapon_skin_id)
 	local weapon_skin = tweak_data.blackmarket.weapon_skins[weapon_skin_id]
 	local found_weapon = false
@@ -8130,7 +8162,7 @@ function BlackMarketManager:weapon_cosmetics_type_check(weapon_id, weapon_skin_i
 	return found_weapon
 end
 
--- Lines 7901-7913
+-- Lines 7916-7928
 function BlackMarketManager:get_weapon_id_by_cosmetic_id(cosmetics_id)
 	local weapon_skin = tweak_data.blackmarket.weapon_skins[cosmetics_id]
 
@@ -8141,7 +8173,7 @@ function BlackMarketManager:get_weapon_id_by_cosmetic_id(cosmetics_id)
 	return nil
 end
 
--- Lines 7915-7929
+-- Lines 7930-7944
 function BlackMarketManager:get_weapon_cosmetics(category, slot)
 	if not self._global.crafted_items then
 		return
@@ -8158,7 +8190,7 @@ function BlackMarketManager:get_weapon_cosmetics(category, slot)
 	return self._global.crafted_items[category][slot].cosmetics
 end
 
--- Lines 7932-7943
+-- Lines 7947-7958
 function BlackMarketManager:get_weapon_skins(weapon_id)
 	local skins_tweak = tweak_data.blackmarket.weapon_skins
 	local skins = {}
@@ -8172,7 +8204,7 @@ function BlackMarketManager:get_weapon_skins(weapon_id)
 	return skins
 end
 
--- Lines 7945-7995
+-- Lines 7960-8010
 function BlackMarketManager:on_remove_weapon_cosmetics(category, slot, skip_update)
 	print("[BlackMarketManager:on_remove_weapon_cosmetics]")
 
@@ -8217,7 +8249,7 @@ function BlackMarketManager:on_remove_weapon_cosmetics(category, slot, skip_upda
 	end
 end
 
--- Lines 7997-8035
+-- Lines 8012-8050
 function BlackMarketManager:on_equip_weapon_cosmetics(category, slot, instance_id)
 	local item_data
 
@@ -8251,7 +8283,7 @@ function BlackMarketManager:on_equip_weapon_cosmetics(category, slot, instance_i
 	end
 end
 
--- Lines 8037-8047
+-- Lines 8052-8062
 function BlackMarketManager:on_equip_weapon_color(category, slot, cosmetics, update_weapon_unit)
 	cosmetics.instance_id = cosmetics.instance_id or cosmetics.id
 
@@ -8264,7 +8296,7 @@ function BlackMarketManager:on_equip_weapon_color(category, slot, cosmetics, upd
 	return self:_set_weapon_cosmetics(category, slot, cosmetics, update_weapon_unit)
 end
 
--- Lines 8049-8158
+-- Lines 8064-8173
 function BlackMarketManager:_set_weapon_cosmetics(category, slot, cosmetics, update_weapon_unit)
 	local crafted = self._global.crafted_items[category] and self._global.crafted_items[category][slot]
 
@@ -8349,7 +8381,7 @@ function BlackMarketManager:_set_weapon_cosmetics(category, slot, cosmetics, upd
 	MenuCallbackHandler:_update_outfit_information()
 end
 
--- Lines 8191-8204
+-- Lines 8206-8219
 function BlackMarketManager:get_cosmetics_instances_by_weapon_id(weapon_id)
 	local cosmetic_tweak = tweak_data.blackmarket.weapon_skins
 	local items = {}
@@ -8363,7 +8395,7 @@ function BlackMarketManager:get_cosmetics_instances_by_weapon_id(weapon_id)
 	return items
 end
 
--- Lines 8206-8225
+-- Lines 8221-8240
 function BlackMarketManager:get_weapons_with_cosmetics_instance()
 	local cosmetics_on_weapons = {}
 	local cosmetic_tweak, instance_id
@@ -8390,7 +8422,7 @@ function BlackMarketManager:get_weapons_with_cosmetics_instance()
 	return cosmetics_on_weapons
 end
 
--- Lines 8227-8240
+-- Lines 8242-8255
 function BlackMarketManager:get_cosmetics_by_weapon_id(weapon_id)
 	local cosmetic_tweak = tweak_data.blackmarket.weapon_skins
 
@@ -8407,12 +8439,12 @@ function BlackMarketManager:get_cosmetics_by_weapon_id(weapon_id)
 	return cosmetics
 end
 
--- Lines 8243-8245
+-- Lines 8258-8260
 function BlackMarketManager:has_new_tradable_items()
 	return #self._global.new_tradable_items > 0
 end
 
--- Lines 8247-8258
+-- Lines 8262-8273
 function BlackMarketManager:fetch_new_tradable_items()
 	local data = self._global.new_tradable_items
 
@@ -8427,12 +8459,12 @@ function BlackMarketManager:fetch_new_tradable_items()
 	return data
 end
 
--- Lines 8260-8262
+-- Lines 8275-8277
 function BlackMarketManager:get_inventory_tradable()
 	return self._global.inventory_tradable
 end
 
--- Lines 8264-8281
+-- Lines 8279-8296
 function BlackMarketManager:get_inventory_tradable_by_parameters(...)
 	local parameters = {
 		...
@@ -8459,7 +8491,7 @@ function BlackMarketManager:get_inventory_tradable_by_parameters(...)
 	return items
 end
 
--- Lines 8283-8291
+-- Lines 8298-8306
 function BlackMarketManager:get_inventory_tradable_by_category()
 	local items = {}
 
@@ -8472,7 +8504,7 @@ function BlackMarketManager:get_inventory_tradable_by_category()
 	return items
 end
 
--- Lines 8293-8304
+-- Lines 8308-8319
 function BlackMarketManager:get_inventory_tradable_by_type()
 	local items = {}
 
@@ -8488,7 +8520,7 @@ function BlackMarketManager:get_inventory_tradable_by_type()
 	return items
 end
 
--- Lines 8306-8312
+-- Lines 8321-8327
 function BlackMarketManager:tradable_instance_id(category, entry)
 	for instance_id, data in pairs(self._global.inventory_tradable) do
 		if data.category == category and data.entry == entry then
@@ -8497,7 +8529,7 @@ function BlackMarketManager:tradable_instance_id(category, entry)
 	end
 end
 
--- Lines 8314-8322
+-- Lines 8329-8337
 function BlackMarketManager:have_inventory_tradable_item(category, entry)
 	for instance_id, data in pairs(self._global.inventory_tradable) do
 		if data.category == category and data.entry == entry then
@@ -8508,7 +8540,7 @@ function BlackMarketManager:have_inventory_tradable_item(category, entry)
 	return false
 end
 
--- Lines 8339-8348
+-- Lines 8354-8363
 function BlackMarketManager:get_inventory_tradable_item_amount(category, entry)
 	local amount = 0
 
@@ -8521,7 +8553,7 @@ function BlackMarketManager:get_inventory_tradable_item_amount(category, entry)
 	return amount
 end
 
--- Lines 8351-8385
+-- Lines 8366-8400
 function BlackMarketManager:tradable_add_item(instance_id, category, entry, quality, bonus, amount)
 	if self._global.inventory_tradable[instance_id] then
 		local item = self._global.inventory_tradable[instance_id]
@@ -8544,12 +8576,12 @@ function BlackMarketManager:tradable_add_item(instance_id, category, entry, qual
 	end
 end
 
--- Lines 8410-8412
+-- Lines 8425-8427
 function BlackMarketManager:tradable_remove_item(instance_id)
 	self._global.inventory_tradable[instance_id] = nil
 end
 
--- Lines 8414-8423
+-- Lines 8429-8438
 function BlackMarketManager:tradable_receive_item_by_instance_id(instance_id)
 	local item = self._global.inventory_tradable[instance_id]
 
@@ -8562,7 +8594,7 @@ function BlackMarketManager:tradable_receive_item_by_instance_id(instance_id)
 	end
 end
 
--- Lines 8425-8433
+-- Lines 8440-8448
 function BlackMarketManager:tradable_receive_item(category, entry)
 	for instance_id, data in pairs(self._global.inventory_tradable) do
 		if data.category == category and data.entry == entry then
@@ -8571,7 +8603,7 @@ function BlackMarketManager:tradable_receive_item(category, entry)
 	end
 end
 
--- Lines 8435-8441
+-- Lines 8450-8456
 function BlackMarketManager:tradable_amount(category, entry)
 	if not self._global.inventory_tradable[category] or not self._global.inventory_tradable[category][entry] then
 		return 0
@@ -8580,7 +8612,7 @@ function BlackMarketManager:tradable_amount(category, entry)
 	return table.size(self._global.inventory_tradable[category][entry])
 end
 
--- Lines 8443-8463
+-- Lines 8458-8478
 function BlackMarketManager:tradable_outfit()
 	local outfit = {}
 	local primary = self:equipped_primary()
@@ -8606,7 +8638,7 @@ function BlackMarketManager:tradable_outfit()
 	return outfit
 end
 
--- Lines 8465-8480
+-- Lines 8480-8495
 function BlackMarketManager:tradable_exchange(items_new, items_removed)
 	self._global.new_tradable_items = self._global.new_tradable_items or {}
 
@@ -8627,7 +8659,7 @@ function BlackMarketManager:tradable_exchange(items_new, items_removed)
 	table.list_union(self._global.new_tradable_items)
 end
 
--- Lines 8482-8566
+-- Lines 8497-8581
 function BlackMarketManager:tradable_update(tradable_list, remove_missing)
 	print("[BlackMarketManager:tradable_update]", "list", tradable_list and #tradable_list or 0, remove_missing)
 
@@ -8704,7 +8736,7 @@ function BlackMarketManager:tradable_update(tradable_list, remove_missing)
 	end
 end
 
--- Lines 8568-8595
+-- Lines 8583-8610
 function BlackMarketManager:_remove_unowned_armor_skin(loading)
 	local remove_armor = true
 	local skin_id = tweak_data.economy:get_real_armor_skin_id(self:equipped_armor_skin())
@@ -8731,12 +8763,12 @@ function BlackMarketManager:_remove_unowned_armor_skin(loading)
 	return false
 end
 
--- Lines 8599-8636
+-- Lines 8614-8651
 function BlackMarketManager:tradable_verify(category, entry, quality, bonus, tradable_list)
 	return true
 end
 
--- Lines 8638-8655
+-- Lines 8653-8670
 function BlackMarketManager:tradable_achievement(category, entry)
 	if IS_STEAM then
 		local tweak_item = tweak_data.economy[category][entry]
@@ -8751,7 +8783,7 @@ function BlackMarketManager:tradable_achievement(category, entry)
 	end
 end
 
--- Lines 8657-8675
+-- Lines 8672-8690
 function BlackMarketManager:tradable_dlcs()
 	for category, category_data in pairs(tweak_data.economy) do
 		for entry, item_data in pairs(category_data) do
@@ -8766,7 +8798,7 @@ function BlackMarketManager:tradable_dlcs()
 	end
 end
 
--- Lines 8677-8694
+-- Lines 8692-8709
 function BlackMarketManager:_clbk_tradable_dlcs(error, tradable_list)
 	print("[BlackMarketManager:_clbk_tradable_reward]" .. tostring(error), tradable_list)
 
@@ -8787,7 +8819,7 @@ function BlackMarketManager:_clbk_tradable_dlcs(error, tradable_list)
 	end
 end
 
--- Lines 8698-8721
+-- Lines 8713-8736
 function BlackMarketManager:_on_reset_unlock_aquired_weapons()
 	local weapons = Global.blackmarket_manager.weapons
 
@@ -8814,7 +8846,7 @@ function BlackMarketManager:_on_reset_unlock_aquired_weapons()
 	end
 end
 
--- Lines 8723-8773
+-- Lines 8738-8788
 function BlackMarketManager:reset()
 	self._global.inventory = {}
 	self._global.inventory_tradable = {}
@@ -8862,7 +8894,7 @@ function BlackMarketManager:reset()
 	end
 end
 
--- Lines 8775-8798
+-- Lines 8790-8813
 function BlackMarketManager:reset_equipped()
 	self._global.new_drops = {}
 	self._global.new_item_type_unlocked = {}
@@ -8886,7 +8918,7 @@ function BlackMarketManager:reset_equipped()
 	end
 end
 
--- Lines 8800-8868
+-- Lines 8815-8883
 function BlackMarketManager:save(data)
 	local save_data = deep_clone(self._global)
 
@@ -8913,7 +8945,7 @@ function BlackMarketManager:save(data)
 	data.blackmarket = save_data
 end
 
--- Lines 8920-9200
+-- Lines 8935-9215
 function BlackMarketManager:load(data)
 	if data.blackmarket then
 		local default_global = self._global or {}
@@ -9220,7 +9252,7 @@ function BlackMarketManager:load(data)
 	end
 end
 
--- Lines 9202-9226
+-- Lines 9217-9241
 function BlackMarketManager:_on_load_update_crafted_items()
 	local crafted = self._global.crafted_items
 
@@ -9239,7 +9271,7 @@ function BlackMarketManager:_on_load_update_crafted_items()
 	end
 end
 
--- Lines 9228-9304
+-- Lines 9243-9319
 function BlackMarketManager:refill_track_global_values()
 	Application:debug("[BlackMarketManager:refill_track_global_values] Refilling Global.blackmarket_manager.global_value_items")
 
@@ -9262,7 +9294,7 @@ function BlackMarketManager:refill_track_global_values()
 	}
 	local global_values, global_value
 
-	-- Lines 9248-9255
+	-- Lines 9263-9270
 	local function add_crafted_item_func(global_value, category, slot, id)
 		local global_value_item = new_global_value_items[global_value]
 
@@ -9273,7 +9305,7 @@ function BlackMarketManager:refill_track_global_values()
 		end
 	end
 
-	-- Lines 9257-9263
+	-- Lines 9272-9278
 	local function add_inventory_item_func(global_value, category, id, num)
 		local global_value_item = new_global_value_items[global_value]
 
@@ -9330,7 +9362,7 @@ function BlackMarketManager:refill_track_global_values()
 	Global.blackmarket_manager.global_value_items = new_global_value_items
 end
 
--- Lines 9306-9373
+-- Lines 9321-9388
 function BlackMarketManager:_load_done()
 	Application:debug("BlackMarketManager:_load_done()")
 	self:_verfify_equipped()
@@ -9389,14 +9421,14 @@ function BlackMarketManager:_load_done()
 	end
 end
 
--- Lines 9376-9379
+-- Lines 9391-9394
 function BlackMarketManager:is_weapon_skin_tam(skin_id)
 	local skin_tweak = tweak_data.blackmarket.weapon_skins[skin_id]
 
 	return skin_tweak.global_value == "tam" and not skin_tweak.is_a_color_skin and string.match(skin_id, "tam")
 end
 
--- Lines 9381-9398
+-- Lines 9396-9413
 function BlackMarketManager:_convert_tam_to_weapon_color()
 	local weapon_types = {
 		"primaries",
@@ -9418,7 +9450,7 @@ function BlackMarketManager:_convert_tam_to_weapon_color()
 	end
 end
 
--- Lines 9401-9417
+-- Lines 9416-9432
 function BlackMarketManager:verify_dlc_items()
 	self:_cleanup_blackmarket()
 
@@ -9438,7 +9470,7 @@ function BlackMarketManager:verify_dlc_items()
 	managers.dlc:give_missing_package()
 end
 
--- Lines 9625-10366
+-- Lines 9640-10417
 function BlackMarketManager:_cleanup_blackmarket()
 	print("[BlackMarketManager:_cleanup_blackmarket] STARTING BLACKMARKET CLEANUP")
 	print("----------------------------------------------------------------------")
@@ -9453,7 +9485,7 @@ function BlackMarketManager:_cleanup_blackmarket()
 		end
 	end
 
-	-- Lines 9640-9650
+	-- Lines 9655-9665
 	local function chk_global_value_func(global_value, data, real_global_value)
 		return tweak_data.lootdrop.global_values[global_value or "normal"] and true or false
 	end
@@ -9461,95 +9493,105 @@ function BlackMarketManager:_cleanup_blackmarket()
 	local cleanup_mask = false
 	local crafted_masks = crafted_items.masks
 
-	for slot, mask in pairs(crafted_masks) do
-		local mask_data = tweak_data.blackmarket.masks[mask.mask_id]
+	for slot, item in pairs(crafted_masks) do
+		local was_invalid = item.invalid_unusable
 
-		cleanup_mask = false
-		cleanup_mask = not mask_data or mask_data.inaccessible or not chk_global_value_func(mask.global_value, mask, mask_data.infamous and "infamous" or mask_data.dlc or mask_data.global_value)
+		item.invalid_unusable = nil
 
-		local blueprint = mask.blueprint or {}
+		if was_invalid then
+			Application:warn("[BlackMarketManager:_cleanup_blackmarket] is checking on a previously invalid mask", slot, item.mask_id)
+		end
 
-		if not cleanup_mask then
-			if not blueprint.color_c then
-				print("[BlackMarketManager:LICConverter] Mask was missing a color_c, adding...")
+		local mask_data = tweak_data.blackmarket.masks[item.mask_id]
 
-				blueprint.color_c = {
-					global_value = "normal",
-					id = "strip_paint"
-				}
+		if not mask_data then
+			self:on_invalid_lock_craft("masks", slot, "bad_mask_id")
+
+			cleanup_mask = true
+
+			if not was_invalid and item.invalid_unusable then
+				self._new_invalid_unusable_crafted_item = true
+			end
+		else
+			cleanup_mask = false
+			cleanup_mask = not mask_data or mask_data.inaccessible or not chk_global_value_func(item.global_value, item, mask_data.infamous and "infamous" or mask_data.dlc or mask_data.global_value)
+
+			local blueprint = item.blueprint or {}
+
+			if not cleanup_mask then
+				if not blueprint.color_c then
+					print("[BlackMarketManager:LICConverter] Mask was missing a color_c, adding...")
+
+					blueprint.color_c = {
+						global_value = "normal",
+						id = "strip_paint"
+					}
+				end
+
+				for part_type, data in pairs(blueprint) do
+					local converted_category = MASK_COLOR_CONVERT_MAP[part_type] or part_type
+					local part_data = tweak_data.blackmarket[converted_category] and tweak_data.blackmarket[converted_category][data.id]
+
+					if converted_category == "materials" and (part_type == "color_a" or part_type == "color_b") and not part_data then
+						print("[BlackMarketManager:LICConverter] Has convert color?", data.id, tweak_data.blackmarket.mask_colors[data.id] and tweak_data.blackmarket.mask_colors[data.id].convert_to_material)
+
+						local convert_to_material = tweak_data.blackmarket.mask_colors[data.id] and tweak_data.blackmarket.mask_colors[data.id].convert_to_material or nil
+
+						part_data = convert_to_material and tweak_data.blackmarket.materials[convert_to_material]
+
+						print("[BlackMarketManager:LICConverter] Converting material to ", convert_to_material, data.id, inspect(part_data or {}))
+
+						if part_data then
+							data.id = convert_to_material
+							data.global_value = part_data.infamous and "infamous" or part_data.global_value or "normal"
+						end
+					end
+
+					if not part_data then
+						self:on_invalid_lock_craft("masks", slot, "bad_" .. converted_category .. "_id")
+
+						cleanup_mask = true
+					end
+
+					if not was_invalid and item.invalid_unusable then
+						self._new_invalid_unusable_crafted_item = true
+					end
+
+					cleanup_mask = not part_data
+					cleanup_mask = cleanup_mask or not chk_global_value_func(data.global_value, data, part_data.infamous and "infamous" or part_data.dlc or part_data.global_value)
+				end
 			end
 
-			for part_type, data in pairs(blueprint) do
-				local converted_category = MASK_COLOR_CONVERT_MAP[part_type] or part_type
-				local part_data = tweak_data.blackmarket[converted_category] and tweak_data.blackmarket[converted_category][data.id]
-
-				if converted_category == "materials" and (part_type == "color_a" or part_type == "color_b") and not part_data then
-					print("[BlackMarketManager:LICConverter] Has convert color?", data.id, tweak_data.blackmarket.mask_colors[data.id] and tweak_data.blackmarket.mask_colors[data.id].convert_to_material)
-
-					local convert_to_material = tweak_data.blackmarket.mask_colors[data.id] and tweak_data.blackmarket.mask_colors[data.id].convert_to_material or "plastic"
-
-					part_data = convert_to_material and tweak_data.blackmarket.materials[convert_to_material]
-
-					print("[BlackMarketManager:LICConverter] Converting material to ", convert_to_material, data.id, inspect(part_data or {}))
-
-					if part_data then
-						data.id = convert_to_material
-						data.global_value = part_data.infamous and "infamous" or part_data.global_value or "normal"
-					end
-				end
-
-				cleanup_mask = not part_data
-				cleanup_mask = cleanup_mask or not chk_global_value_func(data.global_value, data, part_data.infamous and "infamous" or part_data.dlc or part_data.global_value)
-
-				if cleanup_mask then
-					print("[BlackMarketManager:LICConverter] Mask added to cleanup due to", converted_category, part_type, "-", data.id)
-
-					break
-				end
+			if cleanup_mask then
+				-- Nothing
 			end
 		end
 
-		if cleanup_mask then
-			print("[BlackMarketManager:_cleanup_blackmarket] Mask wants cleanup", slot)
+		if cleanup_mask and slot ~= 1 then
+			item.equipped = false
 
-			if slot == 1 then
-				self._global.crafted_items.masks[slot] = false
+			Application:warn("[BlackMarketManager:BMK] Unequipping mask thats due for cleanup!", slot, inspect(item))
 
-				self:on_buy_mask(self._defaults.mask, "normal", 1, nil)
-			else
-				Application:error("BlackMarketManager:_cleanup_blackmarket() Mask or component of mask invalid, Selling the mask!", "mask_id", mask.mask_id, "global_value", mask.global_value, "blueprint", inspect(blueprint))
-				self:on_sell_mask(slot, true)
-			end
+			local preferred_character_mask = crafted_masks[1]
+
+			preferred_character_mask.equipped = true
+			preferred_character_mask.modded = false
 		end
 	end
 
-	local invalid_weapons = {}
-	local invalid_parts = {}
 	local invalid_cosmetics = {}
 
-	-- Lines 9768-9783
-	local function invalid_add_weapon_remove_parts_func(slot, item, part_id)
-		table.insert(invalid_weapons, slot)
-		Application:error("BlackMarketManager:_cleanup_blackmarket() Part non-existent, weapon invalid", "weapon_id", item.weapon_id, "slot", slot)
-
-		for i = #invalid_parts, 1, -1 do
-			if invalid_parts[i] and invalid_parts[i].slot == slot then
-				Application:error("removing part from invalid_parts", "part_id", part_id)
-				table.remove(invalid_parts, i)
-			end
-		end
-	end
-
-	-- Lines 9803-9818
-	local function charm_cleanup_quick_fix(blueprint)
-		local charm_prefix = "wpn_fps_upg_charm_"
-		local tweak_data_weapon_factory_parts = tweak_data.weapon.factory.parts
+	-- Lines 9839-9851
+	local function cleanup_doubles(blueprint)
+		local previous_part_ids = {}
 
 		for idx, part_id in dpairs(blueprint) do
-			if charm_prefix == string.sub(part_id, 1, #charm_prefix) and not tweak_data_weapon_factory_parts[part_id] then
-				Application:error("BlackMarketManager:_cleanup_blackmarket() Weapon charm '" .. part_id .. "' does not exist! Quickly removing it from the weapon blueprint before cleanup begins.")
+			if previous_part_ids[part_id] then
+				print("[BlackMarketManager:_cleanup_blackmarket] Removed double of", part_id)
 				table.remove(blueprint, idx)
 			end
+
+			previous_part_ids[part_id] = true
 		end
 	end
 
@@ -9566,11 +9608,17 @@ function BlackMarketManager:_cleanup_blackmarket()
 	}) do
 		local crafted_category = self._global.crafted_items[category]
 
-		invalid_weapons = {}
-		invalid_parts = {}
 		invalid_cosmetics = {}
 
 		for slot, item in pairs(crafted_category) do
+			local was_invalid = item.invalid_unusable
+
+			item.invalid_unusable = nil
+
+			if was_invalid then
+				Application:warn("[BlackMarketManager:_cleanup_blackmarket] is checking on a previously invalid weapon", slot, item.weapon_id)
+			end
+
 			local factory_id = item.factory_id
 			local weapon_id = item.weapon_id
 			local blueprint = item.blueprint
@@ -9580,7 +9628,7 @@ function BlackMarketManager:_cleanup_blackmarket()
 			local index_table = {}
 			local default_blueprint = managers.weapon_factory:get_default_blueprint_by_factory_id(factory_id)
 
-			charm_cleanup_quick_fix(blueprint)
+			cleanup_doubles(blueprint)
 
 			if missing_from_default[factory_id] then
 				for _, part in ipairs(missing_from_default[factory_id]) do
@@ -9599,7 +9647,24 @@ function BlackMarketManager:_cleanup_blackmarket()
 
 			if weapon_invalid then
 				Application:warn("[BlackMarketManager:_cleanup_blackmarket] weapon in slot was invalid for some reason", slot, bad_weapon_id and "bad_weapon_id", bad_weapon_factory_id and "bad_weapon_factory_id", bad_weapon_factory_mismatch and "bad_weapon_factory_mismatch", bad_global_value and "bad_global_value")
-				table.insert(invalid_weapons, slot)
+
+				if bad_weapon_id then
+					self:on_invalid_lock_craft(category, slot, "bad_weapon_id")
+				else
+					if bad_global_value then
+						self:on_invalid_lock_craft(category, slot, "bad_global_value")
+					end
+
+					if bad_weapon_factory_id then
+						self:on_invalid_lock_craft(category, slot, "bad_weapon_factory_id")
+					elseif bad_weapon_factory_mismatch then
+						self:on_invalid_lock_craft(category, slot, "bad_weapon_factory_mismatch")
+					end
+				end
+
+				if not was_invalid and item.invalid_unusable then
+					self._new_invalid_unusable_crafted_item = true
+				end
 			else
 				item.global_values = item.global_values or {}
 
@@ -9612,7 +9677,8 @@ function BlackMarketManager:_cleanup_blackmarket()
 						Application:error("BlackMarketManager:_cleanup_blackmarket() Weapon part no longer in uses parts or bad global value", "part_id", part_id, "weapon_id", item.weapon_id, "part_global_value", item.global_values[part_id])
 
 						if table.contains(default_blueprint, part_id) then
-							invalid_add_weapon_remove_parts_func(slot, item, part_id)
+							print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "remove part?")
+							self:on_invalid_lock_craft(category, slot, "bad_part_id")
 
 							break
 						else
@@ -9630,25 +9696,15 @@ function BlackMarketManager:_cleanup_blackmarket()
 								end
 
 								if default_mod then
-									table.insert(invalid_parts, {
-										global_value = "normal",
-										reason = "not for weapon (default)",
-										refund = false,
-										slot = slot,
-										default_mod = default_mod,
-										part_id = part_id
-									})
+									print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "not for weapon (default)")
+									self:on_invalid_lock_craft(category, slot, "bad_part_id")
 								else
-									table.insert(invalid_parts, {
-										reason = "not for weapon",
-										refund = true,
-										slot = slot,
-										global_value = item.global_values[part_id] or "normal",
-										part_id = part_id
-									})
+									print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "not for weapon (added)")
+									self:on_invalid_lock_craft(category, slot, "bad_part_id")
 								end
 							else
-								invalid_add_weapon_remove_parts_func(slot, item, part_id)
+								print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "didnt exist?")
+								self:on_invalid_lock_craft(category, slot, "bad_part_id")
 
 								break
 							end
@@ -9674,22 +9730,11 @@ function BlackMarketManager:_cleanup_blackmarket()
 
 					if remove_part then
 						if default_mod then
-							table.insert(invalid_parts, {
-								global_value = "normal",
-								reason = "duplicate part (default)",
-								refund = false,
-								slot = slot,
-								default_mod = default_mod,
-								part_id = part_id
-							})
+							print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "duplicate part (default)")
+							self:on_invalid_lock_craft(category, slot, "duped_part_id")
 						else
-							table.insert(invalid_parts, {
-								reason = "duplicate part",
-								refund = true,
-								slot = slot,
-								global_value = item.global_values[part_id] or "normal",
-								part_id = part_id
-							})
+							print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "duplicate part (added)")
+							self:on_invalid_lock_craft(category, slot, "duped_part_id")
 						end
 					end
 				end
@@ -9703,6 +9748,10 @@ function BlackMarketManager:_cleanup_blackmarket()
 				else
 					item.customize_locked = nil
 					item.locked_name = nil
+				end
+
+				if not was_invalid and item.invalid_unusable then
+					self._new_invalid_unusable_crafted_item = true
 				end
 			end
 
@@ -9746,43 +9795,20 @@ function BlackMarketManager:_cleanup_blackmarket()
 			Application:error("BlackMarketManager:_cleanup_blackmarket() Removing invalid Weapon skin", "slot", slot, "inspect", inspect(crafted_category[slot]))
 			self:on_remove_weapon_cosmetics(category, slot, true)
 		end
-
-		for _, slot in ipairs(invalid_weapons) do
-			Application:error("BlackMarketManager:_cleanup_blackmarket() Removing invalid Weapon", "slot", slot, "inspect", inspect(crafted_category[slot]))
-			self:on_sell_weapon(category, slot, true)
-		end
-
-		for _, data in ipairs(invalid_parts) do
-			if crafted_category[data.slot] then
-				Application:error("BlackMarketManager:_cleanup_blackmarket() Removing invalid Weapon part", data.reason, "slot", data.slot, "part_id", data.part_id, "default_mod", data.default_mod, "inspect", inspect(crafted_category[data.slot]), inspect(data))
-
-				if data.default_mod then
-					self:buy_and_modify_weapon(category, data.slot, data.global_value, data.default_mod, true, true, true)
-				else
-					self:remove_weapon_part(category, data.slot, data.global_value, data.part_id, true)
-				end
-
-				if data.refund ~= false then
-					managers.money:refund_weapon_part(crafted_category[data.slot].weapon_id, data.part_id, data.global_value)
-				end
-			else
-				Application:error("BlackMarketManager:_cleanup_blackmarket() No crafted item in slot", "category", category, "slot", data.slot)
-			end
-		end
 	end
 
 	local bm_tweak_data = tweak_data.blackmarket
 	local invalid_items = {}
 	local changed_items = {}
 
-	-- Lines 10173-10177
+	-- Lines 10224-10228
 	local function add_invalid_global_value_func(global_value)
 		invalid_items[global_value] = true
 
 		Application:error("BlackMarketManager:_cleanup_blackmarket() Invalid inventory global_value detected", "global_value", global_value)
 	end
 
-	-- Lines 10179-10184
+	-- Lines 10230-10235
 	local function add_invalid_category_func(global_value, category)
 		invalid_items[global_value] = invalid_items[global_value] or {}
 		invalid_items[global_value][category] = true
@@ -9790,7 +9816,7 @@ function BlackMarketManager:_cleanup_blackmarket()
 		Application:error("BlackMarketManager:_cleanup_blackmarket() Invalid inventory category detected", "global_value", global_value, "category", category)
 	end
 
-	-- Lines 10186-10192
+	-- Lines 10237-10243
 	local function add_invalid_item_func(global_value, category, item)
 		invalid_items[global_value] = invalid_items[global_value] or {}
 		invalid_items[global_value][category] = invalid_items[global_value][category] or {}
@@ -9799,7 +9825,7 @@ function BlackMarketManager:_cleanup_blackmarket()
 		Application:error("BlackMarketManager:_cleanup_blackmarket() Invalid inventory item detected", "global_value", global_value, "category", category, "item", item)
 	end
 
-	-- Lines 10194-10215
+	-- Lines 10245-10266
 	local function convert_color_to_material_item_func(global_value, category, item, num_owned, material_id)
 		print("[BlackMarketManager:LICConverter] Trying...", global_value, category, item, num_owned, material_id)
 
@@ -9946,12 +9972,72 @@ function BlackMarketManager:_cleanup_blackmarket()
 	print("[BlackMarketManager:_cleanup_blackmarket] BLACKMARKET CLEANUP DONE")
 end
 
--- Lines 10442-10443
+-- Lines 10420-10443
+function BlackMarketManager:get_invalid_unusable_parts(category, slot)
+	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
+		Application:error("[BlackMarketManager:get_invalid_unusable_parts] Nothing to mark in this space. cat/slot:", category, slot)
+
+		return {}
+	end
+
+	local parts = {}
+	local crafted = self._global.crafted_items[category][slot]
+
+	if crafted.blueprint then
+		for i, part_id in ipairs(crafted.blueprint) do
+			if not tweak_data.weapon.factory.parts[part_id] then
+				table.insert(parts, part_id)
+			end
+		end
+	end
+
+	return parts
+end
+
+-- Lines 10445-10490
+function BlackMarketManager:get_invalid_unusable_mask_blueprint_parts(slot, reason)
+	local category = "masks"
+
+	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
+		Application:error("[BlackMarketManager:get_invalid_unusable_mask_blueprint_parts] Nothing to mark in this space. cat/slot:", category, slot)
+
+		return {}
+	end
+
+	local parts = {}
+	local crafted = self._global.crafted_items[category][slot]
+
+	if crafted.modded and crafted.blueprint then
+		if reason == "bad_textures_id" then
+			if crafted.blueprint.pattern.id and not tweak_data.blackmarket.materials[crafted.blueprint.pattern.id] then
+				table.insert(parts, crafted.blueprint.pattern.id)
+			end
+		elseif reason == "bad_materials_id" then
+			if crafted.blueprint.material and not tweak_data.blackmarket.materials[crafted.blueprint.material.id] then
+				table.insert(parts, crafted.blueprint.material.id)
+			end
+
+			for _, key in ipairs({
+				"color_a",
+				"color_b",
+				"color_c"
+			}) do
+				if crafted.blueprint[key] and not tweak_data.blackmarket.materials[crafted.blueprint[key].id] then
+					table.insert(parts, crafted.blueprint[key].id)
+				end
+			end
+		end
+	end
+
+	return parts
+end
+
+-- Lines 10493-10494
 function BlackMarketManager:test_clean()
 	return
 end
 
--- Lines 10445-10669
+-- Lines 10496-10720
 function BlackMarketManager:_verify_dlc_items()
 	Application:debug("-----------------------BlackMarketManager:_verify_dlc_items-----------------------")
 
@@ -10198,7 +10284,7 @@ function BlackMarketManager:_verify_dlc_items()
 	end
 end
 
--- Lines 10671-10684
+-- Lines 10722-10735
 function BlackMarketManager:_verfify_equipped()
 	self:_verfify_equipped_category("secondaries")
 	self:_verfify_equipped_category("primaries")
@@ -10212,7 +10298,7 @@ function BlackMarketManager:_verfify_equipped()
 	self:_verify_equipped_gloves()
 end
 
--- Lines 10686-10697
+-- Lines 10737-10748
 function BlackMarketManager:_verfify_equipped_player_style()
 	local equipped_player_style = self:equipped_player_style()
 
@@ -10229,7 +10315,7 @@ function BlackMarketManager:_verfify_equipped_player_style()
 	end
 end
 
--- Lines 10699-10704
+-- Lines 10750-10755
 function BlackMarketManager:_verify_equipped_gloves()
 	local equipped_glove_id = self:equipped_glove_id()
 
@@ -10238,7 +10324,7 @@ function BlackMarketManager:_verify_equipped_gloves()
 	end
 end
 
--- Lines 10707-10716
+-- Lines 10758-10767
 function BlackMarketManager:verify_preferred_henchmen()
 	if not self._global._preferred_henchmen then
 		return
@@ -10251,7 +10337,7 @@ function BlackMarketManager:verify_preferred_henchmen()
 	end
 end
 
--- Lines 10718-10741
+-- Lines 10769-10792
 function BlackMarketManager:verfify_crew_loadout()
 	if not self._global._selected_henchmen then
 		return
@@ -10282,7 +10368,7 @@ function BlackMarketManager:verfify_crew_loadout()
 	end
 end
 
--- Lines 10744-10772
+-- Lines 10795-10823
 function BlackMarketManager:verfify_recived_crew_loadout(loadout, mark_host_as_cheater)
 	local weapon_id = loadout.primary and managers.weapon_factory:get_weapon_id_by_factory_id(loadout.primary)
 	local weapon_passed = self:is_weapon_allowed_for_crew(weapon_id)
@@ -10311,7 +10397,7 @@ function BlackMarketManager:verfify_recived_crew_loadout(loadout, mark_host_as_c
 	return passed
 end
 
--- Lines 10774-10779
+-- Lines 10825-10830
 function BlackMarketManager:verify_has_crew_skill(name)
 	if not name then
 		return true
@@ -10320,7 +10406,7 @@ function BlackMarketManager:verify_has_crew_skill(name)
 	return self:verify_is_crew_skill(name) and self:is_crew_item_unlocked(name)
 end
 
--- Lines 10781-10786
+-- Lines 10832-10837
 function BlackMarketManager:verify_has_crew_ability(name)
 	if not name then
 		return true
@@ -10329,7 +10415,7 @@ function BlackMarketManager:verify_has_crew_ability(name)
 	return self:verify_is_crew_ability(name) and self:is_crew_item_unlocked(name)
 end
 
--- Lines 10788-10793
+-- Lines 10839-10844
 function BlackMarketManager:verify_is_crew_skill(name)
 	if not name then
 		return true
@@ -10338,7 +10424,7 @@ function BlackMarketManager:verify_is_crew_skill(name)
 	return not not tweak_data.upgrades.crew_skill_definitions[name]
 end
 
--- Lines 10795-10800
+-- Lines 10846-10851
 function BlackMarketManager:verify_is_crew_ability(name)
 	if not name then
 		return true
@@ -10347,7 +10433,7 @@ function BlackMarketManager:verify_is_crew_ability(name)
 	return not not tweak_data.upgrades.crew_ability_definitions[name]
 end
 
--- Lines 10802-10811
+-- Lines 10853-10862
 function BlackMarketManager:_verify_crew_mask(npc_mask_id, slot)
 	if not npc_mask_id or not slot then
 		return
@@ -10360,7 +10446,7 @@ function BlackMarketManager:_verify_crew_mask(npc_mask_id, slot)
 	return mask_id == npc_mask_id and unlocked
 end
 
--- Lines 10813-10823
+-- Lines 10864-10874
 function BlackMarketManager:_verify_crew_weapon(category, npc_factory_id, slot)
 	if not npc_factory_id or not slot then
 		return
@@ -10373,27 +10459,27 @@ function BlackMarketManager:_verify_crew_weapon(category, npc_factory_id, slot)
 	return npc_name == npc_factory_id and managers.blackmarket:is_weapon_allowed_for_crew(found.weapon_id) and unlocked
 end
 
--- Lines 10825-10827
+-- Lines 10876-10878
 function BlackMarketManager:verify_is_crew_suit(player_style, material_variation)
 	return self:_is_suit_variation_valid(player_style or self:get_default_player_style(), material_variation or "default")
 end
 
--- Lines 10829-10831
+-- Lines 10880-10882
 function BlackMarketManager:_verify_crew_suit(player_style, material_variation)
 	return self:player_style_unlocked(player_style) and self:suit_variation_unlocked(player_style, material_variation)
 end
 
--- Lines 10833-10835
+-- Lines 10884-10886
 function BlackMarketManager:verify_is_crew_gloves(glove_id)
 	return self:_is_glove_id_valid(glove_id or self:get_default_player_style())
 end
 
--- Lines 10837-10839
+-- Lines 10888-10890
 function BlackMarketManager:_verify_crew_gloves(glove_id)
 	return self:glove_id_unlocked(glove_id)
 end
 
--- Lines 10841-10847
+-- Lines 10892-10898
 function BlackMarketManager:is_weapon_allowed_for_crew(weapon_id)
 	if weapon_id == nil then
 		return true
@@ -10412,12 +10498,12 @@ local ALLOWED_CREW_WEAPON_CATEGORIES = {
 	snp = true
 }
 
--- Lines 10858-10860
+-- Lines 10909-10911
 function BlackMarketManager:is_weapon_category_allowed_for_crew(weapon_category)
 	return not not ALLOWED_CREW_WEAPON_CATEGORIES[weapon_category]
 end
 
--- Lines 10863-11001
+-- Lines 10914-11052
 function BlackMarketManager:_verfify_equipped_category(category)
 	if category == "armors" then
 		local armor_id = self._defaults.armor
@@ -10505,13 +10591,6 @@ function BlackMarketManager:_verfify_equipped_category(category)
 	local cur_equip_data
 
 	for slot, craft in pairs(self._global.crafted_items[category]) do
-		if not weap_verify_f(weap_factory_manager, craft.weapon_id, craft.factory_id) then
-			print("[BlackMarketManager:_verfify_equipped_category] deleting invalid entry in slot ", slot, " category ", category, " entry data ", inspect(craft))
-			on_sell_weap_f(self, category, slot, not craft.equipped)
-		end
-	end
-
-	for slot, craft in pairs(self._global.crafted_items[category]) do
 		if craft.equipped then
 			if self:weapon_unlocked_by_crafted(category, slot) then
 				return
@@ -10553,7 +10632,7 @@ function BlackMarketManager:_verfify_equipped_category(category)
 	managers.money:on_buy_weapon_platform(weapon_id, true)
 end
 
--- Lines 11005-11013
+-- Lines 11056-11064
 function BlackMarketManager:_convert_add_to_mul(value)
 	if value > 1 then
 		return 1 / value
@@ -10564,7 +10643,7 @@ function BlackMarketManager:_convert_add_to_mul(value)
 	end
 end
 
--- Lines 11015-11026
+-- Lines 11066-11077
 function BlackMarketManager:fire_rate_multiplier(name, categories, silencer, detection_risk, current_state, blueprint)
 	local multiplier = 1
 
@@ -10578,7 +10657,7 @@ function BlackMarketManager:fire_rate_multiplier(name, categories, silencer, det
 	return self:_convert_add_to_mul(multiplier)
 end
 
--- Lines 11028-11044
+-- Lines 11079-11095
 function BlackMarketManager:damage_addend(name, categories, silencer, detection_risk, current_state, blueprint)
 	local value = 0
 
@@ -10597,7 +10676,7 @@ function BlackMarketManager:damage_addend(name, categories, silencer, detection_
 	return value
 end
 
--- Lines 11046-11087
+-- Lines 11097-11138
 function BlackMarketManager:damage_multiplier(name, categories, silencer, detection_risk, current_state, blueprint)
 	local multiplier = 1
 
@@ -10642,7 +10721,7 @@ function BlackMarketManager:damage_multiplier(name, categories, silencer, detect
 	return self:_convert_add_to_mul(multiplier)
 end
 
--- Lines 11089-11096
+-- Lines 11140-11147
 function BlackMarketManager:threat_multiplier(name, categories, silencer)
 	local multiplier = 1
 
@@ -10653,7 +10732,7 @@ function BlackMarketManager:threat_multiplier(name, categories, silencer)
 	return self:_convert_add_to_mul(multiplier)
 end
 
--- Lines 11098-11139
+-- Lines 11149-11190
 function BlackMarketManager:accuracy_addend(name, categories, spread_index, silencer, current_state, fire_mode, blueprint, is_moving, is_single_shot)
 	local addend = 0
 
@@ -10699,7 +10778,7 @@ function BlackMarketManager:accuracy_addend(name, categories, spread_index, sile
 	return addend
 end
 
--- Lines 11141-11169
+-- Lines 11192-11220
 function BlackMarketManager:accuracy_index_addend(name, categories, silencer, current_state, fire_mode, blueprint)
 	local index = 0
 
@@ -10730,7 +10809,7 @@ function BlackMarketManager:accuracy_index_addend(name, categories, silencer, cu
 	return index
 end
 
--- Lines 11171-11185
+-- Lines 11222-11236
 function BlackMarketManager:accuracy_multiplier(name, categories, silencer, current_state, spread_moving, fire_mode, blueprint, is_single_shot)
 	local multiplier = 1
 
@@ -10749,7 +10828,7 @@ function BlackMarketManager:accuracy_multiplier(name, categories, silencer, curr
 	return self:_convert_add_to_mul(multiplier)
 end
 
--- Lines 11187-11244
+-- Lines 11238-11295
 function BlackMarketManager:recoil_addend(name, categories, recoil_index, silencer, blueprint, current_state, is_single_shot)
 	local addend = 0
 
@@ -10814,7 +10893,7 @@ function BlackMarketManager:recoil_addend(name, categories, recoil_index, silenc
 	return addend
 end
 
--- Lines 11246-11288
+-- Lines 11297-11339
 function BlackMarketManager:recoil_multiplier(name, categories, silencer, blueprint, is_moving)
 	local multiplier = 1
 
@@ -10864,7 +10943,7 @@ function BlackMarketManager:recoil_multiplier(name, categories, silencer, bluepr
 	return self:_convert_add_to_mul(multiplier)
 end
 
--- Lines 11293-11314
+-- Lines 11344-11365
 function BlackMarketManager:forced_character()
 	if managers.network and managers.network:session() then
 		local level_data = tweak_data.levels[managers.job:current_level_id()]
@@ -10881,7 +10960,7 @@ function BlackMarketManager:forced_character()
 	end
 end
 
--- Lines 11316-11355
+-- Lines 11369-11408
 function BlackMarketManager:forced_weapon(category)
 	local lvl_id = managers.job:current_level_id()
 	local level_data = tweak_data.levels[lvl_id]
@@ -10925,45 +11004,45 @@ function BlackMarketManager:forced_weapon(category)
 	return data
 end
 
--- Lines 11357-11359
+-- Lines 11410-11412
 function BlackMarketManager:forced_primary()
 	return self:forced_weapon("primary")
 end
 
--- Lines 11361-11363
+-- Lines 11414-11416
 function BlackMarketManager:forced_secondary()
 	return self:forced_weapon("secondary")
 end
 
--- Lines 11365-11368
+-- Lines 11418-11421
 function BlackMarketManager:forced_armor()
 	local level_data = tweak_data.levels[managers.job:current_level_id()]
 
 	return level_data and level_data.force_equipment and level_data.force_equipment.armor
 end
 
--- Lines 11370-11373
+-- Lines 11423-11426
 function BlackMarketManager:forced_deployable()
 	local level_data = tweak_data.levels[managers.job:current_level_id()]
 
 	return level_data and level_data.force_equipment and level_data.force_equipment.deployable
 end
 
--- Lines 11375-11378
+-- Lines 11428-11431
 function BlackMarketManager:forced_throwable()
 	local level_data = tweak_data.levels[managers.job:current_level_id()]
 
 	return level_data and level_data.force_equipment and level_data.force_equipment.throwable
 end
 
--- Lines 11380-11383
+-- Lines 11433-11436
 function BlackMarketManager:forced_body_bags()
 	local level_data = tweak_data.levels[managers.job:current_level_id()]
 
 	return level_data and level_data.force_equipment and level_data.force_equipment.body_bags
 end
 
--- Lines 11390-11445
+-- Lines 11443-11498
 function BlackMarketManager:check_frog_1()
 	if not managers.statistics or not managers.statistics:started_session_from_beginning() then
 		return false
@@ -11021,7 +11100,7 @@ function BlackMarketManager:check_frog_1()
 	return false
 end
 
--- Lines 11448-11456
+-- Lines 11501-11509
 function BlackMarketManager:is_single_shot(blueprint, category)
 	if category == "snp" then
 		return true
@@ -11036,7 +11115,7 @@ function BlackMarketManager:is_single_shot(blueprint, category)
 	return false
 end
 
--- Lines 11458-11478
+-- Lines 11511-11531
 function BlackMarketManager:player_owns_silenced_weapon()
 	local factory_parts = tweak_data.weapon.factory.parts
 	local categories = {
@@ -11059,7 +11138,7 @@ function BlackMarketManager:player_owns_silenced_weapon()
 	return false
 end
 
--- Lines 11482-11548
+-- Lines 11535-11600
 function BlackMarketManager:equip_weapon_in_game(category, slot, force_equip, done_cb)
 	if managers.job:current_real_job_id() ~= "chill" then
 		Application:error("[BlackMarketManager:equip_weapon_in_game] feature not available outside safehouse")
@@ -11082,7 +11161,7 @@ function BlackMarketManager:equip_weapon_in_game(category, slot, force_equip, do
 	local primary = category == "primaries"
 	local first_time = true
 
-	-- Lines 11514-11529
+	-- Lines 11567-11582
 	local function clbk()
 		if first_time then
 			managers.blackmarket:equip_weapon(category, slot)
@@ -11127,9 +11206,9 @@ function BlackMarketManager:equip_weapon_in_game(category, slot, force_equip, do
 	end
 end
 
--- Lines 11582-11687
+-- Lines 11634-11739
 function BlackMarketManager:get_reload_time(weapon_id)
-	-- Lines 11583-11586
+	-- Lines 11635-11638
 	local function failure(err)
 		Application:error("[BlackMarketManager:get_reload_time] " .. tostring(err) .. "\nReturning 1 to avoid crashing.")
 
@@ -11231,7 +11310,7 @@ function BlackMarketManager:get_reload_time(weapon_id)
 	return failure("no reload time found!")
 end
 
--- Lines 11690-11771
+-- Lines 11742-11823
 function BlackMarketManager:get_reload_animation_time(weapon_id)
 	if not weapon_id then
 		Application:error("[BlackMarketManager:get_reload_animation_time] no weapon id given!\nReturning 1 to avoid crashing.")
@@ -11263,7 +11342,7 @@ function BlackMarketManager:get_reload_animation_time(weapon_id)
 
 	local anim_set = AnimationManager:animation_set(Idstring("anims/fps/fps"))
 
-	-- Lines 11723-11744
+	-- Lines 11775-11796
 	local function get_time(id, overrides)
 		overrides = overrides or {}
 
@@ -11323,7 +11402,7 @@ function BlackMarketManager:get_reload_animation_time(weapon_id)
 	return 1
 end
 
--- Lines 11774-11786
+-- Lines 11826-11838
 function BlackMarketManager:craft_temporary(category, weapon_id, slot)
 	if category ~= "primaries" and category ~= "secondaries" then
 		return
@@ -11343,7 +11422,7 @@ function BlackMarketManager:craft_temporary(category, weapon_id, slot)
 	}
 end
 
--- Lines 11788-11799
+-- Lines 11840-11851
 function BlackMarketManager:clear_temporary()
 	local categories = {
 		"primaries",
@@ -11361,7 +11440,7 @@ function BlackMarketManager:clear_temporary()
 	end
 end
 
--- Lines 11801-11815
+-- Lines 11853-11867
 function BlackMarketManager:get_preview_blueprint(category, slot)
 	if not self._preview_blueprint or self._preview_blueprint.category ~= category or self._preview_blueprint.slot ~= slot then
 		if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
@@ -11381,7 +11460,7 @@ function BlackMarketManager:get_preview_blueprint(category, slot)
 	return self._preview_blueprint.blueprint
 end
 
--- Lines 11817-11823
+-- Lines 11869-11875
 function BlackMarketManager:is_previewing_mod(mod_id)
 	if not self._preview_blueprint or not self._preview_blueprint.blueprint then
 		return false
@@ -11390,7 +11469,7 @@ function BlackMarketManager:is_previewing_mod(mod_id)
 	return table.contains(self._preview_blueprint.blueprint, mod_id)
 end
 
--- Lines 11825-11848
+-- Lines 11877-11900
 function BlackMarketManager:is_previewing_any_mod()
 	if not self._preview_blueprint or not self._preview_blueprint.blueprint then
 		return false
@@ -11413,7 +11492,7 @@ function BlackMarketManager:is_previewing_any_mod()
 	return not equal or #self._preview_blueprint.blueprint ~= #self._global.crafted_items[self._preview_blueprint.category][self._preview_blueprint.slot].blueprint or self._preview_blueprint.cosmetics
 end
 
--- Lines 11850-11859
+-- Lines 11902-11911
 function BlackMarketManager:preview_mod_forbidden(category, slot, part_id)
 	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
 		Application:error("[BlackMarketManager:can_preview_mod] Weapon doesn't exist", category, slot)
@@ -11427,19 +11506,19 @@ function BlackMarketManager:preview_mod_forbidden(category, slot, part_id)
 	return managers.weapon_factory:can_add_part(craft_data.factory_id, part_id, blueprint)
 end
 
--- Lines 11861-11863
+-- Lines 11913-11915
 function BlackMarketManager:clear_preview_blueprint()
 	self._preview_blueprint = {}
 end
 
--- Lines 11865-11869
+-- Lines 11917-11921
 function BlackMarketManager:set_preview_cosmetics(category, slot, cosmetics)
 	self:get_preview_blueprint(category, slot)
 
 	self._preview_blueprint.cosmetics = cosmetics
 end
 
--- Lines 11871-11875
+-- Lines 11923-11927
 function BlackMarketManager:get_preview_cosmetics(category, slot)
 	self:get_preview_blueprint(category, slot)
 
@@ -11448,12 +11527,12 @@ function BlackMarketManager:get_preview_cosmetics(category, slot)
 	return self._preview_blueprint.cosmetics
 end
 
--- Lines 11880-11882
+-- Lines 11932-11934
 function BlackMarketManager:has_unlocked_arbiter()
 	return managers.tango:has_unlocked_arbiter()
 end
 
--- Lines 11887-11899
+-- Lines 11939-11951
 function BlackMarketManager:get_type_by_id(id)
 	for key, data in pairs(self._global) do
 		if type(data) == "table" and data[id] then
@@ -11468,54 +11547,54 @@ function BlackMarketManager:get_type_by_id(id)
 	end
 end
 
--- Lines 11903-11911
+-- Lines 11955-11963
 function BlackMarketManager:has_unlocked_breech()
 	return managers.generic_side_jobs:has_completed_and_claimed_rewards("aru_1"), "bm_menu_locked_breech"
 end
 
--- Lines 11913-11921
+-- Lines 11965-11973
 function BlackMarketManager:has_unlocked_ching()
 	return managers.generic_side_jobs:has_completed_and_claimed_rewards("aru_3"), "bm_menu_locked_ching"
 end
 
--- Lines 11923-11931
+-- Lines 11975-11983
 function BlackMarketManager:has_unlocked_erma()
 	return managers.generic_side_jobs:has_completed_and_claimed_rewards("aru_2"), "bm_menu_locked_erma"
 end
 
--- Lines 11933-11936
+-- Lines 11985-11988
 function BlackMarketManager:has_unlocked_push()
 	return true
 end
 
--- Lines 11938-11941
+-- Lines 11990-11993
 function BlackMarketManager:has_unlocked_grip()
 	return true
 end
 
--- Lines 11945-11951
+-- Lines 11997-12003
 function BlackMarketManager:has_unlocked_shock()
 	return managers.achievment:get_info("sah_11").awarded, "bm_menu_locked_shock"
 end
 
--- Lines 11955-11957
+-- Lines 12007-12009
 function BlackMarketManager:has_unlocked_money()
 	return managers.upgrades:aquired("money"), "bm_wpn_money_event_ended", "guis/textures/pd2/lock_achievement"
 end
 
--- Lines 11961-11968
+-- Lines 12013-12020
 function BlackMarketManager:has_unlocked_victor()
 	local is_unlocked = managers.event_jobs:has_completed_and_claimed_rewards("cg22_1")
 
 	return is_unlocked, "bm_menu_locked_cg22_1", "guis/textures/pd2/lock_achievement"
 end
 
--- Lines 11972-11974
+-- Lines 12024-12026
 function BlackMarketManager:has_unlocked_bessy()
 	return managers.upgrades:aquired("bessy"), "bm_wpn_money_event_ended", "guis/textures/pd2/lock_achievement"
 end
 
--- Lines 11976-11978
+-- Lines 12028-12030
 function BlackMarketManager:has_unlocked_piggy_hammer()
 	return managers.upgrades:aquired("piggy_hammer"), "bm_wpn_money_event_ended", "guis/textures/pd2/lock_achievement"
 end

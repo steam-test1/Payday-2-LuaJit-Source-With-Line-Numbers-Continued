@@ -1996,21 +1996,21 @@ function CopActionAct:save(save_data)
 	end
 end
 
--- Lines 2226-2237
+-- Lines 2227-2238
 function CopActionAct:need_upd()
-	local need_upd = self._waiting_full_blend or self._expired or self._action_desc.clamp_to_graph and not self._ext_anim.can_freeze or self._look_trans or self._ik_type and self._attention and self._attention.unit
+	local need_upd = self._waiting_full_blend or self._action_desc.clamp_to_graph and not self._ext_anim.can_freeze or self._look_trans or self._ik_type and self._attention and self._attention.unit
 
 	return need_upd and true or false
 end
 
--- Lines 2241-2244
+-- Lines 2242-2245
 function CopActionAct:chk_block(action_type, t)
 	local unblock_t = self._blocks[action_type]
 
 	return unblock_t and (unblock_t == -1 or t < unblock_t)
 end
 
--- Lines 2248-2257
+-- Lines 2249-2258
 function CopActionAct:_create_blocks_table(block_desc)
 	local blocks = self._blocks or {}
 
@@ -2025,7 +2025,7 @@ function CopActionAct:_create_blocks_table(block_desc)
 	self._blocks = blocks
 end
 
--- Lines 2261-2274
+-- Lines 2262-2275
 function CopActionAct:_get_act_index(anim_name)
 	local cat_offset = 0
 
@@ -2046,7 +2046,7 @@ function CopActionAct:_get_act_index(anim_name)
 	return 1
 end
 
--- Lines 2278-2287
+-- Lines 2279-2288
 function CopActionAct:_get_act_name_from_index(index)
 	for _, category_name in ipairs(self._ACT_CATEGORY_INDEX) do
 		local category = self._act_redirects[category_name]
@@ -2067,7 +2067,7 @@ CopActionAct._to_exit_redirects = table.list_to_set({
 	"idle"
 })
 
--- Lines 2304-2399
+-- Lines 2305-2400
 function CopActionAct:_play_anim()
 	local is_upper_body = self._body_part == 3
 
@@ -2154,7 +2154,7 @@ function CopActionAct:_play_anim()
 	return true
 end
 
--- Lines 2403-2425
+-- Lines 2404-2426
 function CopActionAct:_sync_anim_play()
 	if Network:is_server() then
 		local action_index = self:_get_act_index(self._action_desc.variant)
@@ -2183,12 +2183,12 @@ function CopActionAct:_sync_anim_play()
 	end
 end
 
--- Lines 2429-2431
+-- Lines 2430-2432
 function CopActionAct:_set_updator(func_name)
 	self.update = func_name and self[func_name] or nil
 end
 
--- Lines 2435-2442
+-- Lines 2436-2443
 function CopActionAct:anim_act_clbk(trigger)
 	if trigger == "fire_blank" then
 		local weapon_unit = self._unit:inventory():equipped_unit()

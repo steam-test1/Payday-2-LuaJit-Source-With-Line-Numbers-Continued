@@ -67,7 +67,7 @@ function ModWorkshopModDetailsGui.make_fine_text(text, keep_w, keep_h)
 	return text
 end
 
--- Lines 71-119
+-- Lines 71-116
 function ModWorkshopModDetailsGui:set_mod(mod, fixed_h)
 	self:set_visible(not not mod)
 
@@ -97,16 +97,10 @@ function ModWorkshopModDetailsGui:set_mod(mod, fixed_h)
 			self:set_thumbnail(texture)
 		end
 	end)
-
-	if mod.name then
-		self._name:set_text(mod.name:upper())
-	end
-
-	if mod.user_name then
-		self._owner:set_text(loc:to_upper_text("menu_mws_uploaded_by", {
-			USER = mod.user_name
-		}))
-	end
+	self._name:set_text(mod.name and mod.name:upper() or "")
+	self._owner:set_text(mod.user_name and loc:to_upper_text("menu_mws_uploaded_by", {
+		USER = mod.user_name
+	}) or "")
 
 	if mod.short_desc then
 		self._short_desc:set_text(mod.short_desc:upper())
@@ -121,7 +115,7 @@ function ModWorkshopModDetailsGui:set_mod(mod, fixed_h)
 	self:update_box_gui(fixed_h)
 end
 
--- Lines 121-135
+-- Lines 118-132
 function ModWorkshopModDetailsGui:update_box_gui(fixed_h)
 	local remake_box_gui = fixed_h ~= self._fixed_h
 

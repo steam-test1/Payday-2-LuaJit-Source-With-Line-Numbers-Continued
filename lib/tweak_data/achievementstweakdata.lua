@@ -54,7 +54,7 @@ end
 
 AchievementsTweakData = AchievementsTweakData or class()
 
--- Lines 73-3350
+-- Lines 73-3354
 function AchievementsTweakData:init(tweak_data)
 	local normal_and_above = {
 		"normal",
@@ -1086,6 +1086,15 @@ function AchievementsTweakData:init(tweak_data)
 			},
 			enemies = {
 				"auctioneer_boss"
+			}
+		},
+		xm26_personal_1 = {
+			award = "xm26_personal_1",
+			variant = "graze",
+			weapon_type = "snp",
+			weapons = {
+				"perry",
+				"model70"
 			}
 		}
 	}
@@ -5153,44 +5162,68 @@ function AchievementsTweakData:init(tweak_data)
 		},
 		fex_1 = {
 			award = "fex_1",
-			job = "fex",
-			difficulty = normal_and_above
+			difficulty = normal_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_2 = {
 			award = "fex_2",
-			job = "fex",
-			difficulty = hard_and_above
+			difficulty = hard_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_3 = {
 			award = "fex_3",
-			job = "fex",
-			difficulty = veryhard_and_above
+			difficulty = veryhard_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_4 = {
 			award = "fex_4",
-			job = "fex",
-			difficulty = overkill_and_above
+			difficulty = overkill_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_5 = {
 			award = "fex_5",
-			job = "fex",
-			difficulty = easywish_and_above
+			difficulty = easywish_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_6 = {
 			award = "fex_6",
-			job = "fex",
-			difficulty = deathwish_and_above
+			difficulty = deathwish_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_7 = {
 			award = "fex_7",
-			job = "fex",
-			difficulty = sm_wish_and_above
+			difficulty = sm_wish_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_8 = {
 			award = "fex_8",
-			job = "fex",
 			one_down = true,
-			difficulty = sm_wish_and_above
+			difficulty = sm_wish_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		chas_1 = {
 			award = "chas_1",
@@ -5597,7 +5630,8 @@ function AchievementsTweakData:init(tweak_data)
 			stealth = true,
 			difficulty = easywish_and_above,
 			jobs = {
-				"fex"
+				"fex",
+				"fex_xmas"
 			},
 			player_style = {
 				styles = {
@@ -6946,7 +6980,10 @@ function AchievementsTweakData:init(tweak_data)
 		"peta",
 		"moon",
 		"bex",
-		"fex",
+		{
+			"fex",
+			"fex_xmas"
+		},
 		"chca"
 	}
 	self.job_list.hector = {
@@ -6985,7 +7022,10 @@ function AchievementsTweakData:init(tweak_data)
 	self.job_list.the_dentist = {
 		"big",
 		"mia",
-		"hox",
+		{
+			"hox",
+			"hox_xmas"
+		},
 		"mus",
 		"hox_3",
 		"kenaz"
@@ -7011,7 +7051,10 @@ function AchievementsTweakData:init(tweak_data)
 		"pbr2",
 		"wwh",
 		"brb",
-		"tag",
+		{
+			"tag",
+			"tag_xmas"
+		},
 		"des",
 		"sah",
 		"bph",
@@ -7557,31 +7600,42 @@ function AchievementsTweakData:init(tweak_data)
 	available_jobs.dream = nil
 	available_jobs.lucid = nil
 
-	for contact, list in pairs(self.job_list) do
-		for _, job_id in pairs(list) do
-			local job_data = tweak_data.narrative:job_data(job_id)
+	-- Lines 2807-2828
+	local function check_job(job_id, contact)
+		local job_data = tweak_data.narrative:job_data(job_id)
 
-			if job_data then
-				if contact ~= job_data.contact then
-					misplaced_jobs[job_id] = {
-						wrong = contact,
-						correct = job_data.contact
-					}
-				end
+		if job_data then
+			if contact ~= job_data.contact then
+				misplaced_jobs[job_id] = {
+					wrong = contact,
+					correct = job_data.contact
+				}
+			end
 
-				if tweak_data.narrative:has_job_wrapper(job_id) then
+			if tweak_data.narrative:has_job_wrapper(job_id) then
+				available_jobs[job_id] = nil
+
+				for _, job_id in ipairs(job_data.job_wrapper) do
 					available_jobs[job_id] = nil
-
-					for _, job_id in ipairs(job_data.job_wrapper) do
-						available_jobs[job_id] = nil
-					end
-				elseif jobs[job_id] then
-					available_jobs[job_id] = nil
-				else
-					Application:error_no_stack("[TWEAKDATA:ACHIEVEMENTS] Job missing in narrative", job_id)
 				end
+			elseif jobs[job_id] then
+				available_jobs[job_id] = nil
 			else
 				Application:error_no_stack("[TWEAKDATA:ACHIEVEMENTS] Job missing in narrative", job_id)
+			end
+		else
+			Application:error_no_stack("[TWEAKDATA:ACHIEVEMENTS] Job missing in narrative", job_id)
+		end
+	end
+
+	for contact, list in pairs(self.job_list) do
+		for _, job in pairs(list) do
+			if type(job) == "table" then
+				for _, job_id in ipairs(job) do
+					check_job(job_id, contact)
+				end
+			else
+				check_job(job, contact)
 			end
 		end
 	end
@@ -8812,7 +8866,7 @@ local tracking = {
 	second = "second"
 }
 
--- Lines 3369-3411
+-- Lines 3373-3415
 local function from_complete_heist_stats_item(self, item)
 	local heists
 
@@ -8824,11 +8878,17 @@ local function from_complete_heist_stats_item(self, item)
 		heists = table.list_copy(self.job_list[item.contact])
 	end
 
-	-- Lines 3378-3398
+	-- Lines 3382-3402
 	local function get_todo()
 		local res = table.list_to_set(heists)
 
 		for _, job in pairs(heists) do
+			if type(job) == "table" then
+				res[job] = nil
+				job = job[1]
+				res[job] = true
+			end
+
 			for _, difficulty in ipairs(item.difficulty) do
 				if managers.statistics:completed_job(job, difficulty, item.one_down) > 0 then
 					res[job] = nil
@@ -8854,7 +8914,7 @@ local function from_complete_heist_stats_item(self, item)
 	}
 end
 
--- Lines 3413-3418
+-- Lines 3417-3422
 local function from_crimespree_item(item)
 	return {
 		get = function()
@@ -8867,7 +8927,7 @@ local function from_crimespree_item(item)
 	}
 end
 
--- Lines 3420-3428
+-- Lines 3424-3432
 local function from_level(level)
 	if not level then
 		error()
@@ -8883,7 +8943,7 @@ local function from_level(level)
 	}
 end
 
--- Lines 3430-3438
+-- Lines 3434-3442
 local function from_owned_weapons(num)
 	if not num then
 		error()
@@ -8899,7 +8959,7 @@ local function from_owned_weapons(num)
 	}
 end
 
--- Lines 3440-3451
+-- Lines 3444-3455
 local function from_timed_memory(item, memory_name, count_name)
 	count_name = count_name or "count"
 
@@ -8921,7 +8981,7 @@ local function from_timed_memory(item, memory_name, count_name)
 	}
 end
 
--- Lines 3456-3688
+-- Lines 3460-3692
 function AchievementsTweakData:_init_visual(tweak_data)
 	self.tags = {
 		progress = {
@@ -9079,7 +9139,7 @@ function AchievementsTweakData:_init_visual(tweak_data)
 	end
 end
 
--- Lines 3723-3869
+-- Lines 3727-3873
 function AchievementsTweakData:_init_non_auto_generated(tweak_data)
 	self.visual.bulldog_1.unlock_icons = {
 		{
@@ -9280,7 +9340,7 @@ function AchievementsTweakData:_init_non_auto_generated(tweak_data)
 		max = self.spend_money_to_make_money
 	}
 
-	-- Lines 3847-3847
+	-- Lines 3851-3851
 	local function dummy_progress()
 		return 0
 	end

@@ -91,6 +91,21 @@ function CrimeNetManager:get_last_played_job(job_id)
 		return last_played_date
 	end
 
+	if tweak_data.narrative:has_variation_wrapper(job_id) then
+		local job_data = tweak_data.narrative:job_data(job_id)
+		local last_played_date
+
+		for _, job in ipairs(job_data.variation_wrapper) do
+			self._global.broker.stats[job.id] = self._global.broker.stats[job.id] or {}
+
+			if self._global.broker.stats[job.id].last_played_date and (not last_played_date or last_played_date < self._global.broker.stats[job.id].last_played_date) then
+				last_played_date = self._global.broker.stats[job.id].last_played_date
+			end
+		end
+
+		return last_played_date
+	end
+
 	self._global.broker.stats[job_id] = self._global.broker.stats[job_id] or {}
 
 	return self._global.broker.stats[job_id].last_played_date
@@ -203,7 +218,8 @@ function CrimeNetManager:_get_jobs_by_jc()
 		local is_not_wrapped = not tweak_data.narrative.jobs[job_id].wrapped_to_job
 		local dlc = tweak_data.narrative:job_data(job_id).dlc
 		local is_not_dlc_or_got = not dlc or managers.dlc:is_dlc_unlocked(dlc)
-		local pass_all_tests = is_cooldown_ok and is_not_wrapped and is_not_dlc_or_got
+		local is_not_variation_wrapper = tweak_data.narrative.jobs[job_id].job_wrapper or not tweak_data.narrative.jobs[job_id].variation_wrapper
+		local pass_all_tests = is_cooldown_ok and is_not_wrapped and is_not_dlc_or_got and is_not_variation_wrapper
 
 		pass_all_tests = pass_all_tests and not tweak_data.narrative:is_job_locked(job_id)
 
@@ -480,12 +496,8 @@ function CrimeNetManager:start_no_servers()
 	self:start(true)
 end
 
--- Lines 547-564
+-- Lines 547-560
 function CrimeNetManager:start(skip_servers)
-	if not skip_servers and IS_XB1 then
-		XboxLive:refresh_friends_list()
-	end
-
 	self:_setup()
 
 	self._active_jobs = {}
@@ -502,12 +514,12 @@ function CrimeNetManager:start(skip_servers)
 	end
 end
 
--- Lines 566-568
+-- Lines 562-564
 function CrimeNetManager:no_servers()
 	return self._skip_servers
 end
 
--- Lines 570-575
+-- Lines 566-571
 function CrimeNetManager:stop()
 	self._active = false
 
@@ -516,12 +528,12 @@ function CrimeNetManager:stop()
 	end
 end
 
--- Lines 577-579
+-- Lines 573-575
 function CrimeNetManager:deactivate()
 	self._active = false
 end
 
--- Lines 581-584
+-- Lines 577-580
 function CrimeNetManager:activate()
 	self._active = true
 	self._refresh_server_t = 0
@@ -535,7 +547,7 @@ local disabled_contacts = {
 	"skirmish"
 }
 
--- Lines 595-624
+-- Lines 591-620
 function CrimeNetManager:activate_job()
 	local presets = self._presets
 	local i = math.random(#presets)
@@ -561,337 +573,21 @@ function CrimeNetManager:activate_job()
 	end
 end
 
--- Lines 626-635
+-- Lines 622-631
 function CrimeNetManager:preset(id)
 	local presets = self._presets
 
 	return presets[id]
 end
 
--- Lines 637-639
-function CrimeNetManager:find_online_games(friends_only)
-	self:_find_online_games(friends_only)
-end
-
--- Lines 641-643
+-- Lines 633-635
 function CrimeNetManager:_crimenet_gui()
 	return managers.menu_component._crimenet_gui
 end
 
-local is_win32 = IS_PC
-local is_xb1 = IS_XB1
-local is_ps4 = IS_PS4
-local is_steam = IS_STEAM
-local is_epic = IS_EPIC
-
--- Lines 651-661
-function CrimeNetManager:_find_online_games(friends_only)
-	if is_win32 then
-		self:_find_online_games_win32(friends_only)
-	elseif is_ps4 then
-		self:_find_online_games_ps4(friends_only)
-	elseif is_xb1 then
-		self:_find_online_games_xb1(friends_only)
-	else
-		Application:error("[CrimeNetManager] Unknown gaming platform trying to access Crime.net!")
-	end
-end
-
--- Lines 663-796
-function CrimeNetManager:_find_online_games_xb1(friends_only)
-	print("[CrimeNetManager:_find_online_games_xb1]")
-
-	if managers.network.matchmake:searching_lobbys() then
-		self._refresh_server_t = Application:time() + 5
-
-		return
-	end
-
-	-- Lines 670-792
-	local function f(info)
-		managers.network.matchmake:search_lobby_done()
-
-		local room_list = info.room_list
-		local attribute_list = info.attribute_list
-		local dead_list = {}
-
-		for id, _ in pairs(self._active_server_jobs) do
-			dead_list[id] = true
-		end
-
-		for i, room in ipairs(room_list) do
-			local name_str = tostring(room.owner_name)
-			local attributes_numbers = attribute_list[i].numbers
-			local host_name = name_str
-			local level_id = tweak_data.levels:get_level_name_from_index(attributes_numbers[1] % 1000)
-			local name_id = level_id and tweak_data.levels[level_id] and tweak_data.levels[level_id].name_id
-			local level_name = name_id and managers.localization:text(name_id) or "LEVEL NAME ERROR"
-			local difficulty_id = attributes_numbers[2]
-			local difficulty = tweak_data:index_to_difficulty(difficulty_id)
-			local job_id = tweak_data.narrative:get_job_name_from_index(math.floor(attributes_numbers[1] / 1000))
-			local state_string_id = tweak_data:index_to_server_state(attributes_numbers[4])
-			local state_name = state_string_id and managers.localization:text("menu_lobby_server_state_" .. state_string_id) or "UNKNOWN"
-			local state = attributes_numbers[4]
-			local num_plrs = attributes_numbers[5]
-			local mutators_data = attribute_list[i].mutators
-			local mutators = managers.mutators:matchmake_unpack_string(mutators_data)
-
-			if next(mutators) == nil then
-				mutators = false
-			end
-
-			local is_crime_spree = attributes_numbers[9] and attributes_numbers[9] >= 0
-			local crime_spree = attributes_numbers[9]
-			local crime_spree_mission = tweak_data.crime_spree:get_index_from_id(attributes_numbers[10])
-
-			if not is_crime_spree then
-				crime_spree_mission = nil
-			end
-
-			local is_friend = XboxLive:is_friend(room.xuid)
-			local is_ok = (not friends_only or is_friend) and managers.network.matchmake:is_server_ok(friends_only, room, attributes_numbers)
-
-			if is_ok then
-				dead_list[room.room_id] = nil
-			end
-
-			if name_id and is_ok then
-				if not self._active_server_jobs[room.room_id] then
-					if table.size(self._active_jobs) + table.size(self._active_server_jobs) < tweak_data.gui.crime_net.job_vars.total_active_jobs then
-						self._active_server_jobs[room.room_id] = {
-							added = false,
-							alive_time = 0
-						}
-
-						managers.menu_component:add_crimenet_server_job({
-							room_id = room.room_id,
-							info = room.info,
-							id = room.room_id,
-							level_id = level_id,
-							difficulty = difficulty,
-							difficulty_id = difficulty_id,
-							num_plrs = num_plrs,
-							host_name = host_name,
-							state_name = state_name,
-							state = state,
-							level_name = level_name,
-							mutators = mutators,
-							is_crime_spree = is_crime_spree,
-							crime_spree = crime_spree,
-							crime_spree_mission = crime_spree_mission,
-							job_id = job_id,
-							is_friend = is_friend
-						})
-					end
-				else
-					managers.menu_component:update_crimenet_server_job({
-						room_id = room.room_id,
-						info = room.info,
-						id = room.room_id,
-						level_id = level_id,
-						difficulty = difficulty,
-						difficulty_id = difficulty_id,
-						num_plrs = num_plrs,
-						host_name = host_name,
-						state_name = state_name,
-						state = state,
-						level_name = level_name,
-						mutators = mutators,
-						is_crime_spree = is_crime_spree,
-						crime_spree = crime_spree,
-						crime_spree_mission = crime_spree_mission,
-						job_id = job_id,
-						is_friend = is_friend
-					})
-				end
-			end
-		end
-
-		for id, _ in pairs(dead_list) do
-			self._active_server_jobs[id] = nil
-
-			managers.menu_component:remove_crimenet_gui_job(id)
-		end
-	end
-
-	managers.network.matchmake:register_callback("search_lobby", f)
-	managers.network.matchmake:search_lobby(friends_only)
-end
-
--- Lines 798-955
-function CrimeNetManager:_find_online_games_ps4(friends_only)
-	-- Lines 799-871
-	local function f(info_list)
-		managers.network.matchmake:search_lobby_done()
-
-		local friend_names = managers.network.friends:get_names_friends_list()
-
-		for _, info in ipairs(info_list) do
-			local room_list = info.room_list
-			local attribute_list = info.attribute_list
-
-			for i, room in ipairs(room_list) do
-				local name_str = tostring(room.owner_id)
-				local friend_str = room.friend_id and tostring(room.friend_id)
-				local attributes_numbers = managers.network.matchmake:_psn2payday(info.attribute_list[i].numbers)
-
-				if managers.network.matchmake:is_server_ok(friends_only, room, attributes_numbers) then
-					local host_name = name_str
-					local level_id, name_id, level_name, difficulty_id, difficulty, job_id, state_string_id, state_name, state, num_plrs = self:_server_properties(attributes_numbers)
-					local mutators_data = attribute_list[i].strings[1]
-					local mutators = managers.mutators:matchmake_unpack_string(mutators_data)
-
-					if next(mutators) == nil then
-						mutators = false
-					end
-
-					local is_crime_spree = attributes_numbers[9] and attributes_numbers[9] >= 0
-					local crime_spree = attributes_numbers[9]
-					local crime_spree_mission = attributes_numbers[10]
-
-					if not is_crime_spree then
-						crime_spree_mission = nil
-					end
-
-					local is_friend = friend_names[host_name] and true or false
-
-					if name_id and not self._active_server_jobs[name_str] and table.size(self._active_jobs) + table.size(self._active_server_jobs) < tweak_data.gui.crime_net.job_vars.total_active_jobs then
-						self._active_server_jobs[name_str] = {
-							added = false,
-							alive_time = 0,
-							room_id = room.room_id
-						}
-
-						managers.menu_component:add_crimenet_server_job({
-							room_id = room.room_id,
-							id = name_str,
-							level_id = level_id,
-							difficulty = difficulty,
-							difficulty_id = difficulty_id,
-							num_plrs = num_plrs,
-							host_name = host_name,
-							state_name = state_name,
-							state = state,
-							level_name = level_name,
-							mutators = mutators,
-							is_crime_spree = is_crime_spree,
-							crime_spree = crime_spree,
-							crime_spree_mission = crime_spree_mission,
-							job_id = job_id,
-							is_friend = is_friend
-						})
-					end
-				end
-			end
-		end
-	end
-
-	if #PSN:get_world_list() == 0 then
-		return
-	end
-
-	-- Lines 878-881
-	local function done_verify_func()
-		managers.network.matchmake:register_callback("search_lobby", f)
-		managers.network.matchmake:start_search_lobbys(friends_only)
-	end
-
-	local dead_list = {}
-	local rooms_original = {}
-
-	for id, data in pairs(self._active_server_jobs) do
-		dead_list[id] = true
-
-		table.insert(rooms_original, data.room_id)
-	end
-
-	local rooms = {}
-
-	while #rooms_original > 0 and #rooms > 20 do
-		print("-----------GN: #rooms_original = ", #rooms_original)
-		table.insert(rooms, table.remove(rooms_original, math.random(#rooms_original)))
-	end
-
-	-- Lines 900-948
-	local function updated_session_attributes(active_info_list)
-		self._test_result = active_info_list
-
-		if active_info_list then
-			local friend_names = managers.network.friends:get_names_friends_list()
-
-			for _, info in ipairs(active_info_list) do
-				local room_list = info.room_list
-				local attribute_list = info.attribute_list
-
-				for i, room in ipairs(room_list) do
-					local name_str = tostring(room.owner_id)
-					local friend_str = room.friend_id and tostring(room.friend_id)
-					local attributes_numbers = attribute_list[i].numbers
-
-					if friends_only then
-						-- Nothing
-					end
-
-					local is_friend = friend_names[name_str] and true or false
-
-					if (not friends_only or is_friend) and managers.network.matchmake:is_server_ok(friends_only, room, attributes_numbers) then
-						dead_list[name_str] = nil
-
-						local host_name = name_str
-						local level_id, name_id, level_name, difficulty_id, difficulty, job_id, state_string_id, state_name, state, num_plrs = self:_server_properties(attributes_numbers)
-
-						if name_id and self._active_server_jobs[name_str] then
-							managers.menu_component:update_crimenet_server_job({
-								room_id = room.room_id,
-								id = name_str,
-								level_id = level_id,
-								difficulty = difficulty,
-								difficulty_id = difficulty_id,
-								num_plrs = num_plrs,
-								host_name = host_name,
-								state_name = state_name,
-								state = state,
-								level_name = level_name,
-								job_id = job_id,
-								is_friend = is_friend
-							})
-						end
-					end
-				end
-			end
-
-			for id, _ in pairs(dead_list) do
-				self._active_server_jobs[id] = nil
-
-				managers.menu_component:remove_crimenet_gui_job(id)
-			end
-		end
-
-		done_verify_func()
-	end
-
-	managers.network.matchmake:update_session_attributes(rooms, updated_session_attributes)
-end
-
--- Lines 958-972
-function CrimeNetManager:_server_properties(attributes_numbers)
-	local level_id = tweak_data.levels:get_level_name_from_index(attributes_numbers[1] % 1000)
-	local name_id = level_id and tweak_data.levels[level_id] and tweak_data.levels[level_id].name_id
-	local level_name = name_id and managers.localization:text(name_id) or "LEVEL NAME ERROR"
-	local difficulty_id = attributes_numbers[2]
-	local difficulty = tweak_data:index_to_difficulty(difficulty_id)
-	local job_id = tweak_data.narrative:get_job_name_from_index(math.floor(attributes_numbers[1] / 1000))
-	local state_string_id = tweak_data:index_to_server_state(attributes_numbers[4])
-	local state_name = state_string_id and managers.localization:text("menu_lobby_server_state_" .. state_string_id) or "UNKNOWN"
-	local state = attributes_numbers[4]
-	local num_plrs = attributes_numbers[8]
-
-	return level_id, name_id, level_name, difficulty_id, difficulty, job_id, state_string_id, state_name, state, num_plrs
-end
-
--- Lines 974-1135
-function CrimeNetManager:_find_online_games_win32(friends_only)
-	-- Lines 975-1120
+-- Lines 637-798
+function CrimeNetManager:find_online_games(friends_only)
+	-- Lines 638-783
 	local function f(info)
 		managers.network.matchmake:search_lobby_done()
 
@@ -1015,7 +711,7 @@ function CrimeNetManager:_find_online_games_win32(friends_only)
 	managers.network.matchmake:search_lobby(friends_only)
 
 	if IS_STEAM then
-		-- Lines 1126-1130
+		-- Lines 789-793
 		local function usrs_f(success, amount)
 			if success then
 				managers.menu_component:set_crimenet_players_online(amount)
@@ -1027,12 +723,12 @@ function CrimeNetManager:_find_online_games_win32(friends_only)
 	end
 end
 
--- Lines 1137-1139
+-- Lines 800-802
 function CrimeNetManager:save(data)
 	data.crimenet = self._global
 end
 
--- Lines 1141-1153
+-- Lines 804-816
 function CrimeNetManager:load(data)
 	Global.crimenet = data.crimenet or Global.crimenet
 	self._global = Global.crimenet
@@ -1046,13 +742,13 @@ function CrimeNetManager:load(data)
 	self:_create_crimenet_broker_global()
 end
 
--- Lines 1158-1324
+-- Lines 821-987
 function CrimeNetManager:join_quick_play_game()
 	if IS_CONSOLE then
 		return
 	end
 
-	-- Lines 1164-1319
+	-- Lines 827-982
 	local function f(info)
 		managers.network.matchmake:search_lobby_done()
 
@@ -1196,19 +892,19 @@ function CrimeNetManager:join_quick_play_game()
 	managers.network.matchmake:search_lobby(nil, true)
 end
 
--- Lines 1327-1329
+-- Lines 990-992
 function CrimeNetManager:set_sidebar_collapsed(collapsed)
 	self._global.sidebar.collapsed = collapsed
 end
 
--- Lines 1331-1333
+-- Lines 994-996
 function CrimeNetManager:sidebar_collapsed()
 	return self._global.sidebar.collapsed
 end
 
 CrimeNetGui = CrimeNetGui or class()
 
--- Lines 1356-1868
+-- Lines 1019-1514
 function CrimeNetGui:init(ws, fullscreeen_ws, node)
 	self._tweak_data = tweak_data.gui.crime_net
 	self._crimenet_enabled = true
@@ -1358,7 +1054,7 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 	bd_light:set_alpha(0)
 	bd_light:set_blend_mode("add")
 
-	-- Lines 1401-1416
+	-- Lines 1064-1079
 	local function light_flicker_animation(o)
 		local alpha = 0
 		local acceleration = 0
@@ -1545,7 +1241,7 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 
 		next_y = friends_text:bottom()
 
-		if managers.crimenet:no_servers() or is_xb1 then
+		if managers.crimenet:no_servers() then
 			next_y = host_text:bottom()
 
 			join_icon:hide()
@@ -1739,7 +1435,7 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 			last_text = job_plan_stealth_text
 		end
 
-		if managers.crimenet:no_servers() or is_xb1 then
+		if managers.crimenet:no_servers() then
 			kick_none_icon:hide()
 			kick_none_text:hide()
 			kick_vote_icon:hide()
@@ -1788,7 +1484,7 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 			h = tweak_data.menu.pd2_small_font_size * 3
 		})
 
-		-- Lines 1599-1609
+		-- Lines 1262-1272
 		local function mul_to_procent_string(multiplier)
 			local pro = math.round(multiplier * 100)
 			local procent_string
@@ -1901,7 +1597,7 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 				child:set_alpha(0)
 			end
 
-			-- Lines 1664-1686
+			-- Lines 1327-1349
 			local function global_bonuses_anim(panel)
 				local child_num = 1
 				local viewing_child = panel:children()[child_num]
@@ -1933,7 +1629,7 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 
 			global_bonuses_panel:animate(global_bonuses_anim)
 		elseif #global_bonuses_panel:children() == 1 then
-			-- Lines 1691-1699
+			-- Lines 1354-1362
 			local function global_bonuses_anim(panel)
 				while alive(panel) do
 					if not self._crimenet_enabled then
@@ -1948,36 +1644,6 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 
 			global_bonuses_panel:animate(global_bonuses_anim)
 		end
-	end
-
-	if not no_servers and not is_xb1 then
-		-- Nothing
-	elseif not no_servers and is_xb1 then
-		local id = "menu_cn_smart_matchmaking"
-		local smart_matchmaking_button = self._panel:text({
-			blend_mode = "add",
-			layer = 40,
-			name = "smart_matchmaking_button",
-			text = managers.localization:to_upper_text(id, {
-				BTN_Y = managers.localization:btn_macro("menu_toggle_filters")
-			}),
-			font_size = tweak_data.menu.pd2_large_font_size,
-			font = tweak_data.menu.pd2_large_font,
-			color = tweak_data.screen_colors.button_stage_3
-		})
-
-		self:make_fine_text(smart_matchmaking_button)
-		smart_matchmaking_button:set_right(self._panel:w() - 10)
-		smart_matchmaking_button:set_top(10)
-
-		local blur_object = self._panel:bitmap({
-			name = "smart_matchmaking_button_blur",
-			render_template = "VertexColorTexturedBlur3D",
-			texture = "guis/textures/test_blur_df",
-			layer = smart_matchmaking_button:layer() - 1
-		})
-
-		blur_object:set_shape(smart_matchmaking_button:shape())
 	end
 
 	self._map_size_w = 2048
@@ -2150,7 +1816,7 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 	self:add_special_contracts(node:parameters().no_casino, no_servers)
 	managers.features:announce_feature("crimenet_welcome")
 
-	if is_win32 then
+	if IS_PC then
 		managers.features:announce_feature("thq_feature")
 
 		if not managers.dlc:is_dlc_unlocked("pd2_clan") and math.random() < 0.2 then
@@ -2174,7 +1840,7 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 	managers.challenge:fetch_challenges()
 end
 
--- Lines 1933-1940
+-- Lines 1579-1586
 function CrimeNetGui:make_fine_text(text)
 	local x, y, w, h = text:text_rect()
 
@@ -2184,7 +1850,7 @@ function CrimeNetGui:make_fine_text(text)
 	return w, h
 end
 
--- Lines 1942-1984
+-- Lines 1588-1630
 function CrimeNetGui:make_color_text(text_object, color)
 	local text = text_object:text()
 	local text_dissected = utf8.characters(text)
@@ -2232,7 +1898,7 @@ function CrimeNetGui:make_color_text(text_object, color)
 	end
 end
 
--- Lines 1986-2077
+-- Lines 1632-1723
 function CrimeNetGui:_create_polylines()
 	if _G.IS_VR then
 		self._region_locations = {}
@@ -2362,7 +2028,7 @@ function CrimeNetGui:_create_polylines()
 	end
 end
 
--- Lines 2079-2087
+-- Lines 1725-1733
 function CrimeNetGui:set_players_online(players)
 	local players_string = managers.money:add_decimal_marks_to_string(string.format("%.3d", players))
 	local num_players_text = self._panel:child("num_players_text")
@@ -2374,7 +2040,7 @@ function CrimeNetGui:set_players_online(players)
 	self._panel:child("num_players_blur"):set_shape(num_players_text:shape())
 end
 
--- Lines 2089-2093
+-- Lines 1735-1739
 function CrimeNetGui:move_players_online(x, y)
 	local num_players_text = self._panel:child("num_players_text")
 
@@ -2382,7 +2048,7 @@ function CrimeNetGui:move_players_online(x, y)
 	self._panel:child("num_players_blur"):set_shape(num_players_text:shape())
 end
 
--- Lines 2095-2104
+-- Lines 1741-1750
 function CrimeNetGui:set_players_online_pos(x, y)
 	local num_players_text = self._panel:child("num_players_text")
 
@@ -2397,7 +2063,7 @@ function CrimeNetGui:set_players_online_pos(x, y)
 	self._panel:child("num_players_blur"):set_shape(num_players_text:shape())
 end
 
--- Lines 2106-2111
+-- Lines 1752-1757
 function CrimeNetGui:move_legend(x, y)
 	local legend = self._panel:child("legends_button")
 
@@ -2408,7 +2074,7 @@ function CrimeNetGui:move_legend(x, y)
 	legend_panel:move(x or 0, y or 0)
 end
 
--- Lines 2113-2124
+-- Lines 1759-1770
 function CrimeNetGui:set_legend_pos(x, y)
 	local legend = self._panel:child("legends_button")
 	local legend_panel = self._panel:child("legend_panel")
@@ -2424,14 +2090,14 @@ function CrimeNetGui:set_legend_pos(x, y)
 	end
 end
 
--- Lines 2126-2129
+-- Lines 1772-1775
 function CrimeNetGui:_create_locations()
 	self._locations = deep_clone(self._tweak_data.locations) or {}
 
 	self:_create_polylines()
 end
 
--- Lines 2131-2135
+-- Lines 1777-1781
 function CrimeNetGui:_add_location(contact, data)
 	do return end
 
@@ -2440,17 +2106,17 @@ function CrimeNetGui:_add_location(contact, data)
 	table.insert(self._locations[contact], data)
 end
 
--- Lines 2137-2144
+-- Lines 1783-1790
 function CrimeNetGui:_get_contact_locations()
 	return self._locations[1]
 end
 
--- Lines 2146-2148
+-- Lines 1792-1794
 function CrimeNetGui:_get_random_location()
 	return self._pan_panel_job_border_x + math.random(self._map_size_w - 2 * self._pan_panel_job_border_x), self._pan_panel_job_border_y + math.random(self._map_size_h - 2 * self._pan_panel_job_border_y)
 end
 
--- Lines 2150-2320
+-- Lines 1796-1966
 function CrimeNetGui:_get_job_location(data)
 	local locations = self:_get_contact_locations()
 
@@ -2492,7 +2158,7 @@ function CrimeNetGui:_get_job_location(data)
 	return self:_get_random_location()
 end
 
--- Lines 2322-2417
+-- Lines 1968-2063
 function CrimeNetGui:set_getting_hacked(hacked)
 	self._getting_hacked = hacked and true or false
 	self._getting_hacked_panel = self._getting_hacked_panel or self._fullscreen_panel:panel({
@@ -2674,12 +2340,12 @@ function CrimeNetGui:set_getting_hacked(hacked)
 	self._hacked_t = self._start_hacked_t
 end
 
--- Lines 2419-2421
+-- Lines 2065-2067
 function CrimeNetGui:add_special_contracts(no_casino, no_quickplay)
 	return
 end
 
--- Lines 2424-2468
+-- Lines 2070-2114
 function CrimeNetGui:add_special_contract(special_contract, no_casino, no_quickplay)
 	local id = special_contract.id
 	local allow = id and not self._jobs[id] and (not special_contract.unlock or special_contract.unlock and managers.experience:current_level() >= tweak_data:get_value(special_contract.id, special_contract.unlock)) and (special_contract.id ~= "casino" or not no_casino) and (special_contract.id ~= "quickplay" or not no_quickplay) and (special_contract.id ~= "crime_spree" or managers.crime_spree:unlocked())
@@ -2693,7 +2359,7 @@ function CrimeNetGui:add_special_contract(special_contract, no_casino, no_quickp
 		gui_data.dlc = special_contract.dlc
 
 		if special_contract.pulse and (not special_contract.pulse_level or special_contract.pulse_level >= managers.experience:current_level() and managers.experience:current_rank() == 0) then
-			-- Lines 2440-2445
+			-- Lines 2086-2091
 			local function animate_pulse(o)
 				while true do
 					over(1, function(p)
@@ -2727,7 +2393,7 @@ function CrimeNetGui:add_special_contract(special_contract, no_casino, no_quickp
 	end
 end
 
--- Lines 2471-2477
+-- Lines 2117-2123
 function CrimeNetGui:add_preset_job(preset_id)
 	self:remove_job(preset_id, true)
 
@@ -2738,7 +2404,7 @@ function CrimeNetGui:add_preset_job(preset_id)
 	self._jobs[preset_id] = gui_data
 end
 
--- Lines 2480-2485
+-- Lines 2126-2131
 function CrimeNetGui:add_server_job(data)
 	local gui_data = self:_create_job_gui(data, "server")
 
@@ -2747,7 +2413,7 @@ function CrimeNetGui:add_server_job(data)
 	self._jobs[data.id] = gui_data
 end
 
--- Lines 2487-3382
+-- Lines 2133-3028
 function CrimeNetGui:_create_job_gui(data, type, fixed_x, fixed_y, fixed_location)
 	local level_id = data.level_id
 	local level_data = tweak_data.levels[level_id]
@@ -2839,7 +2505,7 @@ function CrimeNetGui:_create_job_gui(data, type, fixed_x, fixed_y, fixed_locatio
 	local range_colors = {}
 	local text_string = managers.localization:to_upper_text("menu_exp_short")
 
-	-- Lines 2584-2594
+	-- Lines 2230-2240
 	local function mul_to_procent_string(multiplier)
 		local pro = math.round(multiplier * 100)
 		local procent_string
@@ -3777,12 +3443,12 @@ function CrimeNetGui:_create_job_gui(data, type, fixed_x, fixed_y, fixed_locatio
 	return job
 end
 
--- Lines 3384-3386
+-- Lines 3030-3032
 function CrimeNetGui:does_job_exist(id)
 	return self._jobs and self._jobs[id] ~= nil
 end
 
--- Lines 3388-3412
+-- Lines 3034-3058
 function CrimeNetGui:remove_job(id, instant)
 	local data = self._jobs[id]
 
@@ -3816,7 +3482,7 @@ function CrimeNetGui:remove_job(id, instant)
 	return true
 end
 
--- Lines 3414-3469
+-- Lines 3060-3115
 function CrimeNetGui:_anim_remove_job_gui(o, id)
 	local data = self._deleting_jobs[id]
 	local side_alpha = data.side_panel:alpha()
@@ -3881,7 +3547,7 @@ function CrimeNetGui:_anim_remove_job_gui(o, id)
 	self:_remove_gui_job(data)
 end
 
--- Lines 3471-3494
+-- Lines 3117-3140
 function CrimeNetGui:_remove_gui_job(data)
 	self._pan_panel:remove(data.marker_panel)
 	self._pan_panel:remove(data.glow_panel)
@@ -3910,7 +3576,7 @@ function CrimeNetGui:_remove_gui_job(data)
 	end
 end
 
--- Lines 3497-3590
+-- Lines 3143-3236
 function CrimeNetGui:update_server_job(data, i)
 	local job_index = data.id or i
 	local job = self._jobs[job_index]
@@ -3990,7 +3656,7 @@ function CrimeNetGui:update_server_job(data, i)
 	end
 end
 
--- Lines 3592-3602
+-- Lines 3238-3248
 function CrimeNetGui:_update_job_variable(id, variable, value)
 	local data = self._jobs[id]
 
@@ -4005,7 +3671,7 @@ function CrimeNetGui:_update_job_variable(id, variable, value)
 	return updated
 end
 
--- Lines 3605-3623
+-- Lines 3251-3269
 function CrimeNetGui:update_job(id, t, dt)
 	local data = self._jobs[id]
 
@@ -4028,7 +3694,7 @@ function CrimeNetGui:update_job(id, t, dt)
 	data.focus:set_center(data.marker_panel:center())
 end
 
--- Lines 3625-3643
+-- Lines 3271-3289
 function CrimeNetGui:feed_timer(id, t, max_t)
 	local data = self._jobs[id]
 
@@ -4049,7 +3715,7 @@ function CrimeNetGui:feed_timer(id, t, max_t)
 	end
 end
 
--- Lines 3645-3759
+-- Lines 3291-3405
 function CrimeNetGui:update(t, dt)
 	self._rasteroverlay:set_texture_rect(0, -math.mod(Application:time() * 5, 32), 32, 640)
 
@@ -4153,7 +3819,7 @@ function CrimeNetGui:update(t, dt)
 	end
 end
 
--- Lines 3761-3777
+-- Lines 3407-3423
 function CrimeNetGui:feed_server_timer(id, t)
 	local data = self._jobs[id]
 
@@ -4173,7 +3839,7 @@ function CrimeNetGui:feed_server_timer(id, t)
 	end
 end
 
--- Lines 3779-3783
+-- Lines 3425-3429
 function CrimeNetGui:toggle_legend()
 	managers.menu_component:post_event("menu_enter")
 	self._panel:child("legend_panel"):set_visible(not self._panel:child("legend_panel"):visible())
@@ -4182,22 +3848,22 @@ function CrimeNetGui:toggle_legend()
 	}))
 end
 
--- Lines 3785-3796
+-- Lines 3431-3442
 function CrimeNetGui:mouse_button_click(button)
 	return button == Idstring("0")
 end
 
--- Lines 3798-3808
+-- Lines 3444-3454
 function CrimeNetGui:button_wheel_scroll_up(button)
 	return button == Idstring("mouse wheel up")
 end
 
--- Lines 3810-3820
+-- Lines 3456-3466
 function CrimeNetGui:button_wheel_scroll_down(button)
 	return button == Idstring("mouse wheel down")
 end
 
--- Lines 3822-3836
+-- Lines 3468-3482
 function CrimeNetGui:confirm_pressed()
 	if not self._crimenet_enabled then
 		return false
@@ -4214,7 +3880,7 @@ function CrimeNetGui:confirm_pressed()
 	return self:check_job_pressed(managers.mouse_pointer:modified_mouse_pos())
 end
 
--- Lines 3838-3863
+-- Lines 3484-3505
 function CrimeNetGui:special_btn_pressed(button)
 	if not self._crimenet_enabled then
 		return false
@@ -4232,12 +3898,7 @@ function CrimeNetGui:special_btn_pressed(button)
 
 	if not managers.network:session() and not Global.game_settings.single_player and button == Idstring("menu_toggle_filters") then
 		managers.menu_component:post_event("menu_enter")
-
-		if is_xb1 then
-			managers.menu:open_node("crimenet_contract_smart_matchmaking", {})
-		else
-			managers.menu:open_node("crimenet_filters", {})
-		end
+		managers.menu:open_node("crimenet_filters", {})
 
 		return true
 	end
@@ -4245,7 +3906,7 @@ function CrimeNetGui:special_btn_pressed(button)
 	return false
 end
 
--- Lines 3865-3877
+-- Lines 3507-3519
 function CrimeNetGui:previous_page()
 	if not self._crimenet_enabled then
 		return
@@ -4260,7 +3921,7 @@ function CrimeNetGui:previous_page()
 	return true
 end
 
--- Lines 3879-3891
+-- Lines 3521-3533
 function CrimeNetGui:next_page()
 	if not self._crimenet_enabled then
 		return
@@ -4275,7 +3936,7 @@ function CrimeNetGui:next_page()
 	return true
 end
 
--- Lines 3893-3902
+-- Lines 3535-3544
 function CrimeNetGui:input_focus()
 	if managers.menu_component and managers.menu_component:crimenet_sidebar_gui() and managers.menu_component:crimenet_sidebar_gui():input_focus() then
 		return false
@@ -4284,12 +3945,12 @@ function CrimeNetGui:input_focus()
 	return self._crimenet_enabled and 1
 end
 
--- Lines 3905-3907
+-- Lines 3547-3549
 function CrimeNetGui:check_job_mouse_over(x, y)
 	return
 end
 
--- Lines 3909-4000
+-- Lines 3551-3642
 function CrimeNetGui:check_job_pressed(x, y)
 	for id, job in pairs(self._jobs) do
 		if job.mouse_over == 1 then
@@ -4350,14 +4011,14 @@ function CrimeNetGui:check_job_pressed(x, y)
 				managers.menu:open_node(node, {
 					data
 				})
-			elseif is_steam then
+			elseif IS_STEAM then
 				local dlc_data = Global.dlc_manager.all_dlc_data[data.dlc]
 				local app_id = dlc_data and dlc_data.app_id
 
 				if app_id then
 					managers.network.account:overlay_activate("store", app_id)
 				end
-			elseif is_epic then
+			elseif IS_EPIC then
 				-- Nothing
 			end
 
@@ -4374,7 +4035,7 @@ function CrimeNetGui:check_job_pressed(x, y)
 	end
 end
 
--- Lines 4002-4059
+-- Lines 3644-3701
 function CrimeNetGui:mouse_pressed(o, button, x, y)
 	if not self._crimenet_enabled then
 		return
@@ -4441,7 +4102,7 @@ function CrimeNetGui:mouse_pressed(o, button, x, y)
 	return true
 end
 
--- Lines 4061-4078
+-- Lines 3703-3720
 function CrimeNetGui:start_job()
 	for id, job in pairs(self._jobs) do
 		if job.expanded then
@@ -4460,7 +4121,7 @@ function CrimeNetGui:start_job()
 	end
 end
 
--- Lines 4080-4105
+-- Lines 3722-3747
 function CrimeNetGui:mouse_released(o, button, x, y)
 	if not self._crimenet_enabled then
 		return
@@ -4493,12 +4154,12 @@ function CrimeNetGui:mouse_released(o, button, x, y)
 	end
 end
 
--- Lines 4107-4109
+-- Lines 3749-3751
 function CrimeNetGui:_get_pan_panel_border()
 	return self._pan_panel_border * self._zoom
 end
 
--- Lines 4111-4181
+-- Lines 3753-3823
 function CrimeNetGui:_set_map_position(mx, my)
 	local x = self._map_x + mx
 	local y = self._map_y + my
@@ -4558,7 +4219,7 @@ function CrimeNetGui:_set_map_position(mx, my)
 	line_indicator_v2:set_h(cross_indicator_h2:y() - cross_indicator_h1:y())
 end
 
--- Lines 4183-4193
+-- Lines 3825-3835
 function CrimeNetGui:goto_lobby(lobby)
 	print(lobby:id())
 
@@ -4574,14 +4235,14 @@ function CrimeNetGui:goto_lobby(lobby)
 	end
 end
 
--- Lines 4195-4199
+-- Lines 3837-3841
 function CrimeNetGui:goto_bain()
 	for _, job in pairs(self._jobs) do
 		-- Nothing
 	end
 end
 
--- Lines 4201-4209
+-- Lines 3843-3851
 function CrimeNetGui:_goto_map_position(x, y)
 	local tw = math.max(self._map_panel:child("map"):texture_width(), 1)
 	local th = math.max(self._map_panel:child("map"):texture_height(), 1)
@@ -4591,7 +4252,7 @@ function CrimeNetGui:_goto_map_position(x, y)
 	self:_set_map_position(-mx, -my)
 end
 
--- Lines 4211-4337
+-- Lines 3853-3979
 function CrimeNetGui:_set_zoom(zoom, x, y)
 	local w1, h1 = self._pan_panel:size()
 	local wx1 = (-self._fullscreen_panel:x() - self._pan_panel:x() + x) / self._pan_panel:w()
@@ -4690,12 +4351,12 @@ function CrimeNetGui:_set_zoom(zoom, x, y)
 	end
 end
 
--- Lines 4339-4546
+-- Lines 3981-4188
 function CrimeNetGui:update_job_gui(job, inside)
 	if job.mouse_over ~= inside then
 		job.mouse_over = inside
 
-		-- Lines 4343-4491
+		-- Lines 3985-4133
 		local function animate_alpha(o, objects, job, alphas, inside)
 			local wanted_alpha = alphas[1]
 			local wanted_text_alpha = alphas[2]
@@ -4785,7 +4446,7 @@ function CrimeNetGui:update_job_gui(job, inside)
 					glow_met = job.glow_panel:alpha() == (inside and 0.2 or 0)
 
 					if glow_met and inside then
-						-- Lines 4433-4437
+						-- Lines 4075-4079
 						local function animate_pulse(o)
 							while true do
 								over(1, function(p)
@@ -4899,7 +4560,7 @@ function CrimeNetGui:update_job_gui(job, inside)
 	end
 end
 
--- Lines 4548-4712
+-- Lines 4190-4354
 function CrimeNetGui:mouse_moved(o, x, y)
 	if not self._crimenet_enabled then
 		return false
@@ -5076,7 +4737,7 @@ function CrimeNetGui:mouse_moved(o, x, y)
 	return used, pointer
 end
 
--- Lines 4714-4720
+-- Lines 4356-4362
 function CrimeNetGui:update_all_job_guis(closest_job, inside_any_job)
 	for id, job in pairs(self._jobs) do
 		local inside = job == closest_job and 1 or inside_any_job and 2 or 3
@@ -5085,7 +4746,7 @@ function CrimeNetGui:update_all_job_guis(closest_job, inside_any_job)
 	end
 end
 
--- Lines 4722-4730
+-- Lines 4364-4372
 function CrimeNetGui:ps3_invites_callback()
 	if managers.system_menu and managers.system_menu:is_active() and not managers.system_menu:is_closing() then
 		return true
@@ -5097,12 +4758,12 @@ function CrimeNetGui:ps3_invites_callback()
 	end
 end
 
--- Lines 4732-4734
+-- Lines 4374-4376
 function CrimeNetGui:enabled()
 	return self._crimenet_enabled
 end
 
--- Lines 4736-4743
+-- Lines 4378-4385
 function CrimeNetGui:enable_crimenet()
 	self._crimenet_enabled = true
 
@@ -5113,7 +4774,7 @@ function CrimeNetGui:enable_crimenet()
 	end
 end
 
--- Lines 4745-4752
+-- Lines 4387-4394
 function CrimeNetGui:disable_crimenet()
 	self._crimenet_enabled = false
 
@@ -5124,7 +4785,7 @@ function CrimeNetGui:disable_crimenet()
 	end
 end
 
--- Lines 4755-4788
+-- Lines 4397-4430
 function CrimeNetGui:close()
 	managers.crimenet:stop()
 

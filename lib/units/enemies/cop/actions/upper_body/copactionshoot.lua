@@ -39,7 +39,7 @@ CopActionShoot._ik_presets = {
 	}
 }
 
--- Lines 44-134
+-- Lines 44-145
 function CopActionShoot:init(action_desc, common_data)
 	self._common_data = common_data
 
@@ -59,6 +59,10 @@ function CopActionShoot:init(action_desc, common_data)
 
 	if not weapon_unit then
 		return false
+	end
+
+	if common_data.ext_anim.reload then
+		self._looped_expire_t = action_desc.looped_reload_expire_t
 	end
 
 	local preset_name = self._ext_anim.base_aim_ik or "spine"
@@ -129,7 +133,7 @@ function CopActionShoot:init(action_desc, common_data)
 	return true
 end
 
--- Lines 138-218
+-- Lines 149-229
 function CopActionShoot:on_inventory_event(event)
 	if event == "shield_equip" then
 		local shield_unit = self._ext_inventory:shield_unit()
@@ -216,7 +220,7 @@ function CopActionShoot:on_inventory_event(event)
 	end
 end
 
--- Lines 222-294
+-- Lines 233-305
 function CopActionShoot:on_attention(attention, old_attention)
 	if self._shooting_player and old_attention and alive(old_attention.unit) then
 		old_attention.unit:movement():on_targetted_for_attack(false, self._common_data.unit)
@@ -301,14 +305,14 @@ function CopActionShoot:on_attention(attention, old_attention)
 	self._attention = attention
 end
 
--- Lines 298-301
+-- Lines 309-312
 function CopActionShoot:save(save_data)
 	save_data.type = "shoot"
 	save_data.body_part = 3
 end
 
--- Lines 305-338
-function CopActionShoot:on_exit()
+-- Lines 316-358
+function CopActionShoot:on_exit(new_action_desc)
 	if Network:is_server() then
 		self._ext_movement:set_stance("hos")
 	end
@@ -320,6 +324,14 @@ function CopActionShoot:on_exit()
 	if self._autofiring then
 		self._weapon_base:stop_autofire()
 		self._ext_movement:play_redirect("up_idle")
+	end
+
+	if self._looped_expire_t and self._ext_anim.reload then
+		if new_action_desc and new_action_desc.type == "reload" then
+			new_action_desc.looped_reload_expire_t = self._looped_expire_t
+		else
+			self._ext_movement:play_redirect("reload_looped_exit")
+		end
 	end
 
 	if Network:is_server() then
@@ -339,14 +351,12 @@ function CopActionShoot:on_exit()
 	end
 end
 
--- Lines 342-346
+-- Lines 362-364
 function CopActionShoot:on_looped_reload_looping()
-	if self._looped_expire_time then
-		self._looped_expire_t = TimerManager:game():time() + self._looped_expire_time
-	end
+	CopActionReload.on_looped_reload_looping(self)
 end
 
--- Lines 348-685
+-- Lines 366-703
 function CopActionShoot:update(t)
 	local vis_state = self._ext_base:lod_stage()
 
@@ -628,17 +638,17 @@ function CopActionShoot:update(t)
 	end
 end
 
--- Lines 689-690
+-- Lines 707-708
 function CopActionShoot:_upd_empty(t)
 	return
 end
 
--- Lines 694-696
+-- Lines 712-714
 function CopActionShoot:type()
 	return "shoot"
 end
 
--- Lines 700-707
+-- Lines 718-725
 function CopActionShoot:_get_shoot_falloff(target_dis, falloff)
 	for i_range, range_data in ipairs(falloff) do
 		if target_dis < range_data.r then
@@ -649,7 +659,7 @@ function CopActionShoot:_get_shoot_falloff(target_dis, falloff)
 	return falloff[#falloff], #falloff
 end
 
--- Lines 711-804
+-- Lines 729-822
 function CopActionShoot:_get_unit_shoot_pos(t, pos, dis, w_tweak, falloff, i_range, shooting_local_player)
 	local shoot_hist = self._shoot_history
 	local focus_delay, focus_prog
@@ -738,7 +748,7 @@ function CopActionShoot:_get_unit_shoot_pos(t, pos, dis, w_tweak, falloff, i_ran
 	end
 end
 
--- Lines 808-823
+-- Lines 826-841
 function CopActionShoot:on_death_drop()
 	if self._weapon_dropped then
 		return
@@ -759,7 +769,7 @@ function CopActionShoot:on_death_drop()
 	end
 end
 
--- Lines 827-834
+-- Lines 845-852
 function CopActionShoot:get_husk_interrupt_desc()
 	local old_action_desc = {
 		block_type = "action",
@@ -770,12 +780,12 @@ function CopActionShoot:get_husk_interrupt_desc()
 	return old_action_desc
 end
 
--- Lines 838-840
+-- Lines 856-858
 function CopActionShoot:need_upd()
 	return true
 end
 
--- Lines 844-880
+-- Lines 862-898
 function CopActionShoot:_get_transition_target_pos(shoot_from_pos, attention, t)
 	local transition = self._aim_transition
 	local prog = (t - transition.start_t) / transition.duration
@@ -819,7 +829,7 @@ function CopActionShoot:_get_transition_target_pos(shoot_from_pos, attention, t)
 	return target_pos, target_vec, target_dis, autotarget
 end
 
--- Lines 884-906
+-- Lines 902-924
 function CopActionShoot:_get_target_pos(shoot_from_pos, attention)
 	local target_pos, target_vec, target_dis, autotarget
 
@@ -849,7 +859,7 @@ function CopActionShoot:_get_target_pos(shoot_from_pos, attention)
 	return target_pos, target_vec, target_dis, autotarget
 end
 
--- Lines 910-916
+-- Lines 928-934
 function CopActionShoot:set_ik_preset(preset_name)
 	self[self._ik_preset.stop](self)
 
@@ -860,7 +870,7 @@ function CopActionShoot:set_ik_preset(preset_name)
 	self[preset_data.start](self)
 end
 
--- Lines 920-930
+-- Lines 938-948
 function CopActionShoot:_begin_ik_spine()
 	if self._modifier then
 		return
@@ -875,7 +885,7 @@ function CopActionShoot:_begin_ik_spine()
 	self._mod_enable_t = nil
 end
 
--- Lines 934-943
+-- Lines 952-961
 function CopActionShoot:_stop_ik_spine()
 	if not self._modifier then
 		return
@@ -888,7 +898,7 @@ function CopActionShoot:_stop_ik_spine()
 	self._modifier_on = nil
 end
 
--- Lines 947-966
+-- Lines 965-984
 function CopActionShoot:_upd_ik_spine(target_vec, fwd_dot, t)
 	if fwd_dot > 0.5 then
 		if not self._modifier_on then
@@ -914,12 +924,12 @@ function CopActionShoot:_upd_ik_spine(target_vec, fwd_dot, t)
 	end
 end
 
--- Lines 970-972
+-- Lines 988-990
 function CopActionShoot:_get_blend_ik_spine()
 	return self._modifier:blend()
 end
 
--- Lines 976-988
+-- Lines 994-1006
 function CopActionShoot:_begin_ik_r_arm()
 	if self._head_modifier then
 		return
@@ -935,7 +945,7 @@ function CopActionShoot:_begin_ik_r_arm()
 	self:_set_ik_updator("_upd_ik_r_arm")
 end
 
--- Lines 992-1003
+-- Lines 1010-1021
 function CopActionShoot:_stop_ik_r_arm()
 	if not self._head_modifier then
 		return
@@ -951,7 +961,7 @@ function CopActionShoot:_stop_ik_r_arm()
 	self._modifier_on = nil
 end
 
--- Lines 1007-1029
+-- Lines 1025-1047
 function CopActionShoot:_upd_ik_r_arm(target_vec, fwd_dot, t)
 	if fwd_dot > 0.5 then
 		if not self._modifier_on then
@@ -980,17 +990,17 @@ function CopActionShoot:_upd_ik_r_arm(target_vec, fwd_dot, t)
 	end
 end
 
--- Lines 1033-1035
+-- Lines 1051-1053
 function CopActionShoot:_get_blend_ik_r_arm()
 	return self._r_arm_modifier:blend()
 end
 
--- Lines 1039-1041
+-- Lines 1057-1059
 function CopActionShoot:_set_ik_updator(name)
 	self._upd_ik = self[name]
 end
 
--- Lines 1045-1074
+-- Lines 1063-1092
 function CopActionShoot:_chk_start_melee(was_synced)
 	local melee_weapon = self._unit:base():melee_weapon()
 	local is_weapon = melee_weapon == "weapon"
@@ -1028,7 +1038,7 @@ function CopActionShoot:_chk_start_melee(was_synced)
 	return state and true
 end
 
--- Lines 1076-1084
+-- Lines 1094-1102
 function CopActionShoot:sync_start_melee()
 	if self._shield_unit or self._ext_anim.melee then
 		return
@@ -1037,7 +1047,7 @@ function CopActionShoot:sync_start_melee()
 	self:_chk_start_melee(true)
 end
 
--- Lines 1088-1187
+-- Lines 1106-1205
 function CopActionShoot:anim_clbk_melee_strike()
 	if not self._attention then
 		return

@@ -637,7 +637,7 @@ function CopMovement:update(unit, t, dt)
 	end
 end
 
--- Lines 764-857
+-- Lines 764-860
 function CopMovement:_upd_actions(t)
 	local a_actions = self._active_actions
 	local has_no_action = true
@@ -653,21 +653,23 @@ function CopMovement:_upd_actions(t)
 				end
 
 				self._ext_brain:action_complete_clbk(action)
-
-				for _, action in ipairs(a_actions) do
-					if action then
-						has_no_action = nil
-
-						break
-					end
-				end
 			else
 				if action.update then
 					action:update(t)
 				end
 
-				need_upd = need_upd or action.need_upd and action:need_upd()
+				need_upd = need_upd or action.need_upd and action:need_upd() or action.expired and action:expired() or false
 				has_no_action = nil
+			end
+		end
+	end
+
+	if has_no_action then
+		for _, action in ipairs(a_actions) do
+			if action then
+				has_no_action = nil
+
+				break
 			end
 		end
 	end
@@ -752,7 +754,7 @@ function CopMovement:_upd_actions(t)
 	end
 end
 
--- Lines 861-908
+-- Lines 864-911
 function CopMovement:_upd_stance(t)
 	if self._stance.transition then
 		local stance = self._stance
@@ -815,18 +817,18 @@ function CopMovement:_upd_stance(t)
 	end
 end
 
--- Lines 912-914
+-- Lines 915-917
 function CopMovement:on_anim_freeze(state)
 	self._frozen = state
 end
 
--- Lines 918-925
+-- Lines 921-928
 function CopMovement:upd_m_head_pos()
 	self._obj_head:m_position(self._m_head_pos)
 	self._obj_spine:m_position(self._m_com)
 end
 
--- Lines 929-940
+-- Lines 932-943
 function CopMovement:set_position(pos)
 	mvec3_set(self._m_pos, pos)
 	mvec3_set(self._m_stand_pos, pos)
@@ -837,7 +839,7 @@ function CopMovement:set_position(pos)
 	self._obj_spine:m_position(self._m_com)
 end
 
--- Lines 942-950
+-- Lines 945-953
 function CopMovement:set_m_pos(pos)
 	mvec3_set(self._m_pos, pos)
 	mvec3_set(self._m_stand_pos, pos)
@@ -847,7 +849,7 @@ function CopMovement:set_m_pos(pos)
 	self._obj_spine:m_position(self._m_com)
 end
 
--- Lines 954-963
+-- Lines 957-966
 function CopMovement:set_rotation(rot)
 	mrot_set(self._m_rot, rot:yaw(), 0, 0)
 	mrot_y(self._m_rot, self._m_fwd)
@@ -857,7 +859,7 @@ function CopMovement:set_rotation(rot)
 	mrot_z(self._m_head_rot, self._m_head_fwd)
 end
 
--- Lines 965-971
+-- Lines 968-974
 function CopMovement:set_m_rot(rot)
 	mrot_set(self._m_rot, rot:yaw(), 0, 0)
 	mrot_y(self._m_rot, self._m_fwd)
@@ -866,87 +868,87 @@ function CopMovement:set_m_rot(rot)
 	mrot_z(self._m_head_rot, self._m_head_fwd)
 end
 
--- Lines 975-977
+-- Lines 978-980
 function CopMovement:m_pos()
 	return self._m_pos
 end
 
--- Lines 981-983
+-- Lines 984-986
 function CopMovement:m_stand_pos()
 	return self._m_stand_pos
 end
 
--- Lines 987-989
+-- Lines 990-992
 function CopMovement:m_com()
 	return self._m_com
 end
 
--- Lines 993-995
+-- Lines 996-998
 function CopMovement:m_fwd()
 	return self._m_fwd
 end
 
--- Lines 999-1001
+-- Lines 1002-1004
 function CopMovement:m_right()
 	return self._m_right
 end
 
--- Lines 1005-1007
+-- Lines 1008-1010
 function CopMovement:m_rot()
 	return self._m_rot
 end
 
--- Lines 1011-1013
+-- Lines 1014-1016
 function CopMovement:m_head_pos()
 	return self._m_head_pos
 end
 
--- Lines 1017-1019
+-- Lines 1020-1022
 function CopMovement:m_head_rot()
 	return self._m_head_rot
 end
 
--- Lines 1023-1025
+-- Lines 1026-1028
 function CopMovement:m_head_fwd()
 	return self._m_head_fwd
 end
 
--- Lines 1029-1031
+-- Lines 1032-1034
 function CopMovement:m_newest_pos()
 	return self._m_pos
 end
 
--- Lines 1035-1037
+-- Lines 1038-1040
 function CopMovement:m_detect_pos()
 	return self._m_head_pos
 end
 
--- Lines 1041-1043
+-- Lines 1044-1046
 function CopMovement:detect_look_dir()
 	return self._m_head_fwd
 end
 
--- Lines 1047-1049
+-- Lines 1050-1052
 function CopMovement:move_vec()
 	return self._move_dir
 end
 
--- Lines 1053-1055
+-- Lines 1056-1058
 function CopMovement:get_object(object_name)
 	return self._unit:get_object(object_name)
 end
 
--- Lines 1059-1061
+-- Lines 1062-1064
 function CopMovement:set_m_host_stop_pos(pos)
 	mvec3_set(self._m_host_stop_pos, pos)
 end
 
--- Lines 1065-1067
+-- Lines 1068-1070
 function CopMovement:m_host_stop_pos()
 	return self._m_host_stop_pos
 end
 
--- Lines 1074-1095
+-- Lines 1077-1098
 function CopMovement:_unfreeze_anims()
 	if not self._ext_base then
 		debug_pause_unit(self._unit, "[CopMovement:_unfreeze_anims] No _ext_base variable defined in movement extension for unit: ", self._unit)
@@ -976,7 +978,7 @@ CopMovement._can_replay_lookup = {
 	stand = true
 }
 
--- Lines 1102-1151
+-- Lines 1105-1154
 function CopMovement:play_redirect(redirect_name, at_time)
 	local was_frozen = self._frozen
 
@@ -1016,7 +1018,7 @@ function CopMovement:play_redirect(redirect_name, at_time)
 	return result
 end
 
--- Lines 1171-1191
+-- Lines 1174-1194
 function CopMovement:play_state(state_name, at_time)
 	local was_frozen = self._frozen
 
@@ -1033,7 +1035,7 @@ function CopMovement:play_state(state_name, at_time)
 	return result ~= IDS_EMPTY and result
 end
 
--- Lines 1195-1215
+-- Lines 1198-1218
 function CopMovement:play_state_idstr(state_name, at_time)
 	local was_frozen = self._frozen
 
@@ -1050,7 +1052,7 @@ function CopMovement:play_state_idstr(state_name, at_time)
 	return result ~= IDS_EMPTY and result
 end
 
--- Lines 1219-1231
+-- Lines 1222-1234
 function CopMovement:set_root_blend(state)
 	if state then
 		if self._root_blend_ref == 1 then
@@ -1067,7 +1069,7 @@ function CopMovement:set_root_blend(state)
 	end
 end
 
--- Lines 1243-1252
+-- Lines 1246-1255
 function CopMovement:chk_action_forbidden(action_type)
 	local t = TimerManager:game():time()
 
@@ -1078,7 +1080,7 @@ function CopMovement:chk_action_forbidden(action_type)
 	end
 end
 
--- Lines 1256-1263
+-- Lines 1259-1266
 function CopMovement:can_request_actions()
 	local full_body_action = self._active_actions[1]
 
@@ -1089,7 +1091,7 @@ function CopMovement:can_request_actions()
 	return true
 end
 
--- Lines 1265-1332
+-- Lines 1268-1335
 function CopMovement:action_request(action_desc)
 	if not self:can_request_actions() then
 		return
@@ -1105,7 +1107,7 @@ function CopMovement:action_request(action_desc)
 	local active_actions = self._active_actions
 	local interrupted_actions
 
-	-- Lines 1283-1295
+	-- Lines 1286-1298
 	local function _interrupt_action(body_part)
 		local old_action = active_actions[body_part]
 
@@ -1159,12 +1161,12 @@ function CopMovement:action_request(action_desc)
 	return success and action
 end
 
--- Lines 1336-1338
+-- Lines 1339-1341
 function CopMovement:get_action(body_part)
 	return self._active_actions[body_part]
 end
 
--- Lines 1342-1407
+-- Lines 1345-1410
 function CopMovement:set_attention(attention)
 	if not attention and not self._attention then
 		return
@@ -1242,7 +1244,7 @@ function CopMovement:set_attention(attention)
 	end
 end
 
--- Lines 1411-1421
+-- Lines 1414-1424
 function CopMovement:set_stance(new_stance_name, instant, execute_queued)
 	if not Network:is_server() then
 		return
@@ -1257,7 +1259,7 @@ function CopMovement:set_stance(new_stance_name, instant, execute_queued)
 	end
 end
 
--- Lines 1425-1430
+-- Lines 1428-1433
 function CopMovement:set_stance_by_code(new_stance_code, instant, execute_queued)
 	if self._stance.code ~= new_stance_code and Network:is_server() then
 		self._ext_network:send("set_stance", new_stance_code, instant or false, execute_queued or false)
@@ -1265,7 +1267,7 @@ function CopMovement:set_stance_by_code(new_stance_code, instant, execute_queued
 	end
 end
 
--- Lines 1434-1535
+-- Lines 1437-1538
 function CopMovement:_change_stance(stance_code, instant)
 	if self._tweak_data.allowed_stances then
 		if stance_code == 1 and not self._tweak_data.allowed_stances.ntl then
@@ -1383,7 +1385,7 @@ function CopMovement:_change_stance(stance_code, instant)
 	self:enable_update()
 end
 
--- Lines 1539-1556
+-- Lines 1542-1559
 function CopMovement:sync_stance(i_stance, instant, execute_queued)
 	if execute_queued and (self._active_actions[1] and self._active_actions[1]:type() ~= "idle" or self._active_actions[2] and self._active_actions[2]:type() ~= "idle") then
 		table.insert(self._queued_actions, {
@@ -1399,17 +1401,17 @@ function CopMovement:sync_stance(i_stance, instant, execute_queued)
 	self:_change_stance(i_stance, instant)
 end
 
--- Lines 1560-1562
+-- Lines 1563-1565
 function CopMovement:stance_name()
 	return self._stance.name
 end
 
--- Lines 1566-1568
+-- Lines 1569-1571
 function CopMovement:stance_code()
 	return self._stance.code
 end
 
--- Lines 1572-1592
+-- Lines 1575-1595
 function CopMovement:_chk_play_equip_weapon()
 	if self._stance.values[1] == 1 and not self._ext_anim.equip and not self._tweak_data.no_equip_anim and not self:chk_action_forbidden("action") then
 		local redir_res = self:play_redirect("equip")
@@ -1437,7 +1439,7 @@ function CopMovement:_chk_play_equip_weapon()
 	self._ext_inventory:set_weapon_enabled(true)
 end
 
--- Lines 1596-1665
+-- Lines 1599-1668
 function CopMovement:set_cool(state, giveaway, prevent_sync)
 	state = state and true or false
 
@@ -1503,32 +1505,32 @@ function CopMovement:set_cool(state, giveaway, prevent_sync)
 	end
 end
 
--- Lines 1669-1671
+-- Lines 1672-1674
 function CopMovement:cool()
 	return self._cool
 end
 
--- Lines 1673-1675
+-- Lines 1676-1678
 function CopMovement:coolness_giveaway()
 	return self._coolness_giveaway
 end
 
--- Lines 1677-1679
+-- Lines 1680-1682
 function CopMovement:set_giveaway(giveaway)
 	self._coolness_giveaway = giveaway
 end
 
--- Lines 1681-1683
+-- Lines 1684-1686
 function CopMovement:remove_giveaway()
 	self._coolness_giveaway = false
 end
 
--- Lines 1688-1690
+-- Lines 1691-1693
 function CopMovement:not_cool_t()
 	return self._not_cool_t
 end
 
--- Lines 1694-1717
+-- Lines 1697-1720
 function CopMovement:synch_attention(attention)
 	if attention and self._unit:character_damage():dead() then
 		debug_pause_unit(self._unit, "[CopMovement:synch_attention] dead AI", self._unit, inspect(attention))
@@ -1556,7 +1558,7 @@ function CopMovement:synch_attention(attention)
 	end
 end
 
--- Lines 1721-1736
+-- Lines 1724-1739
 function CopMovement:_add_attention_destroy_listener(attention)
 	if attention and attention.unit then
 		local listener_class = attention.unit:base() and attention.unit:base().add_destroy_listener and attention.unit:base() or attention.unit:unit_data() and attention.unit:unit_data().add_destroy_listener and attention.unit:unit_data()
@@ -1575,7 +1577,7 @@ function CopMovement:_add_attention_destroy_listener(attention)
 	end
 end
 
--- Lines 1740-1755
+-- Lines 1743-1758
 function CopMovement:_remove_attention_destroy_listener(attention)
 	if attention and attention.destroy_listener_key then
 		if not alive(attention.unit) then
@@ -1594,12 +1596,12 @@ function CopMovement:_remove_attention_destroy_listener(attention)
 	end
 end
 
--- Lines 1759-1761
+-- Lines 1762-1764
 function CopMovement:attention()
 	return self._attention
 end
 
--- Lines 1765-1771
+-- Lines 1768-1774
 function CopMovement:attention_unit_destroy_clbk(unit)
 	if Network:is_server() then
 		self:set_attention()
@@ -1608,7 +1610,7 @@ function CopMovement:attention_unit_destroy_clbk(unit)
 	end
 end
 
--- Lines 1777-1783
+-- Lines 1780-1786
 function CopMovement:set_allow_fire_on_client(state, unit)
 	if Network:is_server() then
 		unit:network():send_to_unit({
@@ -1619,7 +1621,7 @@ function CopMovement:set_allow_fire_on_client(state, unit)
 	end
 end
 
--- Lines 1787-1797
+-- Lines 1790-1800
 function CopMovement:set_allow_fire(state)
 	if self._allow_fire == state then
 		return
@@ -1634,7 +1636,7 @@ function CopMovement:set_allow_fire(state)
 	self:enable_update()
 end
 
--- Lines 1801-1809
+-- Lines 1804-1812
 function CopMovement:synch_allow_fire(state)
 	for _, action in pairs(self._active_actions) do
 		if action and action.allow_fire_clbk then
@@ -1646,7 +1648,7 @@ function CopMovement:synch_allow_fire(state)
 	self._action_common_data.allow_fire = state
 end
 
--- Lines 1813-1821
+-- Lines 1816-1824
 function CopMovement:linked(state, physical, parent_unit)
 	if state then
 		self._link_data = {
@@ -1662,19 +1664,19 @@ function CopMovement:linked(state, physical, parent_unit)
 	end
 end
 
--- Lines 1825-1828
+-- Lines 1828-1831
 function CopMovement:parent_clbk_unit_destroyed(parent_unit, key)
 	self._link_data = nil
 
 	parent_unit:base():remove_destroy_listener("CopMovement" .. tostring(self._unit:key()))
 end
 
--- Lines 1832-1834
+-- Lines 1835-1837
 function CopMovement:is_physically_linked()
 	return self._link_data and self._link_data.physical
 end
 
--- Lines 1838-1924
+-- Lines 1841-1927
 function CopMovement:upd_ground_ray(new_pos)
 	local cur_pos = self._m_pos
 
@@ -1748,7 +1750,7 @@ function CopMovement:upd_ground_ray(new_pos)
 	self._action_common_data.gnd_ray = fake_ray
 end
 
--- Lines 1928-2088
+-- Lines 1931-2091
 function CopMovement:on_suppressed(state)
 	local suppression = self._suppression
 	local end_value = state and 1 or 0
@@ -1880,7 +1882,7 @@ function CopMovement:on_suppressed(state)
 	self:enable_update()
 end
 
--- Lines 2092-2242
+-- Lines 2095-2245
 function CopMovement:damage_clbk(my_unit, damage_info)
 	local hurt_type = damage_info.result.type
 
@@ -2031,7 +2033,7 @@ function CopMovement:damage_clbk(my_unit, damage_info)
 	end
 end
 
--- Lines 2244-2281
+-- Lines 2247-2284
 function CopMovement:request_healed_action()
 	if self._tweak_data.ignore_medic_revive_animation then
 		return
@@ -2070,7 +2072,7 @@ function CopMovement:request_healed_action()
 	end
 end
 
--- Lines 2286-2288
+-- Lines 2289-2291
 function CopMovement:anim_clbk_spawn_effect(unit, effect_name, object_name)
 	World:effect_manager():spawn({
 		effect = Idstring(effect_name),
@@ -2078,12 +2080,12 @@ function CopMovement:anim_clbk_spawn_effect(unit, effect_name, object_name)
 	})
 end
 
--- Lines 2290-2292
+-- Lines 2293-2295
 function CopMovement:anim_clbk_footstep(unit)
 	managers.game_play_central:request_play_footstep(unit, self._m_pos)
 end
 
--- Lines 2296-2306
+-- Lines 2299-2309
 function CopMovement:get_footstep_event()
 	local event_name
 
@@ -2098,7 +2100,7 @@ function CopMovement:get_footstep_event()
 	return event_name
 end
 
--- Lines 2310-2315
+-- Lines 2313-2318
 function CopMovement:get_walk_to_pos()
 	local leg_action = self._active_actions[1] or self._active_actions[2]
 
@@ -2107,7 +2109,7 @@ function CopMovement:get_walk_to_pos()
 	end
 end
 
--- Lines 2319-2325
+-- Lines 2322-2328
 function CopMovement:anim_clbk_death_drop(...)
 	for _, action in ipairs(self._active_actions) do
 		if action and action.on_death_drop then
@@ -2116,7 +2118,7 @@ function CopMovement:anim_clbk_death_drop(...)
 	end
 end
 
--- Lines 2329-2335
+-- Lines 2332-2338
 function CopMovement:on_death_exit()
 	for _, action in ipairs(self._active_actions) do
 		if action and action.on_death_exit then
@@ -2125,7 +2127,7 @@ function CopMovement:on_death_exit()
 	end
 end
 
--- Lines 2339-2344
+-- Lines 2342-2347
 function CopMovement:anim_clbk_reload_exit()
 	if self._ext_inventory:equipped_unit() then
 		self._ext_inventory:equipped_unit():base():on_reload()
@@ -2134,7 +2136,7 @@ function CopMovement:anim_clbk_reload_exit()
 	self:destroy_magazine_in_hand()
 end
 
--- Lines 2348-2354
+-- Lines 2351-2357
 function CopMovement:anim_clbk_force_ragdoll()
 	for _, action in ipairs(self._active_actions) do
 		if action and action.force_ragdoll then
@@ -2143,7 +2145,7 @@ function CopMovement:anim_clbk_force_ragdoll()
 	end
 end
 
--- Lines 2358-2375
+-- Lines 2361-2378
 function CopMovement:anim_clbk_rope(unit, state)
 	if state == "on" then
 		if self._rope then
@@ -2168,22 +2170,22 @@ function CopMovement:anim_clbk_rope(unit, state)
 	end
 end
 
--- Lines 2379-2381
+-- Lines 2382-2384
 function CopMovement:rope_unit()
 	return self._rope
 end
 
--- Lines 2383-2385
+-- Lines 2386-2388
 function CopMovement:died_on_rope()
 	return self._rope_death
 end
 
--- Lines 2389-2391
+-- Lines 2392-2394
 function CopMovement:pos_rsrv_id()
 	return self._pos_rsrv_id
 end
 
--- Lines 2395-2401
+-- Lines 2398-2404
 function CopMovement:anim_clbk_melee_strike(unit)
 	for body_part, action in pairs(self._active_actions) do
 		if action and action.anim_clbk_melee_strike then
@@ -2192,14 +2194,14 @@ function CopMovement:anim_clbk_melee_strike(unit)
 	end
 end
 
--- Lines 2405-2408
+-- Lines 2408-2411
 function CopMovement:anim_clbk_set_visibility(unit, state)
 	state = state == true and true or false
 
 	self._unit:set_visible(state)
 end
 
--- Lines 2412-2415
+-- Lines 2415-2418
 function CopMovement:anim_clbk_wanted_item(unit, item_type, align_place, droppable)
 	self._wanted_items = self._wanted_items or {}
 
@@ -2210,7 +2212,7 @@ function CopMovement:anim_clbk_wanted_item(unit, item_type, align_place, droppab
 	})
 end
 
--- Lines 2419-2426
+-- Lines 2422-2429
 function CopMovement:anim_clbk_block_info(unit, preset_name, block_state)
 	local state_bool = block_state == "true" and true or false
 
@@ -2221,7 +2223,7 @@ function CopMovement:anim_clbk_block_info(unit, preset_name, block_state)
 	end
 end
 
--- Lines 2430-2437
+-- Lines 2433-2440
 function CopMovement:anim_clbk_ik_change(unit)
 	local preset_name = self._ext_anim.base_aim_ik
 
@@ -2232,7 +2234,7 @@ function CopMovement:anim_clbk_ik_change(unit)
 	end
 end
 
--- Lines 2441-2447
+-- Lines 2444-2450
 function CopMovement:anim_clbk_enter_vehicle(unit)
 	if self.vehicle_unit and self.vehicle_seat then
 		self.vehicle_unit:vehicle_driving():on_team_ai_enter(self._unit)
@@ -2241,7 +2243,7 @@ function CopMovement:anim_clbk_enter_vehicle(unit)
 	end
 end
 
--- Lines 2451-2468
+-- Lines 2454-2471
 function CopMovement:anim_clbk_police_called(unit)
 	if Network:is_server() then
 		if not managers.groupai:state():is_ecm_jammer_active("call") then
@@ -2261,12 +2263,12 @@ function CopMovement:anim_clbk_police_called(unit)
 	end
 end
 
--- Lines 2472-2474
+-- Lines 2475-2477
 function CopMovement:anim_clbk_stance(unit, stance_name, instant)
 	self:set_stance(stance_name, instant)
 end
 
--- Lines 2478-2485
+-- Lines 2481-2488
 function CopMovement:spawn_wanted_items()
 	if self._wanted_items then
 		for _, spawn_info in ipairs(self._wanted_items) do
@@ -2279,7 +2281,7 @@ end
 
 local ids_unit = IDS_UNIT
 
--- Lines 2490-2530
+-- Lines 2493-2533
 function CopMovement:_equip_item(item_type, align_place, droppable)
 	local align_name = self._gadgets.aligns[align_place]
 
@@ -2330,17 +2332,17 @@ function CopMovement:_equip_item(item_type, align_place, droppable)
 	self._spawneditems[item_type] = item_unit:key()
 end
 
--- Lines 2534-2536
+-- Lines 2537-2539
 function CopMovement:anim_clbk_drop_held_items()
 	self:drop_held_items()
 end
 
--- Lines 2540-2542
+-- Lines 2543-2545
 function CopMovement:anim_clbk_flush_wanted_items()
 	self._wanted_items = nil
 end
 
--- Lines 2546-2588
+-- Lines 2549-2591
 function CopMovement:drop_held_items()
 	if not self._droppable_gadgets then
 		return
@@ -2390,7 +2392,7 @@ function CopMovement:drop_held_items()
 	self._droppable_gadgets = nil
 end
 
--- Lines 2592-2608
+-- Lines 2595-2611
 function CopMovement:_destroy_gadgets()
 	if not self._equipped_gadgets then
 		return
@@ -2409,7 +2411,7 @@ function CopMovement:_destroy_gadgets()
 	self._spawneditems = {}
 end
 
--- Lines 2612-2629
+-- Lines 2615-2632
 function CopMovement:anim_clbk_enemy_spawn_melee_item()
 	if alive(self._melee_item_unit) then
 		return
@@ -2429,7 +2431,7 @@ function CopMovement:anim_clbk_enemy_spawn_melee_item()
 	end
 end
 
--- Lines 2631-2637
+-- Lines 2634-2640
 function CopMovement:anim_clbk_enemy_unspawn_melee_item()
 	if alive(self._melee_item_unit) then
 		self._melee_item_unit:unlink()
@@ -2439,7 +2441,7 @@ function CopMovement:anim_clbk_enemy_unspawn_melee_item()
 	end
 end
 
--- Lines 2641-2758
+-- Lines 2644-2761
 function CopMovement:clbk_inventory(unit, event)
 	if event ~= "shield_equip" and event ~= "shield_unequip" then
 		local weapon = self._ext_inventory:equipped_unit()
@@ -2566,17 +2568,17 @@ function CopMovement:clbk_inventory(unit, event)
 	end
 end
 
--- Lines 2762-2764
+-- Lines 2765-2767
 function CopMovement:get_reload_speed_multiplier()
 	return self._reload_speed_multiplier
 end
 
--- Lines 2766-2768
+-- Lines 2769-2771
 function CopMovement:get_looped_reload_time()
 	return self._looped_reload_time
 end
 
--- Lines 2771-2777
+-- Lines 2774-2780
 function CopMovement:get_hold_type_weight(hold)
 	if tweak_data.animation.hold_types[hold] then
 		return tweak_data.animation.hold_types[hold].weight
@@ -2585,7 +2587,7 @@ function CopMovement:get_hold_type_weight(hold)
 	end
 end
 
--- Lines 2780-2796
+-- Lines 2783-2799
 function CopMovement:anim_clbk_start_reload_looped()
 	local redir_res = self:play_redirect("reload_looped")
 
@@ -2602,7 +2604,7 @@ function CopMovement:anim_clbk_start_reload_looped()
 	end
 end
 
--- Lines 2800-2817
+-- Lines 2803-2820
 function CopMovement:sync_shot_blank(impact)
 	local equipped_weapon = self._ext_inventory:equipped_unit()
 
@@ -2627,7 +2629,7 @@ function CopMovement:sync_shot_blank(impact)
 	end
 end
 
--- Lines 2821-2839
+-- Lines 2824-2842
 function CopMovement:_get_latest_tase_action()
 	if self._queued_actions then
 		local action
@@ -2648,7 +2650,7 @@ function CopMovement:_get_latest_tase_action()
 	end
 end
 
--- Lines 2841-2849
+-- Lines 2844-2852
 function CopMovement:sync_taser_fire()
 	local tase_action, is_queued = self:_get_latest_tase_action()
 
@@ -2659,55 +2661,55 @@ function CopMovement:sync_taser_fire()
 	end
 end
 
--- Lines 2854-2856
+-- Lines 2857-2859
 function CopMovement:should_stay()
 	return self._should_stay
 end
 
--- Lines 2858-2860
+-- Lines 2861-2863
 function CopMovement:set_should_stay(should_stay)
 	self._should_stay = should_stay
 end
 
--- Lines 2865-2867
+-- Lines 2868-2870
 function CopMovement:carrying_bag()
 	return self._carry_unit and true or false
 end
 
--- Lines 2869-2873
+-- Lines 2872-2876
 function CopMovement:set_carrying_bag(unit)
 	self._carry_unit = unit or nil
 
 	self:set_carry_speed_modifier()
 end
 
--- Lines 2875-2878
+-- Lines 2878-2881
 function CopMovement:carry_id()
 	local carry_ext = self:carry_data()
 
 	return carry_ext and carry_ext:carry_id()
 end
 
--- Lines 2880-2882
+-- Lines 2883-2885
 function CopMovement:carry_data()
 	return self._carry_unit and self._carry_unit:carry_data()
 end
 
--- Lines 2884-2887
+-- Lines 2887-2890
 function CopMovement:carry_tweak()
 	local carry_ext = self:carry_data()
 
 	return carry_ext and carry_ext:carry_tweak()
 end
 
--- Lines 2889-2892
+-- Lines 2892-2895
 function CopMovement:carry_type_tweak()
 	local carry_ext = self:carry_data()
 
 	return carry_ext and carry_ext:carry_type_tweak()
 end
 
--- Lines 2894-2901
+-- Lines 2897-2904
 function CopMovement:bank_carry()
 	local carry_data = self:carry_data()
 
@@ -2719,7 +2721,7 @@ function CopMovement:bank_carry()
 	end
 end
 
--- Lines 2903-2918
+-- Lines 2906-2921
 function CopMovement:throw_bag(target_unit, reason)
 	if not self:carrying_bag() then
 		return
@@ -2740,12 +2742,12 @@ function CopMovement:throw_bag(target_unit, reason)
 	end
 end
 
--- Lines 2921-2923
+-- Lines 2924-2926
 function CopMovement:was_carrying_bag()
 	return self._was_carrying
 end
 
--- Lines 2927-2937
+-- Lines 2930-2940
 function CopMovement:sync_throw_bag(carry_unit, target_unit)
 	if alive(target_unit) then
 		local dir = target_unit:position() - self._unit:position()
@@ -2759,7 +2761,7 @@ function CopMovement:sync_throw_bag(carry_unit, target_unit)
 	end
 end
 
--- Lines 2939-2953
+-- Lines 2942-2956
 function CopMovement:set_carry_speed_modifier()
 	local tweak = self:carry_type_tweak()
 
@@ -2776,7 +2778,7 @@ function CopMovement:set_carry_speed_modifier()
 	self._carry_speed_modifier = nil
 end
 
--- Lines 2957-2970
+-- Lines 2960-2973
 function CopMovement:set_hostage_speed_modifier(enable)
 	if enable then
 		local char_tweak_mul = self._tweak_data.hostage_move_speed or 1
@@ -2792,7 +2794,7 @@ function CopMovement:set_hostage_speed_modifier(enable)
 	self._hostage_speed_modifier = nil
 end
 
--- Lines 2972-2984
+-- Lines 2975-2987
 function CopMovement:speed_modifier()
 	local final_modifier = 1
 
@@ -2807,7 +2809,7 @@ function CopMovement:speed_modifier()
 	return final_modifier ~= 1 and final_modifier
 end
 
--- Lines 2988-3090
+-- Lines 2991-3093
 function CopMovement:save(save_data)
 	local my_save_data = {}
 
@@ -2864,7 +2866,7 @@ function CopMovement:save(save_data)
 
 		my_save_data.equipped_gadgets = equipped_items
 
-		-- Lines 3046-3055
+		-- Lines 3049-3058
 		local function _get_item_type_from_unit(item_unit)
 			local wanted_item_name = item_unit:name()
 
@@ -2877,7 +2879,7 @@ function CopMovement:save(save_data)
 			end
 		end
 
-		-- Lines 3057-3068
+		-- Lines 3060-3071
 		local function _is_item_droppable(item_unit)
 			if not self._droppable_gadgets then
 				return
@@ -2918,7 +2920,7 @@ function CopMovement:save(save_data)
 	end
 end
 
--- Lines 3094-3154
+-- Lines 3097-3157
 function CopMovement:load(load_data)
 	local my_load_data = load_data.movement
 
@@ -2974,21 +2976,21 @@ function CopMovement:load(load_data)
 	end
 end
 
--- Lines 3158-3161
+-- Lines 3161-3164
 function CopMovement:clbk_team_def()
 	self._team = managers.groupai:state():team_data(self._team.id)
 
 	managers.groupai:state():remove_listener("CopMovement_team_def_" .. tostring(self._unit:key()))
 end
 
--- Lines 3165-3169
+-- Lines 3168-3172
 function CopMovement:tweak_data_clbk_reload()
 	self._tweak_data = tweak_data.character[self._ext_base._tweak_table]
 	self._action_common_data = self._action_common_data or {}
 	self._action_common_data.char_tweak = self._tweak_data
 end
 
--- Lines 3173-3192
+-- Lines 3176-3195
 function CopMovement:_clbk_tweak_data_changed(old_tweak_data, new_tweak_data)
 	self:tweak_data_clbk_reload()
 
@@ -3009,7 +3011,7 @@ function CopMovement:_clbk_tweak_data_changed(old_tweak_data, new_tweak_data)
 	end
 end
 
--- Lines 3196-3229
+-- Lines 3199-3232
 function CopMovement:_chk_start_queued_action()
 	local queued_actions = self._queued_actions
 
@@ -3039,17 +3041,17 @@ function CopMovement:_chk_start_queued_action()
 	end
 end
 
--- Lines 3233-3235
+-- Lines 3236-3238
 function CopMovement:_push_back_queued_action(action_desc)
 	table.insert(self._queued_actions, action_desc)
 end
 
--- Lines 3239-3241
+-- Lines 3242-3244
 function CopMovement:_push_front_queued_action(action_desc)
 	table.insert(self._queued_actions, 1, action_desc)
 end
 
--- Lines 3245-3271
+-- Lines 3248-3274
 function CopMovement:_cancel_latest_action(search_type, explicit)
 	if self._queued_actions then
 		for i = #self._queued_actions, 1, -1 do
@@ -3081,7 +3083,7 @@ function CopMovement:_cancel_latest_action(search_type, explicit)
 	end
 end
 
--- Lines 3275-3293
+-- Lines 3278-3296
 function CopMovement:_get_latest_walk_action(explicit)
 	if self._queued_actions then
 		for i = #self._queued_actions, 1, -1 do
@@ -3100,7 +3102,7 @@ function CopMovement:_get_latest_walk_action(explicit)
 	end
 end
 
--- Lines 3297-3312
+-- Lines 3300-3315
 function CopMovement:_get_latest_act_action(body_part)
 	if self._queued_actions then
 		for i = #self._queued_actions, 1, -1 do
@@ -3115,7 +3117,7 @@ function CopMovement:_get_latest_act_action(body_part)
 	end
 end
 
--- Lines 3316-3338
+-- Lines 3319-3341
 function CopMovement:sync_action_walk_nav_point(pos, explicit)
 	local walk_action, is_queued = self:_get_latest_walk_action(explicit)
 
@@ -3142,18 +3144,18 @@ function CopMovement:sync_action_walk_nav_point(pos, explicit)
 	end
 end
 
--- Lines 3342-3355
+-- Lines 3345-3358
 function CopMovement:sync_action_walk_nav_link(pos, rot, anim_index, from_idle)
 	local nav_link = self._actions.walk.synthesize_nav_link(pos, rot, self._actions.act:_get_act_name_from_index(anim_index), from_idle)
 	local walk_action, is_queued = self:_get_latest_walk_action()
 
 	if is_queued then
-		-- Lines 3347-3347
+		-- Lines 3350-3350
 		function nav_link.element.value(element, name)
 			return element[name]
 		end
 
-		-- Lines 3348-3348
+		-- Lines 3351-3351
 		function nav_link.element.nav_link_wants_align_pos(element)
 			return element.from_idle
 		end
@@ -3166,7 +3168,7 @@ function CopMovement:sync_action_walk_nav_link(pos, rot, anim_index, from_idle)
 	end
 end
 
--- Lines 3359-3370
+-- Lines 3362-3373
 function CopMovement:sync_action_walk_stop(explicit)
 	local walk_action, is_queued = self:_get_latest_walk_action()
 
@@ -3181,7 +3183,7 @@ function CopMovement:sync_action_walk_stop(explicit)
 	end
 end
 
--- Lines 3374-3389
+-- Lines 3377-3392
 function CopMovement:_get_latest_spooc_action(action_id)
 	if self._queued_actions then
 		for i = #self._queued_actions, 1, -1 do
@@ -3198,7 +3200,7 @@ function CopMovement:_get_latest_spooc_action(action_id)
 	end
 end
 
--- Lines 3393-3412
+-- Lines 3396-3415
 function CopMovement:sync_action_spooc_nav_point(pos, action_id)
 	local spooc_action, is_queued = self:_get_latest_spooc_action(action_id)
 
@@ -3221,7 +3223,7 @@ function CopMovement:sync_action_spooc_nav_point(pos, action_id)
 	end
 end
 
--- Lines 3416-3446
+-- Lines 3419-3449
 function CopMovement:sync_action_spooc_stop(pos, nav_index, action_id)
 	local spooc_action, is_queued = self:_get_latest_spooc_action(action_id)
 
@@ -3258,7 +3260,7 @@ function CopMovement:sync_action_spooc_stop(pos, nav_index, action_id)
 	end
 end
 
--- Lines 3450-3463
+-- Lines 3453-3466
 function CopMovement:sync_action_spooc_strike(pos, action_id)
 	local spooc_action, is_queued = self:_get_latest_spooc_action(action_id)
 
@@ -3275,12 +3277,12 @@ function CopMovement:sync_action_spooc_strike(pos, action_id)
 	end
 end
 
--- Lines 3467-3469
+-- Lines 3470-3472
 function CopMovement:sync_action_tase_end()
 	self:_cancel_latest_action("tase")
 end
 
--- Lines 3473-3481
+-- Lines 3476-3484
 function CopMovement:sync_pose(pose_code)
 	if self._ext_damage:dead() then
 		return
@@ -3295,7 +3297,7 @@ function CopMovement:sync_pose(pose_code)
 	self:action_request(new_action_data)
 end
 
--- Lines 3485-3529
+-- Lines 3488-3532
 function CopMovement:sync_action_act_start(index, body_part, blocks_hurt, clamp_to_graph, needs_full_blend, start_rot, start_pos)
 	if self._ext_damage:dead() then
 		return
@@ -3341,7 +3343,7 @@ function CopMovement:sync_action_act_start(index, body_part, blocks_hurt, clamp_
 	self:action_request(action_data)
 end
 
--- Lines 3533-3546
+-- Lines 3536-3549
 function CopMovement:sync_action_act_end(body_part)
 	local act_action, queued = self:_get_latest_act_action(body_part)
 
@@ -3359,7 +3361,7 @@ function CopMovement:sync_action_act_end(body_part)
 	end
 end
 
--- Lines 3550-3585
+-- Lines 3553-3588
 function CopMovement:sync_action_dodge_start(body_part, var, side, rot, speed, shoot_acc)
 	if self._ext_damage:dead() then
 		return
@@ -3397,17 +3399,68 @@ function CopMovement:sync_action_dodge_start(body_part, var, side, rot, speed, s
 	self:action_request(action_data)
 end
 
--- Lines 3589-3591
+-- Lines 3592-3594
 function CopMovement:sync_action_dodge_end()
 	self:_cancel_latest_action("dodge")
 end
 
--- Lines 3635-3637
-function CopMovement:sync_action_aim_end()
-	self:_cancel_latest_action("shoot")
+-- Lines 3598-3652
+function CopMovement:sync_action_aim_state(state)
+	if not state and not self._ext_anim.reload then
+		local weapon = self._ext_inventory:equipped_unit()
+		local weapon_base = alive(weapon) and weapon:base()
+		local ammo_base = weapon_base and weapon_base.ammo_base and weapon_base:ammo_base()
+
+		if ammo_base and ammo_base.get_ammo_remaining_in_clip and ammo_base:get_ammo_remaining_in_clip() == 0 then
+			ammo_base:on_reload()
+		end
+	end
+
+	local new_action_type = state and "shoot" or self._ext_anim.reload and "reload" or "idle"
+	local action_to_stop_type = state and "reload" or "shoot"
+	local body_part = 3
+	local new_action_desc = {
+		type = new_action_type,
+		body_part = body_part
+	}
+
+	if state then
+		new_action_desc.block_type = "action"
+	end
+
+	if self._queued_actions then
+		for i = #self._queued_actions, 1, -1 do
+			local action_desc = self._queued_actions[i]
+
+			if action_desc.body_part == body_part and action_desc.type == action_to_stop_type then
+				table.remove(self._queued_actions, i)
+				self:action_request(new_action_desc)
+				self:_chk_start_queued_action()
+
+				return
+			end
+		end
+	end
+
+	local action = self._active_actions[body_part]
+
+	if action and action:type() == action_to_stop_type then
+		self._active_actions[body_part] = false
+
+		if action.on_exit then
+			action:on_exit(new_action_desc)
+		end
+
+		self:action_request(new_action_desc)
+		self._ext_brain:action_complete_clbk(action)
+	else
+		self:action_request(new_action_desc)
+	end
+
+	self:_chk_start_queued_action()
 end
 
--- Lines 3642-3687
+-- Lines 3656-3700
 function CopMovement:sync_action_hurt_end()
 	for i = #self._queued_actions, 1, -1 do
 		if self._queued_actions[i].type == "hurt" then
@@ -3448,8 +3501,9 @@ function CopMovement:sync_action_hurt_end()
 			local res = CopMovement.action_request(self, action_data)
 		else
 			self:_chk_start_queued_action()
-			self._ext_brain:action_complete_clbk(action)
 		end
+
+		self._ext_brain:action_complete_clbk(action)
 
 		return
 	end
@@ -3457,7 +3511,7 @@ function CopMovement:sync_action_hurt_end()
 	debug_pause("[CopMovement:sync_action_hurt_end] no queued or ongoing hurt action", self._unit, inspect(self._queued_actions), inspect(self._active_actions))
 end
 
--- Lines 3691-3704
+-- Lines 3704-3717
 function CopMovement:sync_action_melee_attack(body_part)
 	local action = self._active_actions[body_part]
 
@@ -3466,7 +3520,7 @@ function CopMovement:sync_action_melee_attack(body_part)
 	end
 end
 
--- Lines 3709-3715
+-- Lines 3722-3728
 function CopMovement:enable_update(force_head_upd)
 	if not self._need_upd then
 		self._unit:set_extension_update_enabled(IDS_MOVEMENT, true)
@@ -3477,12 +3531,12 @@ function CopMovement:enable_update(force_head_upd)
 	self._force_head_upd = self._force_head_upd or force_head_upd
 end
 
--- Lines 3719-3721
+-- Lines 3732-3734
 function CopMovement:ground_ray()
 	return self._gnd_ray
 end
 
--- Lines 3725-3731
+-- Lines 3738-3744
 function CopMovement:on_nav_link_unregistered(element_id)
 	for body_part, action in pairs(self._active_actions) do
 		if action and action.on_nav_link_unregistered then
@@ -3491,7 +3545,7 @@ function CopMovement:on_nav_link_unregistered(element_id)
 	end
 end
 
--- Lines 3735-3787
+-- Lines 3748-3800
 function CopMovement:pre_destroy()
 	self._pre_destroyed = true
 
@@ -3550,7 +3604,7 @@ function CopMovement:pre_destroy()
 	end
 end
 
--- Lines 3791-3797
+-- Lines 3804-3810
 function CopMovement:on_anim_act_clbk(anim_act)
 	for body_part, action in ipairs(self._active_actions) do
 		if action and action.anim_act_clbk then
@@ -3559,7 +3613,7 @@ function CopMovement:on_anim_act_clbk(anim_act)
 	end
 end
 
--- Lines 3802-3820
+-- Lines 3815-3833
 function CopMovement:clbk_sync_attention(attention)
 	if not alive(self._unit) or self._unit:id() == -1 then
 		return
@@ -3580,7 +3634,7 @@ function CopMovement:clbk_sync_attention(attention)
 	end
 end
 
--- Lines 3824-3840
+-- Lines 3837-3853
 function CopMovement:set_team(team_data)
 	self._team = team_data
 
@@ -3597,19 +3651,19 @@ function CopMovement:set_team(team_data)
 	end
 end
 
--- Lines 3844-3846
+-- Lines 3857-3859
 function CopMovement:team()
 	return self._team
 end
 
--- Lines 3850-3853
+-- Lines 3863-3866
 function CopMovement:get_location_id()
 	local metadata = managers.navigation:get_nav_seg_metadata(self._standing_nav_seg_id)
 
 	return metadata and metadata.location_id
 end
 
--- Lines 3860-3871
+-- Lines 3873-3884
 function CopMovement:in_smoke()
 	if self._ext_brain:converted() then
 		return TeamAIMovement.in_smoke(self)
@@ -3626,14 +3680,14 @@ function CopMovement:in_smoke()
 	return false, nil, nil
 end
 
--- Lines 3900-3903
+-- Lines 3913-3916
 function CopMovement:_equipped_weapon_base()
 	local equipped_weapon = self._unit:inventory():equipped_unit()
 
 	return alive(equipped_weapon) and equipped_weapon:base()
 end
 
--- Lines 3905-3910
+-- Lines 3918-3923
 function CopMovement:_equipped_weapon_crew_tweak_data()
 	local equipped_weapon = self:_equipped_weapon_base()
 
@@ -3642,7 +3696,7 @@ function CopMovement:_equipped_weapon_crew_tweak_data()
 	end
 end
 
--- Lines 3912-3921
+-- Lines 3925-3934
 function CopMovement:_equipped_weapon_tweak_data()
 	local equipped_weapon = self:_equipped_weapon_base()
 
@@ -3692,7 +3746,7 @@ CopMovement.magazine_collisions = {
 	}
 }
 
--- Lines 3935-3952
+-- Lines 3948-3965
 function CopMovement:_material_config_name(part_id, unit_name, use_cc_material_config)
 	local unit_name = tweak_data.weapon.factory.parts[part_id].unit
 
@@ -3710,7 +3764,7 @@ function CopMovement:_material_config_name(part_id, unit_name, use_cc_material_c
 	return Idstring(unit_name .. cc_string .. thq_string)
 end
 
--- Lines 3954-3956
+-- Lines 3967-3969
 function CopMovement:allow_dropped_magazines()
 	return managers.weapon_factory:use_thq_weapon_parts()
 end
@@ -3735,7 +3789,7 @@ local material_variables = {
 	uv_scale = "uv_scale"
 }
 
--- Lines 3978-4041
+-- Lines 3991-4054
 function CopMovement:_spawn_magazine_unit(part_id, unit_name, pos, rot)
 	local equipped_weapon = self._unit:inventory():equipped_unit()
 	local is_thq = managers.weapon_factory:use_thq_weapon_parts()
@@ -3798,7 +3852,7 @@ function CopMovement:_spawn_magazine_unit(part_id, unit_name, pos, rot)
 	return magazine_unit
 end
 
--- Lines 4043-4055
+-- Lines 4056-4068
 function CopMovement:_set_unit_bullet_objects_visible(unit, bullet_objects, visible)
 	if bullet_objects then
 		local prefix = bullet_objects.prefix
@@ -3813,7 +3867,7 @@ function CopMovement:_set_unit_bullet_objects_visible(unit, bullet_objects, visi
 	end
 end
 
--- Lines 4057-4106
+-- Lines 4070-4119
 function CopMovement:anim_clbk_show_magazine_in_hand(unit, name)
 	if not self:allow_dropped_magazines() then
 		return
@@ -3856,7 +3910,7 @@ function CopMovement:anim_clbk_show_magazine_in_hand(unit, name)
 	end
 end
 
--- Lines 4108-4211
+-- Lines 4121-4224
 function CopMovement:anim_clbk_spawn_dropped_magazine()
 	if not self:allow_dropped_magazines() then
 		return
@@ -3950,7 +4004,7 @@ function CopMovement:anim_clbk_spawn_dropped_magazine()
 	end
 end
 
--- Lines 4213-4245
+-- Lines 4226-4258
 function CopMovement:anim_clbk_show_new_magazine_in_hand(unit, name)
 	if not self:allow_dropped_magazines() then
 		return
@@ -3979,7 +4033,7 @@ function CopMovement:anim_clbk_show_new_magazine_in_hand(unit, name)
 	end
 end
 
--- Lines 4247-4277
+-- Lines 4260-4290
 function CopMovement:anim_clbk_hide_magazine_in_hand()
 	if not self:allow_dropped_magazines() then
 		return
@@ -4006,7 +4060,7 @@ function CopMovement:anim_clbk_hide_magazine_in_hand()
 	self:destroy_magazine_in_hand()
 end
 
--- Lines 4279-4286
+-- Lines 4292-4299
 function CopMovement:destroy_magazine_in_hand()
 	if self._magazine_data then
 		if alive(self._magazine_data.unit) then
@@ -4017,7 +4071,7 @@ function CopMovement:destroy_magazine_in_hand()
 	end
 end
 
--- Lines 4288-4297
+-- Lines 4301-4310
 function CopMovement:_play_weapon_reload_animation_sfx(unit, event)
 	if self:allow_dropped_magazines() then
 		local equipped_weapon = self._unit:inventory():equipped_unit()
@@ -4031,14 +4085,19 @@ function CopMovement:_play_weapon_reload_animation_sfx(unit, event)
 	end
 end
 
--- Lines 4303-4304
+-- Lines 4316-4317
 function CopMovement:on_weapon_add()
+	return
+end
+
+-- Lines 4324-4325
+function CopMovement:sync_action_aim_end()
 	return
 end
 
 IgnoreAlertsMovement = IgnoreAlertsMovement or class(CopMovement)
 
--- Lines 4320-4321
+-- Lines 4332-4333
 function IgnoreAlertsMovement:set_cool(state, giveaway)
 	return
 end

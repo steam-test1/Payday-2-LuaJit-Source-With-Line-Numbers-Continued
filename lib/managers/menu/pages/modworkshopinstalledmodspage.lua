@@ -45,7 +45,7 @@ function ModWorkshopInstalledModsPage:search_mods(keep_page)
 	end
 end
 
--- Lines 44-80
+-- Lines 44-82
 function ModWorkshopInstalledModsPage:_on_mods_loaded(res, data)
 	if not self._panel or not alive(self._panel) then
 		return
@@ -86,7 +86,7 @@ function ModWorkshopInstalledModsPage:_on_mods_loaded(res, data)
 	self._pagination_holder:set_index(self._page, true)
 end
 
--- Lines 82-88
+-- Lines 84-90
 function ModWorkshopInstalledModsPage:get_mod_installation(mod_id)
 	for _, mod in pairs(self._installed_mods) do
 		if mod.id == mod_id then
@@ -95,18 +95,19 @@ function ModWorkshopInstalledModsPage:get_mod_installation(mod_id)
 	end
 end
 
--- Lines 90-91
+-- Lines 92-93
 function ModWorkshopInstalledModsPage:_on_mods_error(res)
 	return
 end
 
--- Lines 93-96
+-- Lines 95-99
 function ModWorkshopInstalledModsPage:on_mod_installed(mod_id)
 	ModWorkshopInstalledModsPage.super.on_mod_installed(self, mod_id)
 	self:filter_mods()
+	self:update_tab_text()
 end
 
--- Lines 98-105
+-- Lines 101-108
 function ModWorkshopInstalledModsPage:on_mod_removed(mod_id)
 	ModWorkshopInstalledModsPage.super.on_mod_removed(self, mod_id)
 	self:filter_mods()
@@ -116,11 +117,11 @@ function ModWorkshopInstalledModsPage:on_mod_removed(mod_id)
 	end
 end
 
--- Lines 107-130
+-- Lines 110-133
 function ModWorkshopInstalledModsPage:filter_mods(no_search)
 	self._filtered_mods = {}
 
-	local query = self._searchbox.text:text():lower()
+	local query = self._query
 
 	self._installed_mods = managers.modworkshop:installed_mods()
 
@@ -144,7 +145,47 @@ function ModWorkshopInstalledModsPage:filter_mods(no_search)
 	end
 end
 
--- Lines 132-134
+-- Lines 135-141
 function ModWorkshopInstalledModsPage:_searchbox_disconnect_callback()
-	self:filter_mods()
+	local query = self._searchbox.text:text()
+
+	if query ~= self._query then
+		self._query = query
+
+		self:search_mods()
+	end
+end
+
+-- Lines 143-151
+function ModWorkshopInstalledModsPage:on_mod_state_received(mod_id, state)
+	if not alive(self._panel) then
+		return
+	end
+
+	ModWorkshopInstalledModsPage.super.on_mod_state_received(self, mod_id, state)
+	self:update_tab_text()
+end
+
+-- Lines 153-171
+function ModWorkshopInstalledModsPage:update_tab_text()
+	local has_updates = 0
+
+	for _, mod_install in pairs(self._installed_mods) do
+		if mod_install.state == ModWorkshopManager.MOD_STATE_UPDATE_AVAILABLE then
+			has_updates = has_updates + 1
+		end
+	end
+
+	local tab = self._gui:get_tab("menu_mws_mods")
+	local mods = managers.localization:to_upper_text("menu_mws_mods")
+
+	if tab.tab then
+		if has_updates > 0 then
+			tab.tab:set_text(mods .. " (" .. has_updates .. ")")
+		else
+			tab.tab:set_text(mods)
+		end
+	end
+
+	self._gui:place_tab_items()
 end

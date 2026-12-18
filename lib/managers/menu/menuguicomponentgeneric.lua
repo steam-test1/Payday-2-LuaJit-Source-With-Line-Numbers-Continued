@@ -754,3 +754,14 @@ function MenuGuiComponentGeneric:update_pages_hover(button, x, y)
 		end
 	end
 end
+
+-- Lines 683-689
+function MenuGuiComponentGeneric:place_tab_items()
+	local tab_x = 0
+
+	for _, tab_data in pairs(self._tabs) do
+		tab_data.tab._page_panel:set_x(tab_x)
+
+		tab_x = tab_data.tab:next_page_position()
+	end
+end

@@ -6,7 +6,7 @@ LevelsTweakData.LevelType.Zombie = "zombie"
 LevelsTweakData.LevelType.Murkywater = "murkywater"
 LevelsTweakData.LevelType.Federales = "federales"
 
--- Lines 10-3212
+-- Lines 10-3203
 function LevelsTweakData:init()
 	local america = LevelsTweakData.LevelType.America
 	local russia = LevelsTweakData.LevelType.Russia
@@ -896,6 +896,9 @@ function LevelsTweakData:init()
 		old_hoxton = true
 	}
 	self.hox_1.ai_group_type = america
+	self.hox_1_xmas = deep_clone(self.hox_1)
+	self.hox_1_xmas.world_name = "narratives/dentist/hox/stage_1_xmn"
+	self.hox_1_xmas.load_screen = "guis/dlcs/xmn/textures/loading/job_hox_1_xmn_df"
 	self.hox_2 = {}
 	self.hox_2.name_id = "heist_hox_2_hl"
 	self.hox_2.briefing_id = "heist_hox_2_briefing"
@@ -912,6 +915,9 @@ function LevelsTweakData:init()
 	}
 	self.hox_2.ai_group_type = america
 	self.hox_2.load_screen = "guis/dlcs/pic/textures/loading/job_breakout_02"
+	self.hox_2_xmas = deep_clone(self.hox_2)
+	self.hox_2_xmas.world_name = "narratives/dentist/hox/stage_2_xmn"
+	self.hox_2_xmas.load_screen = "guis/dlcs/xmn/textures/loading/job_hox_2_xmn_df"
 	self.pines = {}
 	self.pines.name_id = "heist_pines_hl"
 	self.pines.briefing_id = "heist_pines_briefing"
@@ -1609,6 +1615,12 @@ function LevelsTweakData:init()
 	self.tag.narrator = "locke"
 	self.tag.ghost_required = true
 	self.tag.load_screen = "guis/dlcs/tag/textures/loading/job_tag_df"
+	self.tag_xmas = deep_clone(self.tag)
+	self.tag_xmas.world_name = "narratives/locke/tag_xmn"
+	self.tag_xmas.load_screen = "guis/dlcs/xmn/textures/loading/job_tag_xmn_df"
+	self.tag_xmas.music_overrides = {
+		music_tag = "music_xmn"
+	}
 	self.des = {}
 	self.des.name_id = "heist_des_hl"
 	self.des.briefing_id = "heist_des_briefing"
@@ -1975,6 +1987,9 @@ function LevelsTweakData:init()
 	self.fex.ghost_bonus = 0.15
 	self.fex.load_screen = "guis/dlcs/fex/textures/loading/job_fex_01_df"
 	self.fex.teams = deep_clone(self.pex.teams)
+	self.fex_xmas = deep_clone(self.fex)
+	self.fex_xmas.world_name = "narratives/vlad/fex_xmas"
+	self.fex_xmas.load_screen = "guis/dlcs/fex/textures/loading/job_fex_01_df"
 	self.chas = {}
 	self.chas.name_id = "heist_chas_hl"
 	self.chas.briefing_id = "heist_chas_briefing"
@@ -2227,6 +2242,7 @@ function LevelsTweakData:init()
 		"arm_for",
 		"family",
 		"big",
+		"roberts",
 		"mia_1",
 		"mia_2",
 		"mia2_new",
@@ -2234,6 +2250,8 @@ function LevelsTweakData:init()
 		"gallery",
 		"hox_1",
 		"hox_2",
+		"hox_1_xmas",
+		"hox_2_xmas",
 		"pines",
 		"cage",
 		"hox_3",
@@ -2284,6 +2302,7 @@ function LevelsTweakData:init()
 		"wwh",
 		"brb",
 		"tag",
+		"tag_xmas",
 		"des",
 		"nmh",
 		"sah",
@@ -2303,6 +2322,7 @@ function LevelsTweakData:init()
 		"bex",
 		"pex",
 		"fex",
+		"fex_xmas",
 		"chas",
 		"sand",
 		"chca",
@@ -2313,9 +2333,6 @@ function LevelsTweakData:init()
 		"deep",
 		"auc"
 	}
-
-	table.insert(self._level_index, "roberts")
-
 	self.escape_levels = {
 		"escape_cafe",
 		"escape_park",
@@ -2334,12 +2351,12 @@ function LevelsTweakData:init()
 	}
 end
 
--- Lines 3216-3218
+-- Lines 3207-3209
 function LevelsTweakData:get_level_index()
 	return self._level_index
 end
 
--- Lines 3220-3225
+-- Lines 3211-3216
 function LevelsTweakData:get_world_name_from_index(index)
 	if not self._level_index[index] then
 		return
@@ -2348,12 +2365,12 @@ function LevelsTweakData:get_world_name_from_index(index)
 	return self[self._level_index[index]].world_name
 end
 
--- Lines 3229-3231
+-- Lines 3220-3222
 function LevelsTweakData:get_level_name_from_index(index)
 	return self._level_index[index]
 end
 
--- Lines 3235-3241
+-- Lines 3226-3232
 function LevelsTweakData:get_index_from_world_name(world_name)
 	for index, entry_name in ipairs(self._level_index) do
 		if world_name == self[entry_name].world_name then
@@ -2362,7 +2379,7 @@ function LevelsTweakData:get_index_from_world_name(world_name)
 	end
 end
 
--- Lines 3245-3251
+-- Lines 3236-3242
 function LevelsTweakData:get_index_from_level_id(level_id)
 	for index, entry_name in ipairs(self._level_index) do
 		if entry_name == level_id then
@@ -2371,17 +2388,17 @@ function LevelsTweakData:get_index_from_level_id(level_id)
 	end
 end
 
--- Lines 3253-3255
+-- Lines 3244-3246
 function LevelsTweakData:requires_dlc(level_id)
 	return self[level_id].dlc
 end
 
--- Lines 3257-3259
+-- Lines 3248-3250
 function LevelsTweakData:requires_dlc_by_index(index)
 	return self[self._level_index[index]].dlc
 end
 
--- Lines 3263-3269
+-- Lines 3254-3260
 function LevelsTweakData:get_level_name_from_world_name(world_name)
 	for _, entry_name in ipairs(self._level_index) do
 		if world_name == self[entry_name].world_name then
@@ -2390,7 +2407,7 @@ function LevelsTweakData:get_level_name_from_world_name(world_name)
 	end
 end
 
--- Lines 3271-3277
+-- Lines 3262-3268
 function LevelsTweakData:get_localized_level_name_from_world_name(world_name)
 	for _, entry_name in ipairs(self._level_index) do
 		if world_name == self[entry_name].world_name then
@@ -2399,7 +2416,7 @@ function LevelsTweakData:get_localized_level_name_from_world_name(world_name)
 	end
 end
 
--- Lines 3279-3285
+-- Lines 3270-3276
 function LevelsTweakData:get_localized_level_name_from_level_id(level_id)
 	for _, entry_name in ipairs(self._level_index) do
 		if level_id == entry_name then
@@ -2408,12 +2425,12 @@ function LevelsTweakData:get_localized_level_name_from_level_id(level_id)
 	end
 end
 
--- Lines 3287-3289
+-- Lines 3278-3280
 function LevelsTweakData:get_music_style(level_id)
 	return self:get_music_style_from_level_data(tweak_data.levels[level_id])
 end
 
--- Lines 3291-3305
+-- Lines 3282-3296
 function LevelsTweakData:get_music_style_from_level_data(level_data)
 	local music_id = level_data and level_data.music or "default"
 
@@ -2428,7 +2445,7 @@ function LevelsTweakData:get_music_style_from_level_data(level_data)
 	return "heist"
 end
 
--- Lines 3307-3358
+-- Lines 3298-3349
 function LevelsTweakData:get_music_switches()
 	if not Global.level_data then
 		return nil
@@ -2487,7 +2504,7 @@ function LevelsTweakData:get_music_switches()
 	return switches
 end
 
--- Lines 3360-3368
+-- Lines 3351-3359
 function LevelsTweakData:get_music_event(stage)
 	local level_data = Global.level_data.level_id and tweak_data.levels[Global.level_data.level_id]
 
@@ -2500,7 +2517,7 @@ function LevelsTweakData:get_music_event(stage)
 	return tweak_data.music[music_id][stage]
 end
 
--- Lines 3370-3377
+-- Lines 3361-3368
 function LevelsTweakData:get_music_event_ext()
 	local level_data = Global.level_data.level_id and tweak_data.levels[Global.level_data.level_id]
 	local music = level_data and level_data.music_ext
@@ -2509,7 +2526,7 @@ function LevelsTweakData:get_music_event_ext()
 	return music, music_start
 end
 
--- Lines 3380-3434
+-- Lines 3371-3425
 function LevelsTweakData:get_music_event_ext_ghost()
 	if not Global.level_data then
 		return nil, nil
@@ -2580,7 +2597,7 @@ LevelsTweakData.DEFAULT_ID_MAP = {
 	player = "criminal1"
 }
 
--- Lines 3448-3459
+-- Lines 3439-3450
 function LevelsTweakData:get_default_team_ID(team_type)
 	local lvl_tweak = self[Global.level_data.level_id]
 	local lvl_default_teams = lvl_tweak and lvl_tweak.default_teams and lvl_tweak.default_teams[team_type]
@@ -2596,7 +2613,7 @@ function LevelsTweakData:get_default_team_ID(team_type)
 	return self.DEFAULT_ID_MAP[team_type] or "mobster1"
 end
 
--- Lines 3461-3490
+-- Lines 3452-3481
 function LevelsTweakData:get_team_setup()
 	local lvl_tweak
 
@@ -2669,7 +2686,7 @@ function LevelsTweakData:get_team_setup()
 	return teams
 end
 
--- Lines 3492-3505
+-- Lines 3483-3496
 function LevelsTweakData:get_default_team_IDs()
 	local lvl_tweak
 
@@ -2686,7 +2703,7 @@ function LevelsTweakData:get_default_team_IDs()
 	return default_team_IDs
 end
 
--- Lines 3507-3521
+-- Lines 3498-3512
 function LevelsTweakData:get_team_names_indexed()
 	local teams_index = self._teams_index
 
@@ -2707,7 +2724,7 @@ function LevelsTweakData:get_team_names_indexed()
 	return teams_index
 end
 
--- Lines 3523-3530
+-- Lines 3514-3521
 function LevelsTweakData:get_team_index(team_id)
 	local teams_index = self:get_team_names_indexed()
 
@@ -2718,7 +2735,7 @@ function LevelsTweakData:get_team_index(team_id)
 	end
 end
 
--- Lines 3532-3560
+-- Lines 3523-3551
 function LevelsTweakData:get_ai_group_type()
 	local level_data = Global.level_data and Global.level_data.level_id and self[Global.level_data.level_id]
 
@@ -2733,7 +2750,7 @@ function LevelsTweakData:get_ai_group_type()
 	return self.ai_groups.default
 end
 
--- Lines 3563-3576
+-- Lines 3554-3567
 function LevelsTweakData:get_narrator_prefix(narrator)
 	if not narrator then
 		local level_data = Global.level_data and Global.level_data.level_id and self[Global.level_data.level_id]
@@ -2751,7 +2768,7 @@ function LevelsTweakData:get_narrator_prefix(narrator)
 	return narrator_codes[narrator] or "ban"
 end
 
--- Lines 3579-3587
+-- Lines 3570-3578
 function LevelsTweakData:get_can_call_the_police()
 	local level_data = Global.level_data and Global.level_data.level_id and self[Global.level_data.level_id]
 
@@ -2762,7 +2779,7 @@ function LevelsTweakData:get_can_call_the_police()
 	return true
 end
 
--- Lines 3589-3597
+-- Lines 3580-3588
 function LevelsTweakData:get_prevent_carry_disposal(carry_id)
 	local level_data = Global.level_data and Global.level_data.level_id and self[Global.level_data.level_id]
 

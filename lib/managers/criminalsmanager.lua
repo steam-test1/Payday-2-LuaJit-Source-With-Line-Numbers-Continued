@@ -128,17 +128,23 @@ function CriminalsManager:get_any_unit()
 	end
 end
 
--- Lines 130-164
+-- Lines 131-169
 function CriminalsManager:get_valid_player_spawn_pos_rot(peer_id)
-	local server_unit = managers.network:session():local_peer():unit()
+	local local_peer = managers.network:get_local_peer_safe()
+	local server_unit = local_peer and local_peer:unit()
+	local res = alive(server_unit) and self:_get_unit_pos_rot(server_unit)
 
-	if alive(server_unit) then
-		return self:_get_unit_pos_rot(server_unit, true)
+	if res then
+		return res
 	end
 
-	for u_key, u_data in pairs(managers.groupai:state():all_player_criminals()) do
-		if u_data and alive(u_data.unit) then
-			return self:_get_unit_pos_rot(u_data.unit, true)
+	local groupai_state = managers.groupai:state()
+
+	for u_key, u_data in pairs(groupai_state:all_player_criminals()) do
+		res = alive(u_data.unit) and self:_get_unit_pos_rot(u_data.unit)
+
+		if res then
+			return res
 		end
 	end
 
@@ -146,54 +152,58 @@ function CriminalsManager:get_valid_player_spawn_pos_rot(peer_id)
 		return self._last_valid_player_spawn_pos_rot
 	end
 
-	for u_key, u_data in pairs(managers.groupai:state():all_AI_criminals()) do
-		if u_data and alive(u_data.unit) then
-			return self:_get_unit_pos_rot(u_data.unit, false)
+	for u_key, u_data in pairs(groupai_state:all_AI_criminals()) do
+		res = alive(u_data.unit) and self:_get_unit_pos_rot(u_data.unit)
+
+		if res then
+			return self:_get_unit_pos_rot(u_data.unit)
 		end
 	end
 
 	return nil
 end
 
--- Lines 166-190
-function CriminalsManager:_get_unit_pos_rot(unit, check_zipline)
-	if check_zipline then
-		local zipline_unit = unit:movement():zipline_unit()
+-- Lines 171-197
+function CriminalsManager:_get_unit_pos_rot(unit)
+	local mov_ext = unit:movement()
 
-		if zipline_unit then
+	if mov_ext and mov_ext.zipline_unit then
+		local zipline_unit = mov_ext:zipline_unit()
+
+		if alive(zipline_unit) then
+			mov_ext = nil
 			unit = zipline_unit
 		end
 	end
 
-	if unit:movement() then
-		local state = unit:movement():current_state_name()
+	if mov_ext and mov_ext.current_state_name then
+		local state = mov_ext:current_state_name()
 
 		if state == "jerry1" or state == "jerry2" then
 			return nil
 		end
 	end
 
-	if unit:in_slot(managers.slot:get_mask("players")) and not unit:base().is_husk_player then
-		local rot = unit:camera():rotation()
+	local camera_ext = unit:camera()
+	local pos = mov_ext and mvector3.copy(mov_ext:m_pos()) or unit:position()
+	local rot = camera_ext and camera_ext:rotation() or unit:rotation()
 
-		return {
-			unit:position(),
-			Rotation(rot:yaw())
-		}
-	else
-		return {
-			unit:position(),
-			Rotation(unit:rotation():yaw())
-		}
-	end
+	rot = Rotation(rot:yaw(), 0, 0)
+
+	return {
+		pos,
+		rot
+	}
 end
 
--- Lines 194-196
+-- Lines 201-204
 function CriminalsManager:on_last_valid_player_spawn_point_updated(unit)
-	self._last_valid_player_spawn_pos_rot = self:_get_unit_pos_rot(unit, true)
+	local res = self:_get_unit_pos_rot(unit)
+
+	self._last_valid_player_spawn_pos_rot = res or self._last_valid_player_spawn_pos_rot
 end
 
--- Lines 200-248
+-- Lines 208-256
 function CriminalsManager:_remove(id)
 	local char_data = self._characters[id]
 
@@ -240,7 +250,7 @@ function CriminalsManager:_remove(id)
 	end
 end
 
--- Lines 251-328
+-- Lines 259-336
 function CriminalsManager:add_character(name, unit, peer_id, ai, ai_loadout)
 	print("[CriminalsManager:add_character]", name, unit, peer_id, ai)
 
@@ -303,7 +313,7 @@ function CriminalsManager:add_character(name, unit, peer_id, ai, ai_loadout)
 	managers.sync:send_all_synced_units_to(peer_id)
 end
 
--- Lines 330-348
+-- Lines 338-356
 function CriminalsManager:safe_load_asset(character, asset_name, type)
 	local ids_unit = IDS_UNIT
 	local asset_ids = Idstring(asset_name)
@@ -321,7 +331,7 @@ function CriminalsManager:safe_load_asset(character, asset_name, type)
 	character.safe_loaded_assets[type] = asset_ids
 end
 
--- Lines 350-457
+-- Lines 358-465
 function CriminalsManager:update_character_visual_state(character_name, visual_state)
 	local character = self:character_by_name(character_name)
 
@@ -369,7 +379,7 @@ function CriminalsManager:update_character_visual_state(character_name, visual_s
 		deployable_id = deployable_id
 	}
 
-	-- Lines 406-408
+	-- Lines 414-416
 	local function get_value_string(value)
 		return is_local_peer and tostring(value) or "third_" .. tostring(value)
 	end
@@ -423,7 +433,7 @@ CriminalsManager.visual_mesh_damage_taken_events_list = {
 	"none"
 }
 
--- Lines 471-480
+-- Lines 479-488
 function CriminalsManager.chk_camera_unit(unit)
 	local camera = unit:camera()
 
@@ -438,7 +448,7 @@ function CriminalsManager.chk_camera_unit(unit)
 	return unit
 end
 
--- Lines 482-799
+-- Lines 490-807
 function CriminalsManager.set_character_visual_state(unit, character_name, visual_state)
 	print("[CriminalsManager.set_character_visual_state]", unit, character_name, inspect(visual_state))
 
@@ -478,7 +488,7 @@ function CriminalsManager.set_character_visual_state(unit, character_name, visua
 		mask_id = nil
 	end
 
-	-- Lines 525-536
+	-- Lines 533-544
 	local function run_sequence_safe(sequence, sequence_unit)
 		if not sequence then
 			return
@@ -493,7 +503,7 @@ function CriminalsManager.set_character_visual_state(unit, character_name, visua
 		end
 	end
 
-	-- Lines 538-540
+	-- Lines 546-548
 	local function get_value_string(value)
 		return is_local_peer and tostring(value) or "third_" .. tostring(value)
 	end
@@ -760,7 +770,7 @@ function CriminalsManager.set_character_visual_state(unit, character_name, visua
 	math.random()
 end
 
--- Lines 802-840
+-- Lines 810-848
 function CriminalsManager.character_mesh_damage_clbk(character_unit, damage_info)
 	if not damage_info or not alive(character_unit) then
 		return
@@ -792,12 +802,13 @@ function CriminalsManager.character_mesh_damage_clbk(character_unit, damage_info
 	mvector3.set_zero(vel)
 
 	local normal = math.UP
-	local pos = mvector3.copy(damage_info.col_ray and damage_info.col_ray.position or pos)
+
+	pos = mvector3.copy(damage_info.col_ray and damage_info.col_ray.position or pos)
 
 	char_mesh:damage():run_sequence("on_damage_taken", damage_info.result.variant, damage_info.attacker_unit, nil, normal, pos, rot, 0, vel, nil)
 end
 
--- Lines 844-856
+-- Lines 852-864
 function CriminalsManager.character_mesh_destroy_clbk(character_unit)
 	if not alive(character_unit) then
 		return
@@ -813,12 +824,12 @@ function CriminalsManager.character_mesh_destroy_clbk(character_unit)
 	end
 end
 
--- Lines 859-866
+-- Lines 867-874
 function CriminalsManager.get_new_visual_seed()
 	return math.random(0, 32767)
 end
 
--- Lines 868-874
+-- Lines 876-882
 function CriminalsManager:update_visual_states()
 	for _, character in ipairs(self:characters()) do
 		if character.taken and alive(character.unit) then
@@ -827,7 +838,7 @@ function CriminalsManager:update_visual_states()
 	end
 end
 
--- Lines 887-898
+-- Lines 895-906
 function CriminalsManager:set_active_player_style(player_style, sync)
 	self._player_style = tweak_data.blackmarket.player_styles[player_style] and player_style or nil
 
@@ -842,7 +853,7 @@ function CriminalsManager:set_active_player_style(player_style, sync)
 	end
 end
 
--- Lines 900-911
+-- Lines 908-919
 function CriminalsManager:active_player_style()
 	if self._player_style then
 		return self._player_style
@@ -857,7 +868,7 @@ function CriminalsManager:active_player_style()
 	return "none"
 end
 
--- Lines 914-921
+-- Lines 922-929
 function CriminalsManager:set_active_player_style_locked(locked, sync)
 	self._player_style_locked = locked
 
@@ -868,7 +879,7 @@ function CriminalsManager:set_active_player_style_locked(locked, sync)
 	end
 end
 
--- Lines 923-934
+-- Lines 931-942
 function CriminalsManager:is_active_player_style_locked()
 	if self._player_style_locked then
 		return true
@@ -883,7 +894,7 @@ function CriminalsManager:is_active_player_style_locked()
 	return false
 end
 
--- Lines 939-1020
+-- Lines 947-1028
 function CriminalsManager:set_unit(name, unit, ai_loadout)
 	print("[CriminalsManager]:set_unit", name, unit)
 
@@ -945,7 +956,7 @@ function CriminalsManager:set_unit(name, unit, ai_loadout)
 	end
 end
 
--- Lines 1022-1040
+-- Lines 1030-1048
 function CriminalsManager:set_data(name)
 	print("[CriminalsManager]:set_data", name)
 
@@ -968,7 +979,7 @@ function CriminalsManager:set_data(name)
 	end
 end
 
--- Lines 1044-1052
+-- Lines 1052-1060
 function CriminalsManager:is_taken(name)
 	for _, data in pairs(self._characters) do
 		if name == data.name then
@@ -979,7 +990,7 @@ function CriminalsManager:is_taken(name)
 	return false
 end
 
--- Lines 1056-1062
+-- Lines 1064-1070
 function CriminalsManager:character_name_by_peer_id(peer_id)
 	for _, data in pairs(self._characters) do
 		if data.taken and peer_id == data.peer_id then
@@ -988,14 +999,14 @@ function CriminalsManager:character_name_by_peer_id(peer_id)
 	end
 end
 
--- Lines 1066-1074
+-- Lines 1074-1082
 function CriminalsManager:character_color_id_by_peer_id(peer_id)
 	local workname = self.character_workname_by_peer_id(peer_id)
 
 	return self:character_color_id_by_name(workname)
 end
 
--- Lines 1078-1088
+-- Lines 1086-1096
 function CriminalsManager:character_color_id_by_unit(unit)
 	local search_key = unit:key()
 
@@ -1010,7 +1021,7 @@ function CriminalsManager:character_color_id_by_unit(unit)
 	end
 end
 
--- Lines 1090-1103
+-- Lines 1098-1111
 function CriminalsManager:character_color_id_by_name(name)
 	for id, data in pairs(self._characters) do
 		if name == data.name then
@@ -1019,7 +1030,7 @@ function CriminalsManager:character_color_id_by_name(name)
 	end
 end
 
--- Lines 1107-1128
+-- Lines 1115-1136
 function CriminalsManager:character_by_name(name)
 	local character_name = CriminalsManager.convert_new_to_old_character_workname(name)
 
@@ -1032,7 +1043,7 @@ function CriminalsManager:character_by_name(name)
 	return false
 end
 
--- Lines 1130-1142
+-- Lines 1138-1150
 function CriminalsManager:character_by_peer_id(peer_id)
 	for _, character in pairs(self._characters) do
 		if peer_id == character.peer_id then
@@ -1043,7 +1054,7 @@ function CriminalsManager:character_by_peer_id(peer_id)
 	return false
 end
 
--- Lines 1144-1165
+-- Lines 1152-1173
 function CriminalsManager:character_by_unit(unit)
 	if type_name(unit) ~= "Unit" then
 		return false
@@ -1060,7 +1071,7 @@ function CriminalsManager:character_by_unit(unit)
 	return false
 end
 
--- Lines 1169-1178
+-- Lines 1177-1186
 function CriminalsManager:has_character_by_name(name)
 	local character_name = CriminalsManager.convert_new_to_old_character_workname(name)
 
@@ -1073,7 +1084,7 @@ function CriminalsManager:has_character_by_name(name)
 	return false
 end
 
--- Lines 1180-1188
+-- Lines 1188-1196
 function CriminalsManager:has_character_by_peer_id(peer_id)
 	for _, character in pairs(self._characters) do
 		if peer_id == character.peer_id then
@@ -1084,7 +1095,7 @@ function CriminalsManager:has_character_by_peer_id(peer_id)
 	return false
 end
 
--- Lines 1190-1199
+-- Lines 1198-1207
 function CriminalsManager:has_character_by_unit(unit)
 	local search_key = unit and unit:key()
 
@@ -1097,7 +1108,7 @@ function CriminalsManager:has_character_by_unit(unit)
 	return false
 end
 
--- Lines 1203-1208
+-- Lines 1211-1216
 function CriminalsManager:character_data_by_name(name)
 	local character = self:character_by_name(name)
 
@@ -1106,7 +1117,7 @@ function CriminalsManager:character_data_by_name(name)
 	end
 end
 
--- Lines 1210-1215
+-- Lines 1218-1223
 function CriminalsManager:character_data_by_peer_id(peer_id)
 	local character = self:character_by_peer_id(peer_id)
 
@@ -1115,7 +1126,7 @@ function CriminalsManager:character_data_by_peer_id(peer_id)
 	end
 end
 
--- Lines 1217-1222
+-- Lines 1225-1230
 function CriminalsManager:character_data_by_unit(unit)
 	local character = self:character_by_unit(unit)
 
@@ -1124,7 +1135,7 @@ function CriminalsManager:character_data_by_unit(unit)
 	end
 end
 
--- Lines 1226-1231
+-- Lines 1234-1239
 function CriminalsManager:character_static_data_by_name(name)
 	local character = self:character_by_name(name)
 
@@ -1133,7 +1144,7 @@ function CriminalsManager:character_static_data_by_name(name)
 	end
 end
 
--- Lines 1235-1240
+-- Lines 1243-1248
 function CriminalsManager:character_unit_by_name(name)
 	local character = self:character_by_name(name)
 
@@ -1142,7 +1153,7 @@ function CriminalsManager:character_unit_by_name(name)
 	end
 end
 
--- Lines 1242-1247
+-- Lines 1250-1255
 function CriminalsManager:character_unit_by_peer_id(peer_id)
 	local character = self:character_by_peer_id(peer_id)
 
@@ -1151,7 +1162,7 @@ function CriminalsManager:character_unit_by_peer_id(peer_id)
 	end
 end
 
--- Lines 1251-1256
+-- Lines 1259-1264
 function CriminalsManager:character_taken_by_name(name)
 	local character = self:character_by_name(name)
 
@@ -1160,7 +1171,7 @@ function CriminalsManager:character_taken_by_name(name)
 	end
 end
 
--- Lines 1259-1264
+-- Lines 1267-1272
 function CriminalsManager:character_peer_id_by_name(name)
 	local character = self:character_by_name(name)
 
@@ -1169,7 +1180,7 @@ function CriminalsManager:character_peer_id_by_name(name)
 	end
 end
 
--- Lines 1266-1271
+-- Lines 1274-1279
 function CriminalsManager:character_peer_id_by_unit(unit)
 	local character = self:character_by_unit(unit)
 
@@ -1178,7 +1189,7 @@ function CriminalsManager:character_peer_id_by_unit(unit)
 	end
 end
 
--- Lines 1275-1305
+-- Lines 1283-1313
 function CriminalsManager:get_free_character_name()
 	local preferred = managers.blackmarket:preferred_henchmen()
 
@@ -1213,7 +1224,7 @@ function CriminalsManager:get_free_character_name()
 	end
 end
 
--- Lines 1309-1318
+-- Lines 1317-1326
 function CriminalsManager:get_num_player_criminals()
 	local num = 0
 
@@ -1226,7 +1237,7 @@ function CriminalsManager:get_num_player_criminals()
 	return num
 end
 
--- Lines 1322-1346
+-- Lines 1330-1354
 function CriminalsManager:on_peer_left(peer_id)
 	for id, data in pairs(self._characters) do
 		local char_dmg = alive(data.unit) and data.unit:character_damage()
@@ -1257,7 +1268,7 @@ function CriminalsManager:on_peer_left(peer_id)
 	end
 end
 
--- Lines 1350-1362
+-- Lines 1358-1370
 function CriminalsManager:remove_character_by_unit(unit)
 	if type_name(unit) ~= "Unit" then
 		return
@@ -1274,7 +1285,7 @@ function CriminalsManager:remove_character_by_unit(unit)
 	end
 end
 
--- Lines 1366-1373
+-- Lines 1374-1381
 function CriminalsManager:remove_character_by_peer_id(peer_id)
 	for id, data in pairs(self._characters) do
 		if data.taken and peer_id == data.peer_id then
@@ -1285,7 +1296,7 @@ function CriminalsManager:remove_character_by_peer_id(peer_id)
 	end
 end
 
--- Lines 1377-1384
+-- Lines 1385-1392
 function CriminalsManager:remove_character_by_name(name)
 	for id, data in pairs(self._characters) do
 		if data.taken and name == data.name then
@@ -1296,7 +1307,7 @@ function CriminalsManager:remove_character_by_name(name)
 	end
 end
 
--- Lines 1388-1398
+-- Lines 1396-1406
 function CriminalsManager:character_name_by_unit(unit)
 	if type_name(unit) ~= "Unit" then
 		return nil
@@ -1311,7 +1322,7 @@ function CriminalsManager:character_name_by_unit(unit)
 	end
 end
 
--- Lines 1402-1408
+-- Lines 1410-1416
 function CriminalsManager:character_name_by_panel_id(panel_id)
 	for id, data in pairs(self._characters) do
 		if data.taken and data.data.panel_id == panel_id then
@@ -1320,7 +1331,7 @@ function CriminalsManager:character_name_by_panel_id(panel_id)
 	end
 end
 
--- Lines 1412-1422
+-- Lines 1420-1430
 function CriminalsManager:character_static_data_by_unit(unit)
 	if type_name(unit) ~= "Unit" then
 		return nil
@@ -1335,7 +1346,7 @@ function CriminalsManager:character_static_data_by_unit(unit)
 	end
 end
 
--- Lines 1426-1434
+-- Lines 1434-1442
 function CriminalsManager:nr_AI_criminals()
 	local nr_AI_criminals = 0
 
@@ -1348,7 +1359,7 @@ function CriminalsManager:nr_AI_criminals()
 	return nr_AI_criminals
 end
 
--- Lines 1436-1444
+-- Lines 1444-1452
 function CriminalsManager:nr_taken_criminals()
 	local nr_taken_criminals = 0
 
@@ -1361,7 +1372,7 @@ function CriminalsManager:nr_taken_criminals()
 	return nr_taken_criminals
 end
 
--- Lines 1448-1456
+-- Lines 1456-1464
 function CriminalsManager:is_character_as_AI_level_blocked(name)
 	if not Global.game_settings.level_id then
 		return false
@@ -1372,7 +1383,7 @@ function CriminalsManager:is_character_as_AI_level_blocked(name)
 	return block_AIs and block_AIs[name] or false
 end
 
--- Lines 1460-1480
+-- Lines 1468-1488
 function CriminalsManager:get_team_ai_character(index)
 	Global.team_ai = Global.team_ai or {}
 	index = index or 1
@@ -1400,7 +1411,7 @@ function CriminalsManager:get_team_ai_character(index)
 	return char_name
 end
 
--- Lines 1483-1497
+-- Lines 1491-1505
 function CriminalsManager:save_current_character_names()
 	Global.team_ai = Global.team_ai or {}
 
@@ -1411,7 +1422,7 @@ function CriminalsManager:save_current_character_names()
 	end
 end
 
--- Lines 1501-1536
+-- Lines 1509-1544
 function CriminalsManager:_reserve_loadout_for(char)
 	print("[CriminalsManager]._reserve_loadout_for", char)
 
@@ -1455,7 +1466,7 @@ function CriminalsManager:_reserve_loadout_for(char)
 	return managers.blackmarket:henchman_loadout(1, true)
 end
 
--- Lines 1540-1577
+-- Lines 1548-1585
 function CriminalsManager:_reassign_loadouts()
 	local current_taken = {}
 	local remove_from_index = 1
@@ -1502,12 +1513,12 @@ function CriminalsManager:_reassign_loadouts()
 	end
 end
 
--- Lines 1581-1583
+-- Lines 1589-1591
 function CriminalsManager:get_loadout_string_for(char_name)
 	return managers.blackmarket:henchman_loadout_string(self:get_loadout_for(char_name))
 end
 
--- Lines 1585-1589
+-- Lines 1593-1597
 function CriminalsManager:get_loadout_for(char_name)
 	local index = self._loadout_map[char_name] or 1
 

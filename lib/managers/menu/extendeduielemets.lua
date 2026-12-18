@@ -511,53 +511,57 @@ function ScrollItemList:input_focus()
 	return self:allow_input() and self._input_focus or self._scroll:grabbed_scroll_bar()
 end
 
--- Lines 438-460
+-- Lines 438-462
 function ScrollItemList:mouse_moved(button, x, y)
 	if self._scroll:grabbed_scroll_bar() then
 		return self._scroll:mouse_moved(button, x, y)
 	end
 
-	local used, pointer
+	if self:inside(x, y) then
+		local used, pointer
 
-	for k, v in pairs(self._current_items) do
-		if v:inside(x, y) then
-			if self._click_selection and self._hovered_item ~= v then
-				self:hover_item(v)
-			elseif self._selected_item ~= v and not self._click_selection then
-				self:select_item(v)
+		for k, v in pairs(self._current_items) do
+			if v:inside(x, y) then
+				if self._click_selection and self._hovered_item ~= v then
+					self:hover_item(v)
+				elseif self._selected_item ~= v and not self._click_selection then
+					self:select_item(v)
+				end
+
+				return
 			end
-
-			return
 		end
-	end
 
-	if used then
-		return used, pointer
+		if used then
+			return used, pointer
+		end
 	end
 
 	return ScrollItemList.super.mouse_moved(self, button, x, y)
 end
 
--- Lines 462-476
+-- Lines 464-480
 function ScrollItemList:mouse_pressed(button, x, y)
-	for k, v in pairs(self._current_items) do
-		if v:inside(x, y) then
-			if self._allow_deselect and self._selected_item == v then
-				v = nil
-			end
+	if self:inside(x, y) then
+		for k, v in pairs(self._current_items) do
+			if v:inside(x, y) then
+				if self._allow_deselect and self._selected_item == v then
+					v = nil
+				end
 
-			if self._selected_item ~= v and self._click_selection then
-				self:select_item(v)
-			end
+				if self._selected_item ~= v and self._click_selection then
+					self:select_item(v)
+				end
 
-			break
+				break
+			end
 		end
 	end
 
 	return ScrollItemList.super.mouse_pressed(self, button, x, y)
 end
 
--- Lines 478-487
+-- Lines 482-491
 function ScrollItemList:special_btn_pressed(button)
 	if button == Idstring("continue") then
 		if self._click_selection and self._selected_item ~= self._hovered_item then
@@ -570,31 +574,31 @@ function ScrollItemList:special_btn_pressed(button)
 	return ScrollItemList.super.special_btn_pressed(self, button)
 end
 
--- Lines 490-494
+-- Lines 494-498
 function ScrollItemList:_on_selected_changed(selected)
 	if self._on_selected_callback then
 		self._on_selected_callback(selected)
 	end
 end
 
--- Lines 496-500
+-- Lines 500-504
 function ScrollItemList:_on_hovered_changed(hovered)
 	if self._on_hovered_callback then
 		self._on_hovered_callback(hovered)
 	end
 end
 
--- Lines 502-504
+-- Lines 506-508
 function ScrollItemList:set_selected_callback(func)
 	self._on_selected_callback = func
 end
 
--- Lines 506-508
+-- Lines 510-512
 function ScrollItemList:set_hovered_callback(func)
 	self._on_hovered_callback = func
 end
 
--- Lines 510-516
+-- Lines 514-520
 function ScrollItemList:selected_index()
 	for index, item in ipairs(self._current_items) do
 		if item == self._selected_item then
@@ -603,17 +607,17 @@ function ScrollItemList:selected_index()
 	end
 end
 
--- Lines 518-520
+-- Lines 522-524
 function ScrollItemList:selected_item()
 	return self._selected_item
 end
 
--- Lines 522-524
+-- Lines 526-528
 function ScrollItemList:select_index(index)
 	self:select_item(self._current_items[index])
 end
 
--- Lines 526-547
+-- Lines 530-551
 function ScrollItemList:move_selection(move)
 	if not self._selected_item then
 		self:select_index(1)
@@ -637,7 +641,7 @@ function ScrollItemList:move_selection(move)
 	end
 end
 
--- Lines 549-574
+-- Lines 553-578
 function ScrollItemList:select_item(item, scroll_to)
 	if item == self._selected_item then
 		return
@@ -670,7 +674,7 @@ function ScrollItemList:select_item(item, scroll_to)
 	self:_on_selected_changed(item)
 end
 
--- Lines 576-600
+-- Lines 580-604
 function ScrollItemList:hover_item(item, scroll_to)
 	if item == self._hovered_item then
 		return
@@ -699,7 +703,7 @@ function ScrollItemList:hover_item(item, scroll_to)
 	self:_on_hovered_changed(item)
 end
 
--- Lines 603-633
+-- Lines 607-637
 function ScrollItemList:add_item(item, force_visible, at_index)
 	if force_visible ~= nil then
 		item:set_visible(force_visible)
@@ -732,14 +736,14 @@ function ScrollItemList:add_item(item, force_visible, at_index)
 	return item
 end
 
--- Lines 635-640
+-- Lines 639-644
 function ScrollItemList:remove_item(index, reverse_sort_order)
 	table.remove(self._current_items, index)
 	table.remove(self._all_items, index)
 	self:place_items_in_order(nil, nil, reverse_sort_order)
 end
 
--- Lines 642-646
+-- Lines 646-650
 function ScrollItemList:move_up()
 	if not self:input_focus() then
 		return
@@ -750,7 +754,7 @@ function ScrollItemList:move_up()
 	return true
 end
 
--- Lines 648-652
+-- Lines 652-656
 function ScrollItemList:move_down()
 	if not self:input_focus() then
 		return
@@ -761,14 +765,14 @@ function ScrollItemList:move_down()
 	return true
 end
 
--- Lines 655-661
+-- Lines 659-665
 function ScrollItemList:sort_items(sort_function, mod_placer, keep_selection)
 	table.sort(self._current_items, sort_function)
 	table.sort(self._all_items, sort_function)
 	self:place_items_in_order(mod_placer, keep_selection)
 end
 
--- Lines 663-685
+-- Lines 667-689
 function ScrollItemList:place_items_in_order(mod_placer, keep_selection, reverse_order)
 	local placer = self._canvas:placer()
 
@@ -797,7 +801,7 @@ function ScrollItemList:place_items_in_order(mod_placer, keep_selection, reverse
 	end
 end
 
--- Lines 688-719
+-- Lines 692-723
 function ScrollItemList:filter_items(filter_function, mod_start, keep_selection)
 	local placer = self._canvas:placer()
 
@@ -834,19 +838,19 @@ function ScrollItemList:filter_items(filter_function, mod_start, keep_selection)
 	end
 end
 
--- Lines 721-723
+-- Lines 725-727
 function ScrollItemList:child_size_changed()
 	self:place_items_in_order(nil, true)
 end
 
 HorizontalScrollItemList = HorizontalScrollItemList or class(ScrollItemList)
 
--- Lines 728-731
+-- Lines 732-735
 function HorizontalScrollItemList:init(parent, scroll_config, canvas_config)
 	HorizontalScrollItemList.super.init(self, parent, scroll_config, canvas_config)
 end
 
--- Lines 733-745
+-- Lines 737-749
 function HorizontalScrollItemList:add_item(item, force_visible)
 	if force_visible ~= nil then
 		item:set_visible(force_visible)
@@ -862,7 +866,7 @@ function HorizontalScrollItemList:add_item(item, force_visible)
 	return item
 end
 
--- Lines 747-762
+-- Lines 751-766
 function HorizontalScrollItemList:add_lines_and_static_down_indicator()
 	local box = BoxGuiObject:new(self:scroll_item():scroll_panel(), {
 		layer = 5,
@@ -876,7 +880,7 @@ function HorizontalScrollItemList:add_lines_and_static_down_indicator()
 	})
 end
 
--- Lines 764-782
+-- Lines 768-786
 function HorizontalScrollItemList:scroll_to_show(left_or_item, right)
 	local left
 
@@ -899,12 +903,12 @@ function HorizontalScrollItemList:scroll_to_show(left_or_item, right)
 	end
 end
 
--- Lines 784-786
+-- Lines 788-790
 function HorizontalScrollItemList:scroll_to_show_item_at_world(item, world_x)
 	self._scroll:perform_scroll(world_x - item:world_x(), 1)
 end
 
--- Lines 789-809
+-- Lines 793-813
 function HorizontalScrollItemList:sort_items(sort_function, mod_placer, keep_selection)
 	table.sort(self._current_items, sort_function)
 	table.sort(self._all_items, sort_function)
@@ -932,7 +936,7 @@ end
 
 GridScrollItemList = GridScrollItemList or class(ScrollItemList)
 
--- Lines 815-819
+-- Lines 819-823
 function GridScrollItemList:init(parent, scroll_config, canvas_config)
 	self._current_col_i = 0
 	self._cols = canvas_config.cols
@@ -940,7 +944,7 @@ function GridScrollItemList:init(parent, scroll_config, canvas_config)
 	GridScrollItemList.super.init(self, parent, scroll_config, canvas_config)
 end
 
--- Lines 821-840
+-- Lines 825-844
 function GridScrollItemList:add_item(item, force_visible)
 	if force_visible ~= nil then
 		item:set_visible(force_visible)
@@ -965,14 +969,14 @@ function GridScrollItemList:add_item(item, force_visible)
 	return item
 end
 
--- Lines 842-845
+-- Lines 846-849
 function GridScrollItemList:clear()
 	self._current_col_i = 0
 
 	GridScrollItemList.super.clear(self)
 end
 
--- Lines 847-868
+-- Lines 851-872
 function GridScrollItemList:move_selection(move_x, move_y)
 	if not self._selected_item then
 		self:select_index(1)
@@ -998,7 +1002,7 @@ function GridScrollItemList:move_selection(move_x, move_y)
 	end
 end
 
--- Lines 870-874
+-- Lines 874-878
 function GridScrollItemList:move_up()
 	if not self:input_focus() then
 		return
@@ -1009,7 +1013,7 @@ function GridScrollItemList:move_up()
 	return true
 end
 
--- Lines 876-880
+-- Lines 880-884
 function GridScrollItemList:move_down()
 	if not self:input_focus() then
 		return
@@ -1020,7 +1024,7 @@ function GridScrollItemList:move_down()
 	return true
 end
 
--- Lines 882-886
+-- Lines 886-890
 function GridScrollItemList:move_left()
 	if not self:input_focus() then
 		return
@@ -1031,7 +1035,7 @@ function GridScrollItemList:move_left()
 	return true
 end
 
--- Lines 888-892
+-- Lines 892-896
 function GridScrollItemList:move_right()
 	if not self:input_focus() then
 		return
@@ -1044,7 +1048,7 @@ end
 
 ListItem = ListItem or class(ExtendedPanel)
 
--- Lines 899-904
+-- Lines 903-908
 function ListItem:init(panel, config)
 	ListItem.super.init(self, panel, config)
 
@@ -1052,17 +1056,17 @@ function ListItem:init(panel, config)
 	self._on_hover_changed_callback = config.on_hover_changed_callback
 end
 
--- Lines 906-908
+-- Lines 910-912
 function ListItem:set_selected_changed_callback(func)
 	self._on_selected_changed_callback = func
 end
 
--- Lines 910-912
+-- Lines 914-916
 function ListItem:set_hover_changed_callback(func)
 	self._on_hover_changed_callback = func
 end
 
--- Lines 914-921
+-- Lines 918-925
 function ListItem:_selected_changed(state)
 	if self._select_panel then
 		self._select_panel:set_visible(state)
@@ -1073,7 +1077,7 @@ function ListItem:_selected_changed(state)
 	end
 end
 
--- Lines 923-931
+-- Lines 927-935
 function ListItem:set_selected(state)
 	if self._selected == state then
 		return
@@ -1086,7 +1090,7 @@ function ListItem:set_selected(state)
 	local _ = state and managers.menu_component:post_event("highlight")
 end
 
--- Lines 933-940
+-- Lines 937-944
 function ListItem:_hover_changed(state)
 	if self._hover_panel then
 		self._hover_panel:set_visible(state)
@@ -1097,7 +1101,7 @@ function ListItem:_hover_changed(state)
 	end
 end
 
--- Lines 942-950
+-- Lines 946-954
 function ListItem:set_hover(state)
 	if self._hover == state then
 		return
@@ -1112,7 +1116,7 @@ end
 
 BaseButton = BaseButton or class(ExtendedPanel)
 
--- Lines 961-968
+-- Lines 965-972
 function BaseButton:init(parent, config)
 	config = table.set_defaults(config, {
 		input = true
@@ -1125,12 +1129,12 @@ function BaseButton:init(parent, config)
 	self._hover = false
 end
 
--- Lines 970-972
+-- Lines 974-976
 function BaseButton:set_hover_changed_callback(func)
 	self._on_hover_changed_callback = func
 end
 
--- Lines 974-981
+-- Lines 978-985
 function BaseButton:set_enabled(state)
 	if self._enabled == state then
 		return
@@ -1141,27 +1145,27 @@ function BaseButton:set_enabled(state)
 	self:_enabled_changed(state)
 end
 
--- Lines 983-984
+-- Lines 987-988
 function BaseButton:_enabled_changed(state)
 	return
 end
 
--- Lines 986-987
+-- Lines 990-991
 function BaseButton:_hover_changed(state)
 	return
 end
 
--- Lines 989-990
+-- Lines 993-994
 function BaseButton:_trigger()
 	return
 end
 
--- Lines 992-994
+-- Lines 996-998
 function BaseButton:allow_input()
 	return self._enabled and BaseButton.super.allow_input(self)
 end
 
--- Lines 996-1004
+-- Lines 1000-1008
 function BaseButton:set_hover(hover)
 	if hover ~= self._hover then
 		if self._on_hover_changed_callback then
@@ -1174,7 +1178,7 @@ function BaseButton:set_hover(hover)
 	end
 end
 
--- Lines 1006-1016
+-- Lines 1010-1020
 function BaseButton:mouse_moved(o, x, y)
 	local hover = self:inside(x, y)
 
@@ -1187,7 +1191,7 @@ function BaseButton:mouse_moved(o, x, y)
 	end
 end
 
--- Lines 1018-1023
+-- Lines 1022-1027
 function BaseButton:mouse_clicked(o, button, x, y)
 	if button == Idstring("0") and self:inside(x, y) then
 		self:_trigger()
@@ -1196,7 +1200,7 @@ function BaseButton:mouse_clicked(o, button, x, y)
 	end
 end
 
--- Lines 1025-1030
+-- Lines 1029-1034
 function BaseButton:special_btn_pressed(button)
 	if button == self._binding then
 		self:_trigger()
@@ -1207,7 +1211,7 @@ end
 
 TextButton = TextButton or class(BaseButton)
 
--- Lines 1043-1077
+-- Lines 1047-1081
 function TextButton:init(parent, text_config, func, panel_config)
 	panel_config = table.set_defaults(panel_config, {
 		binding = text_config.binding
@@ -1249,12 +1253,12 @@ function TextButton:init(parent, text_config, func, panel_config)
 	self:_enabled_changed(self._enabled)
 end
 
--- Lines 1079-1081
+-- Lines 1083-1085
 function TextButton:_enabled_changed(state)
 	self._text:set_color(state and self._normal_color or self._disabled_color)
 end
 
--- Lines 1083-1088
+-- Lines 1087-1092
 function TextButton:_hover_changed(hover)
 	self._text:set_color(hover and self._hover_color or self._normal_color)
 
@@ -1263,7 +1267,7 @@ function TextButton:_hover_changed(hover)
 	end
 end
 
--- Lines 1090-1097
+-- Lines 1094-1101
 function TextButton:set_text(text)
 	self._text:set_text(text)
 	self.make_fine_text(self._text)
@@ -1275,7 +1279,7 @@ end
 
 IconButton = IconButton or class(BaseButton)
 
--- Lines 1108-1123
+-- Lines 1112-1127
 function IconButton:init(parent, icon_config, func)
 	IconButton.super.init(self, parent, {
 		binding = icon_config.binding
@@ -1296,31 +1300,31 @@ function IconButton:init(parent, icon_config, func)
 	self:set_size(self._button:size())
 end
 
--- Lines 1125-1129
+-- Lines 1129-1133
 function IconButton:_set_color(col)
 	if col then
 		self._button:set_color(col)
 	end
 end
 
--- Lines 1131-1133
+-- Lines 1135-1137
 function IconButton:icon()
 	return self._button
 end
 
--- Lines 1135-1137
+-- Lines 1139-1141
 function IconButton:_hover_changed(hover)
 	self:_set_color(hover and self._hover_color or self._normal_color)
 end
 
--- Lines 1139-1141
+-- Lines 1143-1145
 function IconButton:_enabled_changed(state)
 	self:_set_color(state and self._normal_color or self._disabled_color)
 end
 
 ToggleButton = ToggleButton or class(BaseButton)
 
--- Lines 1152-1166
+-- Lines 1156-1170
 function ToggleButton:init(parent, toggle_config, panel_config, func)
 	panel_config = table.set_defaults(panel_config, {
 		binding = toggle_config.binding
@@ -1350,35 +1354,35 @@ function ToggleButton:init(parent, toggle_config, panel_config, func)
 	self:set_size(self._button:size())
 end
 
--- Lines 1168-1171
+-- Lines 1172-1175
 function ToggleButton:_trigger()
 	self:set_state(not self._active_state)
 	self:_toggle_trigger(self._active_state)
 end
 
--- Lines 1173-1174
+-- Lines 1177-1178
 function ToggleButton:_toggle_trigger(state)
 	return
 end
 
--- Lines 1176-1179
+-- Lines 1180-1183
 function ToggleButton:set_state(state)
 	self._active_state = state
 
 	self:_update_toggle()
 end
 
--- Lines 1181-1183
+-- Lines 1185-1187
 function ToggleButton:get_state()
 	return self._active_state
 end
 
--- Lines 1185-1187
+-- Lines 1189-1191
 function ToggleButton:_update_toggle()
 	self._button:set_image("guis/textures/menu_tickbox", self._active_state and 24 or 0, 0, 24, 24)
 end
 
--- Lines 1189-1194
+-- Lines 1193-1198
 function ToggleButton:_hover_changed(hover)
 	self._button:set_color(hover and self._hover_color or self._normal_color)
 
@@ -1387,14 +1391,14 @@ function ToggleButton:_hover_changed(hover)
 	end
 end
 
--- Lines 1196-1198
+-- Lines 1200-1202
 function ToggleButton:_enabled_changed(state)
 	self._button:set_color(state and self._normal_color or self._disabled_color)
 end
 
 CompositeButton = CompositeButton or class(BaseButton)
 
--- Lines 1208-1224
+-- Lines 1212-1228
 function CompositeButton:init(parent, composite_button_config, panel_config, func)
 	composite_button_config = composite_button_config or {}
 	panel_config = table.set_defaults(panel_config, {
@@ -1416,7 +1420,7 @@ function CompositeButton:init(parent, composite_button_config, panel_config, fun
 	self._rect:set_alpha(0)
 end
 
--- Lines 1226-1237
+-- Lines 1230-1241
 function CompositeButton:_hover_changed(hover)
 	self._rect:set_color(hover and self._hover_color or self._normal_color)
 	self._rect:set_alpha(hover and 0.25 or 0)
@@ -1430,7 +1434,7 @@ function CompositeButton:_hover_changed(hover)
 	end
 end
 
--- Lines 1239-1244
+-- Lines 1243-1248
 function CompositeButton:_trigger()
 	self:_trigger_func()
 
@@ -1439,7 +1443,7 @@ function CompositeButton:_trigger()
 	end
 end
 
--- Lines 1246-1251
+-- Lines 1250-1255
 function CompositeButton:_enabled_changed(state)
 	self._rect:set_color(state and self._normal_color or self._disabled_color)
 
@@ -1448,7 +1452,7 @@ function CompositeButton:_enabled_changed(state)
 	end
 end
 
--- Lines 1253-1256
+-- Lines 1257-1260
 function CompositeButton:register_child(item)
 	table.insert(self._child_list, item)
 
@@ -1457,7 +1461,7 @@ end
 
 TextCompositeButton = TextCompositeButton or class(CompositeButton)
 
--- Lines 1261-1285
+-- Lines 1265-1289
 function TextCompositeButton:init(parent, composite_button_config, panel_config, func)
 	TextCompositeButton.super.init(self, parent, composite_button_config, panel_config, func)
 
@@ -1486,7 +1490,7 @@ function TextCompositeButton:init(parent, composite_button_config, panel_config,
 	self:register_child(self._text)
 end
 
--- Lines 1287-1289
+-- Lines 1291-1293
 function TextCompositeButton:set_text(text)
 	self._text:set_text(text)
 end
@@ -1496,7 +1500,7 @@ local BUTTON_COLOR = tweak_data.screen_colors.button_stage_3
 
 CollapsibleListItem = CollapsibleListItem or class(ListItem)
 
--- Lines 1296-1349
+-- Lines 1300-1353
 function CollapsibleListItem:init(parent, config)
 	CollapsibleListItem.super.init(self, parent, config or {})
 
@@ -1548,17 +1552,17 @@ function CollapsibleListItem:init(parent, config)
 	self:set_open(self._open)
 end
 
--- Lines 1351-1353
+-- Lines 1355-1357
 function CollapsibleListItem:set_text(text)
 	self._text:set_text(text)
 end
 
--- Lines 1355-1357
+-- Lines 1359-1361
 function CollapsibleListItem:canvas()
 	return self._canvas
 end
 
--- Lines 1359-1368
+-- Lines 1363-1372
 function CollapsibleListItem:update_size()
 	self._panel:set_h(self._content_panel:h())
 
@@ -1571,7 +1575,7 @@ function CollapsibleListItem:update_size()
 	end
 end
 
--- Lines 1370-1376
+-- Lines 1374-1380
 function CollapsibleListItem:_selected_changed(state)
 	CollapsibleListItem.super._selected_changed(self, state)
 	self._text:set_color(state and MOUSEOVER_COLOR or BUTTON_COLOR)
@@ -1579,12 +1583,12 @@ function CollapsibleListItem:_selected_changed(state)
 	self._bg:set_alpha(state and 0.4 or 0)
 end
 
--- Lines 1378-1380
+-- Lines 1382-1384
 function CollapsibleListItem:inside(x, y)
 	return self._bg:inside(x, y)
 end
 
--- Lines 1382-1390
+-- Lines 1386-1394
 function CollapsibleListItem:mouse_pressed(button, x, y)
 	if self._content_panel:inside(x, y) then
 		self:confirm_pressed()
@@ -1597,7 +1601,7 @@ function CollapsibleListItem:mouse_pressed(button, x, y)
 	return CollapsibleListItem.super.mouse_pressed(self, button, x, y)
 end
 
--- Lines 1392-1399
+-- Lines 1396-1403
 function CollapsibleListItem:mouse_clicked(o, button, x, y)
 	if self._ignore_mouse_clicked_once then
 		self._ignore_mouse_clicked_once = false
@@ -1608,7 +1612,7 @@ function CollapsibleListItem:mouse_clicked(o, button, x, y)
 	return CollapsibleListItem.super.mouse_clicked(self, o, button, x, y)
 end
 
--- Lines 1401-1415
+-- Lines 1405-1419
 function CollapsibleListItem:confirm_pressed()
 	if not self._selected and not self._hover then
 		return
@@ -1625,7 +1629,7 @@ function CollapsibleListItem:confirm_pressed()
 	return CollapsibleListItem.super.confirm_pressed(self)
 end
 
--- Lines 1417-1422
+-- Lines 1421-1426
 function CollapsibleListItem:set_open(state)
 	self._open = state
 
@@ -1636,7 +1640,7 @@ end
 
 ProgressBar = ProgressBar or class(ExtendedPanel)
 
--- Lines 1433-1482
+-- Lines 1437-1486
 function ProgressBar:init(parent, config, progress)
 	ProgressBar.super.init(self, parent, config)
 
@@ -1693,12 +1697,12 @@ function ProgressBar:init(parent, config, progress)
 	end
 end
 
--- Lines 1484-1486
+-- Lines 1488-1490
 function ProgressBar:max()
 	return self._max
 end
 
--- Lines 1489-1499
+-- Lines 1493-1503
 function ProgressBar:set_progress(v)
 	self._at = math.clamp(v, 0, self._max)
 
@@ -1712,7 +1716,7 @@ function ProgressBar:set_progress(v)
 	return self._at
 end
 
--- Lines 1502-1507
+-- Lines 1506-1511
 function ProgressBar:set_max(v, dont_scale_current)
 	local current = dont_scale_current and self._at or self._at / self._max * v
 
@@ -1723,7 +1727,7 @@ end
 
 TextProgressBar = TextProgressBar or class(ProgressBar)
 
--- Lines 1522-1546
+-- Lines 1526-1550
 function TextProgressBar:init(parent, config, text_config, progress)
 	TextProgressBar.super.init(self, parent, config)
 
@@ -1750,19 +1754,19 @@ function TextProgressBar:init(parent, config, text_config, progress)
 	end
 end
 
--- Lines 1548-1551
+-- Lines 1552-1555
 function TextProgressBar:_percentage_format()
 	local num = self._at / self._max * 100
 
 	return string.format(" %d%% ", num)
 end
 
--- Lines 1553-1555
+-- Lines 1557-1559
 function TextProgressBar:_normal_format()
 	return string.format(" %d / %d ", self._at, self._max)
 end
 
--- Lines 1557-1576
+-- Lines 1561-1580
 function TextProgressBar:set_progress(v)
 	TextProgressBar.super.set_progress(self, v)
 
@@ -1788,7 +1792,7 @@ end
 
 SpecialButtonBinding = SpecialButtonBinding or class()
 
--- Lines 1582-1591
+-- Lines 1586-1595
 function SpecialButtonBinding:init(binding, func, add_to_panel)
 	self._binding = Idstring(binding)
 	self._on_trigger = func or function()
@@ -1801,12 +1805,12 @@ function SpecialButtonBinding:init(binding, func, add_to_panel)
 	end
 end
 
--- Lines 1593-1595
+-- Lines 1597-1599
 function SpecialButtonBinding:allow_input()
 	return self._enabled
 end
 
--- Lines 1597-1602
+-- Lines 1601-1606
 function SpecialButtonBinding:special_btn_pressed(button)
 	if button == self._binding then
 		self._on_trigger()
@@ -1815,7 +1819,7 @@ function SpecialButtonBinding:special_btn_pressed(button)
 	end
 end
 
--- Lines 1604-1606
+-- Lines 1608-1610
 function SpecialButtonBinding:set_enabled(state)
 	self._enabled = state
 end
@@ -1823,7 +1827,7 @@ end
 ButtonLegendsBar = ButtonLegendsBar or class(GrowPanel)
 ButtonLegendsBar.PADDING = 10
 
--- Lines 1640-1652
+-- Lines 1644-1656
 function ButtonLegendsBar:init(panel, config, panel_config)
 	panel_config = table.set_defaults(panel_config, {
 		border = 0,
@@ -1848,7 +1852,7 @@ function ButtonLegendsBar:init(panel, config, panel_config)
 	self._lookup = {}
 end
 
--- Lines 1654-1676
+-- Lines 1658-1680
 function ButtonLegendsBar:add_item(data, id, dont_update)
 	if type(data) == "string" then
 		local text = managers.localization:exists(data) and managers.localization:to_upper_text(data) or data
@@ -1879,7 +1883,7 @@ function ButtonLegendsBar:add_item(data, id, dont_update)
 	self:_update_items()
 end
 
--- Lines 1678-1688
+-- Lines 1682-1692
 function ButtonLegendsBar:_create_btn(data, text)
 	local config = clone(self._text_config)
 
@@ -1900,7 +1904,7 @@ function ButtonLegendsBar:_create_btn(data, text)
 	return item
 end
 
--- Lines 1690-1704
+-- Lines 1694-1708
 function ButtonLegendsBar:_create_legend(data, text)
 	data = data or {}
 
@@ -1926,7 +1930,7 @@ function ButtonLegendsBar:_create_legend(data, text)
 	return item
 end
 
--- Lines 1706-1712
+-- Lines 1710-1716
 function ButtonLegendsBar:add_items(list)
 	for k, v in pairs(list) do
 		self:add_item(v, nil, true)
@@ -1935,7 +1939,7 @@ function ButtonLegendsBar:add_items(list)
 	self:_update_items()
 end
 
--- Lines 1714-1721
+-- Lines 1718-1725
 function ButtonLegendsBar:set_item_enabled(id_or_pos, state)
 	local id = type(id_or_pos) == "number" and id_or_pos or self._lookup[id_or_pos]
 	local data = self._items[id]
@@ -1947,7 +1951,7 @@ function ButtonLegendsBar:set_item_enabled(id_or_pos, state)
 	end
 end
 
--- Lines 1723-1746
+-- Lines 1727-1750
 function ButtonLegendsBar:_update_items()
 	local placer = self:placer()
 
@@ -1980,7 +1984,7 @@ end
 TextLegendsBar = TextLegendsBar or class(ButtonLegendsBar)
 TextLegendsBar.SEPERATOR = "  |  "
 
--- Lines 1753-1759
+-- Lines 1757-1763
 function TextLegendsBar:init(panel, config, panel_config)
 	TextLegendsBar.super.init(self, panel, config, panel_config)
 
@@ -1993,12 +1997,12 @@ function TextLegendsBar:init(panel, config, panel_config)
 	self._lines = {}
 end
 
--- Lines 1761-1763
+-- Lines 1765-1767
 function TextLegendsBar:_create_btn(data, text)
 	return self:_create_legend(data, text)
 end
 
--- Lines 1765-1774
+-- Lines 1769-1778
 function TextLegendsBar:_create_legend(data, text)
 	data = data or {}
 
@@ -2015,7 +2019,7 @@ function TextLegendsBar:_create_legend(data, text)
 	return item
 end
 
--- Lines 1776-1827
+-- Lines 1780-1831
 function TextLegendsBar:_update_items()
 	for _, v in pairs(self._lines) do
 		self:remove(v)
@@ -2029,7 +2033,7 @@ function TextLegendsBar:_update_items()
 	placer:set_start(self:w(), 0)
 	self:set_size(self:w(), 0)
 
-	-- Lines 1787-1794
+	-- Lines 1791-1798
 	local function complete_line(text_item)
 		self.make_fine_text(text_item, true)
 		placer:add_left(text_item)
@@ -2080,7 +2084,7 @@ end
 
 TabItem = TabItem or class()
 
--- Lines 1834-1849
+-- Lines 1838-1853
 function TabItem:init(parent, panel_data, tab_data)
 	self._on_pressed_callback = tab_data.callback
 	self._active_state = tab_data.initial_state or false
@@ -2113,7 +2117,7 @@ function TabItem:init(parent, panel_data, tab_data)
 	self:selected_changed(false)
 end
 
--- Lines 1851-1855
+-- Lines 1855-1859
 function TabItem:selected_changed(state)
 	self._active_state = state
 
@@ -2121,12 +2125,12 @@ function TabItem:selected_changed(state)
 	self._tab_text:set_color(state and Color.black or tweak_data.screen_colors.button_stage_3)
 end
 
--- Lines 1857-1859
+-- Lines 1861-1863
 function TabItem:inside(x, y)
 	return self._tab_panel:inside(x, y)
 end
 
--- Lines 1861-1874
+-- Lines 1865-1878
 function TabItem:hovered(state)
 	if self._active_state then
 		return
@@ -2143,19 +2147,19 @@ function TabItem:hovered(state)
 	end
 end
 
--- Lines 1876-1878
+-- Lines 1880-1882
 function TabItem:get_active_state()
 	return self._active_state
 end
 
--- Lines 1880-1884
+-- Lines 1884-1888
 function TabItem:pressed()
 	if not self._active_state and self._on_pressed_callback then
 		self._on_pressed_callback()
 	end
 end
 
--- Lines 1886-1888
+-- Lines 1890-1892
 function TabItem:bounds()
 	return {
 		left = self._tab_panel:left(),
@@ -2165,7 +2169,7 @@ function TabItem:bounds()
 	}
 end
 
--- Lines 1890-1892
+-- Lines 1894-1896
 function TabItem:alive()
 	return alive(self._tab_panel)
 end

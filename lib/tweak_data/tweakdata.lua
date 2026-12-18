@@ -402,7 +402,7 @@ function TweakData:index_to_menu_sync_state(index)
 	return self.menu_sync_states[index]
 end
 
--- Lines 414-2950
+-- Lines 414-2952
 function TweakData:init()
 	self.max_players = 4
 	self.difficulties = {
@@ -2365,6 +2365,10 @@ function TweakData:init()
 			explosion = false,
 			fire = false
 		},
+		no69 = {
+			explosion = false,
+			fire = false
+		},
 		fir_com = {
 			explosion = false,
 			fire = false
@@ -2717,9 +2721,10 @@ function TweakData:init()
 	self.projectiles.wpn_prj_target.sounds.flyby_stop = "target_flyby_stop"
 	self.projectiles.wpn_prj_target.sounds.impact = "target_impact_gen"
 	self.projectiles.frag_com = {}
-	self.projectiles.frag_com.damage = 60
+	self.projectiles.frag_com.damage = 160
 	self.projectiles.frag_com.curve_pow = 0.1
-	self.projectiles.frag_com.range = 1000
+	self.projectiles.frag_com.player_damage = 10
+	self.projectiles.frag_com.range = 500
 	self.projectiles.frag_com.name_id = "bm_grenade_frag_com"
 	self.projectiles.concussion = {}
 	self.projectiles.concussion.damage = 0
@@ -2972,6 +2977,14 @@ function TweakData:init()
 			flyby_stop = "flare_flyby_stop"
 		}
 	}
+	self.projectiles.no69 = {}
+	self.projectiles.no69.name_id = "bm_grenade_no69"
+	self.projectiles.no69.damage = 100
+	self.projectiles.no69.init_timer = 10
+	self.projectiles.no69.curve_pow = 0.1
+	self.projectiles.no69.player_damage = 8
+	self.projectiles.no69.range = 350
+	self.projectiles.no69.launch_speed = 500
 	self.voting = {}
 	self.voting.timeout = 30
 	self.voting.cooldown = 50
@@ -3091,7 +3104,7 @@ function TweakData:init()
 	self:digest_tweak_data()
 end
 
--- Lines 2954-2980
+-- Lines 2956-2982
 function TweakData:load_movie_list()
 	self.movies = {
 		{
@@ -3120,7 +3133,7 @@ function TweakData:load_movie_list()
 	end
 end
 
--- Lines 2985-3091
+-- Lines 2987-3093
 function TweakData:init_screen_colors()
 	self.screen_colors = {}
 	self.screen_colors.text = Color(255, 255, 255, 255) / 255
@@ -3205,7 +3218,7 @@ function TweakData:init_screen_colors()
 	end
 end
 
--- Lines 3094-3125
+-- Lines 3096-3127
 function TweakData:init_accessibility_colors()
 	self.accessibility_colors = {}
 	self.accessibility_colors.dot = {}
@@ -3235,14 +3248,14 @@ function TweakData:init_accessibility_colors()
 	self.accessibility_colors.screenflash.blurzone.gray_dark = Color(0.19607843137254902, 0.19607843137254902, 0.19607843137254902)
 end
 
--- Lines 3130-3208
+-- Lines 3132-3210
 function TweakData:free_dlc_list()
 	local free_dlcs = {}
 
 	return free_dlcs
 end
 
--- Lines 3218-3226
+-- Lines 3220-3228
 function TweakData:_execute_reload_clbks()
 	if self._reload_clbks then
 		for key, clbk_data in pairs(self._reload_clbks) do
@@ -3253,7 +3266,7 @@ function TweakData:_execute_reload_clbks()
 	end
 end
 
--- Lines 3230-3233
+-- Lines 3232-3235
 function TweakData:add_reload_callback(object, func)
 	self._reload_clbks = self._reload_clbks or {}
 
@@ -3263,7 +3276,7 @@ function TweakData:add_reload_callback(object, func)
 	})
 end
 
--- Lines 3237-3246
+-- Lines 3239-3248
 function TweakData:remove_reload_callback(object)
 	if self._reload_clbks then
 		for i, k in ipairs(self._reload_clbks) do
@@ -3276,7 +3289,7 @@ function TweakData:remove_reload_callback(object)
 	end
 end
 
--- Lines 3250-3426
+-- Lines 3252-3428
 function TweakData:set_scale()
 	local lang_key = SystemInfo:language():key()
 	local lang_mods = {
@@ -3466,7 +3479,7 @@ function TweakData:set_scale()
 	self.scale.victory_title_multiplier = victory_title_multiplier or 1
 end
 
--- Lines 3428-3607
+-- Lines 3430-3609
 function TweakData:set_menu_scale()
 	local lang_mods_def = {
 		[Idstring("german"):key()] = {
@@ -3580,7 +3593,7 @@ function TweakData:set_menu_scale()
 	self.load_level.stonecold_small_logo = "guis/textures/game_small_logo"
 end
 
--- Lines 3609-3689
+-- Lines 3611-3691
 function TweakData:set_hud_values()
 	local lang_mods_def = {
 		[Idstring("german"):key()] = {
@@ -3659,7 +3672,7 @@ function TweakData:set_hud_values()
 	self.hud.revive_colors[4] = Color(255, 91, 87, 87) / 255
 end
 
--- Lines 3693-3741
+-- Lines 3695-3743
 function TweakData:_setup_access_cameras()
 	self.camera_channels = {
 		alpha = true,
@@ -3704,7 +3717,7 @@ function TweakData:_setup_access_cameras()
 	end
 end
 
--- Lines 3746-3750
+-- Lines 3748-3752
 function TweakData:resolution_changed()
 	self:set_scale()
 	self:set_menu_scale()
@@ -3723,7 +3736,7 @@ if (not tweak_data or tweak_data.RELOAD) and managers.dlc then
 	end
 end
 
--- Lines 3767-3936
+-- Lines 3769-3938
 function TweakData:get_controller_help_coords()
 	if managers.controller:get_default_wrapper_type() == "pc" or managers.controller:get_default_wrapper_type() == "steam" then
 		return false

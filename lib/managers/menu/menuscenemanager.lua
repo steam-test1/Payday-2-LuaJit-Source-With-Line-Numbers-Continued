@@ -1308,6 +1308,12 @@ function MenuSceneManager:_setup_event_presents(bonus)
 
 	table.shuffle(unit_names)
 
+	local opened_box_index = 576
+
+	if bonus and (tonumber(Application:date("%y")) <= 26 or math.random() > 0.7) then
+		opened_box_index = math.random(4)
+	end
+
 	local rotation, unit_index, unit_name, spawned_unit
 
 	for i, position in ipairs(positions) do
@@ -1316,6 +1322,10 @@ function MenuSceneManager:_setup_event_presents(bonus)
 		spawned_unit = World:spawn_unit(unit_name, position, rotation)
 
 		table.insert(self._event_units, spawned_unit)
+
+		if opened_box_index == i and spawned_unit:damage() then
+			spawned_unit:damage():has_then_run_sequence_simple("open")
+		end
 	end
 end
 
@@ -4106,7 +4116,7 @@ function MenuSceneManager:spawn_gloves_done(asset_id)
 	end)
 end
 
--- Lines 3940-3956
+-- Lines 3940-3957
 function MenuSceneManager:spawn_infamy_card_preview(card_sqeuence_name, show_front)
 	self:add_one_frame_delayed_clbk(function()
 		self._item_pos = Vector3(0, 0, 0)
@@ -4133,28 +4143,80 @@ function MenuSceneManager:spawn_infamy_card_preview(card_sqeuence_name, show_fro
 	end)
 end
 
--- Lines 3958-3969
+-- Lines 3959-3988
 function MenuSceneManager:spawn_infamy_weapon_preview(color_id)
 	Application:stack_dump()
+
+	local weapon_id = "wpn_fps_pis_judge"
+
 	self:add_one_frame_delayed_clbk(function()
 		self._use_item_grab = true
 
-		local blueprint = clone(tweak_data.weapon.factory.wpn_fps_pis_g17.default_blueprint)
+		local blueprint = clone(tweak_data.weapon.factory[weapon_id].default_blueprint)
 
-		managers.menu_scene:spawn_item_weapon("wpn_fps_pis_g17", blueprint, {
-			color_index = 10,
+		managers.menu_scene:spawn_item_weapon(weapon_id, blueprint, {
+			color_index = 5,
 			instance_id = "color_tan_khaki",
 			pattern_scale = 1,
 			quality = "mint",
 			id = color_id
 		}, nil, {
-			item_yaw = 220,
-			item_pos = Vector3(0, 0, 205)
+			item_yaw = 30,
+			item_pos = Vector3(0, 0.5, 205)
 		})
 	end)
 end
 
--- Lines 3971-3993
+-- Lines 3993-4049
+function MenuSceneManager:spawn_infamy_weapon_mod_preview(weapon_mod_id)
+	Application:stack_dump()
+
+	local weapon_mod_data = tweak_data.weapon.factory.parts[weapon_mod_id]
+	local is_charm = weapon_mod_data.type == "charm"
+	local weapon_id = "wpn_fps_pis_judge"
+	local position, yaw = Vector3(0, 0, 209), 30
+
+	if is_charm then
+		position = Vector3(28, 7.4, 202)
+		yaw = 30
+	else
+		local potential_weapons = managers.weapon_factory:get_weapons_uses_part(weapon_mod_id)
+
+		weapon_id = potential_weapons and potential_weapons[1] or weapon_id
+	end
+
+	local weapon_factory_data = tweak_data.weapon.factory[weapon_id]
+
+	if not weapon_factory_data then
+		Application:error("[MenuSceneManager:spawn_infamy_weapon_mod_preview]", weapon_mod_id, weapon_id)
+
+		return
+	end
+
+	self:add_one_frame_delayed_clbk(function()
+		self._use_item_grab = not is_charm
+
+		local blueprint = table.list_union({
+			weapon_mod_id
+		}, weapon_factory_data.default_blueprint)
+		local duped_parts = managers.weapon_factory:get_duplicate_parts_by_type(blueprint)
+
+		for _, key in dpairs(duped_parts) do
+			local index = table.index_of(blueprint, key)
+
+			if index ~= -1 then
+				table.remove(blueprint, index)
+			end
+		end
+
+		managers.menu_scene:spawn_item_weapon(weapon_id, blueprint, nil, nil, {
+			item_pos = position,
+			item_yaw = yaw
+		})
+	end)
+end
+
+-- Lines 4051-4073
 function MenuSceneManager:character_screen_position(peer_id)
 	local unit = self._lobby_characters[peer_id]
 
@@ -4182,22 +4244,22 @@ function MenuSceneManager:character_screen_position(peer_id)
 	end
 end
 
--- Lines 3995-3997
+-- Lines 4075-4077
 function MenuSceneManager:_release_item_grab()
 	self._item_grabbed = false
 end
 
--- Lines 3999-4001
+-- Lines 4079-4081
 function MenuSceneManager:_release_item_move_grab()
 	self._item_move_grabbed = false
 end
 
--- Lines 4002-4004
+-- Lines 4082-4084
 function MenuSceneManager:_release_character_grab()
 	self._character_grabbed = false
 end
 
--- Lines 4006-4044
+-- Lines 4086-4124
 function MenuSceneManager:controller_move(x, y)
 	if self._item_unit and alive(self._item_unit.unit) then
 		local diff = -y * 90
@@ -4236,12 +4298,12 @@ function MenuSceneManager:controller_move(x, y)
 	self._item_grabbed = true
 end
 
--- Lines 4046-4048
+-- Lines 4126-4128
 function MenuSceneManager:stop_controller_move()
 	self._item_grabbed = false
 end
 
--- Lines 4050-4073
+-- Lines 4130-4153
 function MenuSceneManager:controller_zoom(x, y)
 	self:change_fov("out", y * 20)
 
@@ -4256,14 +4318,14 @@ function MenuSceneManager:controller_zoom(x, y)
 	end
 end
 
--- Lines 4075-4077
+-- Lines 4155-4157
 function MenuSceneManager:stop_controller_zoom()
 	self._character_grabbed = false
 end
 
 local target_pos_vector = Vector3()
 
--- Lines 4080-4095
+-- Lines 4160-4175
 function MenuSceneManager:change_fov(zoom, amount)
 	if self._can_change_fov then
 		if zoom == "in" then
@@ -4279,7 +4341,7 @@ function MenuSceneManager:change_fov(zoom, amount)
 	end
 end
 
--- Lines 4097-4200
+-- Lines 4177-4280
 function MenuSceneManager:mouse_pressed(o, button, x, y)
 	local input_focus = managers.menu_component:input_focus()
 
@@ -4367,7 +4429,7 @@ function MenuSceneManager:mouse_pressed(o, button, x, y)
 	end
 end
 
--- Lines 4202-4210
+-- Lines 4282-4290
 function MenuSceneManager:mouse_released(o, button, x, y)
 	if button == Idstring("0") then
 		self:_release_item_grab()
@@ -4377,7 +4439,7 @@ function MenuSceneManager:mouse_released(o, button, x, y)
 	end
 end
 
--- Lines 4219-4349
+-- Lines 4299-4429
 function MenuSceneManager:mouse_moved(o, x, y)
 	if managers.menu_component:input_focus() == true or managers.menu_component:input_focus() == 1 then
 		return false, "arrow"
@@ -4477,7 +4539,7 @@ function MenuSceneManager:mouse_moved(o, x, y)
 	end
 end
 
--- Lines 4351-4353
+-- Lines 4431-4433
 function MenuSceneManager:get_crafting_custom_data()
 	return {
 		scene_template = "blackmarket_crafting",
@@ -4486,7 +4548,7 @@ function MenuSceneManager:get_crafting_custom_data()
 	}
 end
 
--- Lines 4355-4357
+-- Lines 4435-4437
 function MenuSceneManager:get_screenshot_custom_data()
 	return {
 		item_yaw = 0,
@@ -4495,12 +4557,12 @@ function MenuSceneManager:get_screenshot_custom_data()
 	}
 end
 
--- Lines 4359-4361
+-- Lines 4439-4441
 function MenuSceneManager:workbench_room_name()
 	return Idstring("units/pd2_dlc_shiny/menu_showcase/menu_showcase")
 end
 
--- Lines 4363-4375
+-- Lines 4443-4455
 function MenuSceneManager:delete_workbench_room()
 	if alive(self._workbench_room) then
 		local old_name = self._workbench_room:name()
@@ -4517,7 +4579,7 @@ function MenuSceneManager:delete_workbench_room()
 	end
 end
 
--- Lines 4377-4389
+-- Lines 4457-4469
 function MenuSceneManager:spawn_workbench_room(workbench_name)
 	self:delete_workbench_room()
 
@@ -4535,7 +4597,7 @@ function MenuSceneManager:spawn_workbench_room(workbench_name)
 	self._workbench_room = World:spawn_unit(ids_unit_workbench_room_name, pos)
 end
 
--- Lines 4391-4409
+-- Lines 4471-4489
 function MenuSceneManager:pre_unload()
 	self._weapon_names = {}
 
@@ -4559,7 +4621,7 @@ function MenuSceneManager:pre_unload()
 	end
 end
 
--- Lines 4411-4426
+-- Lines 4491-4506
 function MenuSceneManager:unload()
 	local unloaded_masks = {}
 
@@ -4578,19 +4640,19 @@ function MenuSceneManager:unload()
 	end
 end
 
--- Lines 4429-4434
+-- Lines 4509-4514
 function MenuSceneManager:set_server_loading()
 	return
 end
 
--- Lines 4436-4439
+-- Lines 4516-4519
 function MenuSceneManager:set_lobby_character_stance(i, stance)
 	local unit = self._lobby_characters[i]
 
 	unit:play_redirect(Idstring(stance))
 end
 
--- Lines 4444-4464
+-- Lines 4524-4544
 function MenuSceneManager:_update_safe_scene(t, dt)
 	if self._safe_shake and self._safe_shake_transition then
 		self._safe_shake_transition.speed = math.step(self._safe_shake_transition.speed, self._safe_shake_transition.target_speed, dt / 2)
@@ -4628,11 +4690,11 @@ function MenuSceneManager:_update_safe_scene(t, dt)
 	end
 end
 
--- Lines 4467-4474
+-- Lines 4547-4554
 function MenuSceneManager:_test_start_open_economy_safe(safe_entry)
 	managers.network.account:inventory_reward_unlock(safe_entry, nil, nil, callback(self, self, "_safe_result_recieved"))
 
-	-- Lines 4470-4472
+	-- Lines 4550-4552
 	local function ready_clbk()
 		print("ECONOMY SAFE READY CALLBACK")
 	end
@@ -4640,7 +4702,7 @@ function MenuSceneManager:_test_start_open_economy_safe(safe_entry)
 	self:start_open_economy_safe(safe_entry, ready_clbk)
 end
 
--- Lines 4476-4480
+-- Lines 4556-4560
 function MenuSceneManager:reset_economy_safe()
 	self._safe_scene_destroyed = true
 
@@ -4648,7 +4710,7 @@ function MenuSceneManager:reset_economy_safe()
 	managers.menu_scene:remove_item()
 end
 
--- Lines 4499-4503
+-- Lines 4579-4583
 function MenuSceneManager:store_safe_result(error, items_new, items_removed)
 	managers.network.account:inventory_repair_list(items_new)
 	managers.network.account:inventory_repair_list(items_removed)
@@ -4660,7 +4722,7 @@ function MenuSceneManager:store_safe_result(error, items_new, items_removed)
 	}
 end
 
--- Lines 4505-4512
+-- Lines 4585-4592
 function MenuSceneManager:fetch_safe_result()
 	if self._safe_result_recieved_data then
 		local data = self._safe_result_recieved_data
@@ -4671,12 +4733,12 @@ function MenuSceneManager:fetch_safe_result()
 	end
 end
 
--- Lines 4516-4518
+-- Lines 4596-4598
 function MenuSceneManager:create_economy_safe_scene(safe_entry, ready_clbk)
 	self:_load_economy_safe(safe_entry, ready_clbk)
 end
 
--- Lines 4520-4539
+-- Lines 4600-4619
 function MenuSceneManager:start_open_economy_safe()
 	self._safe_scene_destroyed = false
 
@@ -4700,7 +4762,7 @@ function MenuSceneManager:start_open_economy_safe()
 	return false
 end
 
--- Lines 4541-4559
+-- Lines 4621-4639
 function MenuSceneManager:_load_economy_safe(safe_entry, ready_clbk)
 	self:_destroy_economy_safe()
 
@@ -4733,7 +4795,7 @@ function MenuSceneManager:_load_economy_safe(safe_entry, ready_clbk)
 	managers.blackmarket:load_economy_safe(safe_entry, self._safe_scene_data)
 end
 
--- Lines 4561-4566
+-- Lines 4641-4646
 function MenuSceneManager:_clbk_safe_unit_loaded(safe_data_param)
 	print("A: SAFE LOADED", Application:time())
 
@@ -4742,7 +4804,7 @@ function MenuSceneManager:_clbk_safe_unit_loaded(safe_data_param)
 	self:_check_safe_data_ready()
 end
 
--- Lines 4568-4573
+-- Lines 4648-4653
 function MenuSceneManager:_clbk_drill_unit_loaded(drill_data_param)
 	print("A: DRILL LOADED", Application:time())
 
@@ -4751,7 +4813,7 @@ function MenuSceneManager:_clbk_drill_unit_loaded(drill_data_param)
 	self:_check_safe_data_ready()
 end
 
--- Lines 4575-4579
+-- Lines 4655-4659
 function MenuSceneManager:_clbk_saferoom_unit_loaded(saferoom_data)
 	print("A: SAFEROOM LOADED", Application:time())
 
@@ -4760,7 +4822,7 @@ function MenuSceneManager:_clbk_saferoom_unit_loaded(saferoom_data)
 	self:_check_safe_data_ready()
 end
 
--- Lines 4581-4595
+-- Lines 4661-4675
 function MenuSceneManager:_check_safe_data_loaded()
 	if not self._safe_scene_data.drill_data.ready then
 		return false
@@ -4777,14 +4839,14 @@ function MenuSceneManager:_check_safe_data_loaded()
 	return true
 end
 
--- Lines 4597-4603
+-- Lines 4677-4683
 function MenuSceneManager:_check_safe_data_ready()
 	if self:_check_safe_data_loaded() and self._safe_scene_data.ready_clbk then
 		self._safe_scene_data.ready_clbk()
 	end
 end
 
--- Lines 4606-4613
+-- Lines 4686-4693
 function MenuSceneManager:_calc_angles()
 	local cx = 200
 	local cy = 100
@@ -4795,12 +4857,12 @@ function MenuSceneManager:_calc_angles()
 	return math.rad(spin), math.rad(tilt)
 end
 
--- Lines 4615-4617
+-- Lines 4695-4697
 function MenuSceneManager:_scene_offset_from_camera()
 	return Vector3(0, 600, -80)
 end
 
--- Lines 4619-4627
+-- Lines 4699-4707
 function MenuSceneManager:_create_economy_safe_scene()
 	local pos = self._scene_templates.safe.camera_pos + self:_scene_offset_from_camera()
 
@@ -4811,14 +4873,14 @@ function MenuSceneManager:_create_economy_safe_scene()
 	self:_start_safe_drill_sequence()
 end
 
--- Lines 4631-4641
+-- Lines 4711-4721
 function MenuSceneManager:_safe_result_recieved(error, items_new, items_removed)
 	local load_start_time = Application:time()
 	local result = items_new[1]
 
 	print("B: RESULT RECIEVED", result.weapon_skin, Application:time())
 
-	-- Lines 4635-4639
+	-- Lines 4715-4719
 	local function ready_clbk()
 		local min_time_left = math.max(3 - (Application:time() - load_start_time), 0)
 
@@ -4829,7 +4891,7 @@ function MenuSceneManager:_safe_result_recieved(error, items_new, items_removed)
 	self:load_safe_result_content(result, ready_clbk)
 end
 
--- Lines 4644-4707
+-- Lines 4724-4787
 function MenuSceneManager:load_safe_result_content(result, ready_clbk)
 	local item_data = (tweak_data.economy[result.category] or tweak_data.blackmarket[result.category])[result.entry]
 
@@ -4888,7 +4950,7 @@ function MenuSceneManager:load_safe_result_content(result, ready_clbk)
 	end
 end
 
--- Lines 4709-4713
+-- Lines 4789-4793
 function MenuSceneManager:_set_safe_result_ready_flag(flag)
 	print("B: RESULT CONTENT LOADED", Application:time(), flag)
 
@@ -4897,7 +4959,7 @@ function MenuSceneManager:_set_safe_result_ready_flag(flag)
 	self:_check_safe_result_content_loaded()
 end
 
--- Lines 4715-4721
+-- Lines 4795-4801
 function MenuSceneManager:_safe_result_parts_loaded(part, blueprint)
 	print("B: RESULT WEAPON PARTS LOADED", Application:time())
 
@@ -4907,7 +4969,7 @@ function MenuSceneManager:_safe_result_parts_loaded(part, blueprint)
 	self:_check_safe_result_content_loaded()
 end
 
--- Lines 4723-4728
+-- Lines 4803-4808
 function MenuSceneManager:_safe_open_minimum_time()
 	print("B: SAFE OPEN MINIMUM TIME", Application:time())
 
@@ -4916,7 +4978,7 @@ function MenuSceneManager:_safe_open_minimum_time()
 	self:_check_safe_result_content_loaded()
 end
 
--- Lines 4730-4742
+-- Lines 4810-4822
 function MenuSceneManager:_check_safe_result_content_loaded()
 	for flag, ready in pairs(self._safe_result_content_data.ready_flags) do
 		if not ready then
@@ -4931,7 +4993,7 @@ function MenuSceneManager:_check_safe_result_content_loaded()
 	end
 end
 
--- Lines 4746-4754
+-- Lines 4826-4834
 function MenuSceneManager:create_safe_content(created_clbk)
 	if self._safe_shake_transition then
 		self._safe_shake_transition.target_speed = 0.5
@@ -4943,12 +5005,12 @@ function MenuSceneManager:create_safe_content(created_clbk)
 	self._economy_safe:damage():add_trigger_callback("create_safe_result", callback(self, self, "_create_safe_result_trigger", created_clbk))
 end
 
--- Lines 4756-4758
+-- Lines 4836-4838
 function MenuSceneManager:_create_safe_result_trigger(created_clbk)
 	self:add_callback(callback(self, self, "_create_safe_result", created_clbk), 0.1, nil)
 end
 
--- Lines 4760-4806
+-- Lines 4840-4886
 function MenuSceneManager:_create_safe_result(created_clbk)
 	if self._safe_scene_destroyed then
 		return
@@ -5000,7 +5062,7 @@ function MenuSceneManager:_create_safe_result(created_clbk)
 	managers.menu:set_cash_safe_scene_done(true)
 end
 
--- Lines 4808-4813
+-- Lines 4888-4893
 function MenuSceneManager:_start_safe_explosion_blur()
 	self._safe_explosion_blur = {}
 	self._safe_explosion_blur.max_value = Vector3(0, 1, 4)
@@ -5008,22 +5070,22 @@ function MenuSceneManager:_start_safe_explosion_blur()
 	self._safe_explosion_blur.duration = 1
 end
 
--- Lines 4815-4817
+-- Lines 4895-4897
 function MenuSceneManager:_start_safe_drill_sequence()
 	self._economy_drill:damage():run_sequence_simple("anim_start_drilling")
 end
 
--- Lines 4819-4821
+-- Lines 4899-4901
 function MenuSceneManager:_push_through_safe_drill_sequence()
 	self._economy_drill:damage():run_sequence_simple("anim_push_through")
 end
 
--- Lines 4823-4825
+-- Lines 4903-4905
 function MenuSceneManager:_done_safe_drill_sequence()
 	self._economy_drill:damage():run_sequence_simple("anim_fall_off")
 end
 
--- Lines 4827-4832
+-- Lines 4907-4912
 function MenuSceneManager:_open_safe_sequence()
 	local rarity = self._safe_result_content_data.item_data.rarity
 
@@ -5034,7 +5096,7 @@ function MenuSceneManager:_open_safe_sequence()
 	self._economy_safe:damage():run_sequence_simple(sequence)
 end
 
--- Lines 4834-4869
+-- Lines 4914-4949
 function MenuSceneManager:_destroy_economy_safe()
 	if alive(self._economy_safe) then
 		local old_name = self._economy_safe:name()
@@ -5079,78 +5141,78 @@ function MenuSceneManager:_destroy_economy_safe()
 	managers.blackmarket:release_preloaded_category("economy_safe")
 end
 
--- Lines 4871-4881
+-- Lines 4951-4961
 function MenuSceneManager:set_blackmarket_tradable_loaded()
 	return
 end
 
--- Lines 4883-4885
+-- Lines 4963-4965
 function MenuSceneManager:get_character_unit()
 	return self._character_unit
 end
 
--- Lines 4887-4889
+-- Lines 4967-4969
 function MenuSceneManager:is_character_posing()
 	return self._use_character_grab or self._use_character_grab2
 end
 
--- Lines 4891-4893
+-- Lines 4971-4973
 function MenuSceneManager:is_gun_interactable()
 	return self._use_item_grab
 end
 
--- Lines 4897-4900
+-- Lines 4977-4980
 function MenuSceneManager:preview_character_skin(skin_id, unit, clbks)
 	unit = unit or self._character_unit
 
 	self:set_character_armor_skin(skin_id, unit)
 end
 
--- Lines 4902-4904
+-- Lines 4982-4984
 function MenuSceneManager:get_character_armor_skin(unit)
 	return (unit or self._character_unit):base():armor_skin_id()
 end
 
--- Lines 4909-4912
+-- Lines 4989-4992
 function MenuSceneManager:preview_player_style(player_style, material_variation, unit, clbks)
 	unit = unit or self._character_unit
 
 	self:set_character_player_style(player_style, material_variation or managers.blackmarket:get_suit_variation(player_style), unit)
 end
 
--- Lines 4914-4916
+-- Lines 4994-4996
 function MenuSceneManager:get_player_style(unit)
 	return (unit or self._character_unit):base():player_style()
 end
 
--- Lines 4918-4920
+-- Lines 4998-5000
 function MenuSceneManager:get_suit_variation(unit)
 	return (unit or self._character_unit):base():suit_variation()
 end
 
--- Lines 4924-4927
+-- Lines 5004-5007
 function MenuSceneManager:preview_gloves(glove_id, unit, clbks)
 	unit = unit or self._character_unit
 
 	self:set_character_gloves(glove_id, unit)
 end
 
--- Lines 4929-4931
+-- Lines 5009-5011
 function MenuSceneManager:get_glove_id(unit)
 	return (unit or self._character_unit):base():glove_id()
 end
 
--- Lines 4938-4940
+-- Lines 5018-5020
 function MenuSceneManager:get_character_name(unit)
 	return (unit or self._character_unit):base():character_name()
 end
 
--- Lines 4942-4944
+-- Lines 5022-5024
 function MenuSceneManager:get_character_armor(unit)
 	return (unit or self._character_unit):base():armor_id()
 end
 
--- Lines 4946-4950
+-- Lines 5026-5030
 function MenuSceneManager:destroy()
 	if self._vp then
 		self._vp:destroy()
