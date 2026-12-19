@@ -501,7 +501,7 @@ function NetworkManager:set_packet_throttling_enabled(state)
 	end
 end
 
--- Lines 513-545
+-- Lines 513-543
 function NetworkManager:on_peer_added(peer, peer_id)
 	cat_print("multiplayer_base", "NetworkManager:on_peer_added", peer, peer_id)
 
@@ -532,44 +532,44 @@ function NetworkManager:on_peer_added(peer, peer_id)
 	end
 end
 
--- Lines 551-553
+-- Lines 549-551
 function NetworkManager:get_peer_safe(...)
 	return self._session and self._session:peer(...) or nil
 end
 
--- Lines 555-557
+-- Lines 553-555
 function NetworkManager:get_local_peer_safe(...)
 	return self._session and self._session:local_peer(...) or nil
 end
 
--- Lines 559-561
+-- Lines 557-559
 function NetworkManager:get_server_peer_safe(...)
 	return self._session and self._session:server_peer(...) or nil
 end
 
--- Lines 563-565
+-- Lines 561-563
 function NetworkManager:get_peer_by_unit_safe(...)
 	return self._session and self._session:peer_by_unit(...) or nil
 end
 
--- Lines 567-569
+-- Lines 565-567
 function NetworkManager:get_peer_by_unit_key_safe(...)
 	return self._session and self._session:peer_by_unit_key(...) or nil
 end
 
--- Lines 571-573
+-- Lines 569-571
 function NetworkManager:get_dropin_peer_safe(...)
 	return self._session and self._session:dropin_peer(...) or nil
 end
 
--- Lines 578-581
+-- Lines 576-579
 function NetworkManager:get_local_peer_id_safe(...)
 	local peer = self:get_local_peer_safe(...)
 
 	return peer and peer:id() or nil
 end
 
--- Lines 583-590
+-- Lines 581-588
 function NetworkManager:get_peer_unit_safe(...)
 	local peer = self:get_peer_safe(...)
 	local unit = peer and peer:unit() or nil
@@ -581,12 +581,12 @@ function NetworkManager:get_peer_unit_safe(...)
 	return unit
 end
 
--- Lines 596-598
+-- Lines 594-596
 local function PrintError(fn_name, ...)
 	Application:stack_dump_error("[NetworkManager] Tried to call " .. tostring(fn_name) .. ", but the network session has been destroyed.", inspect(...))
 end
 
--- Lines 600-608
+-- Lines 598-606
 function NetworkManager:send_to_peers(...)
 	if not self._session then
 		PrintError("send_to_peers", ...)
@@ -597,7 +597,7 @@ function NetworkManager:send_to_peers(...)
 	self._session:send_to_peers(...)
 end
 
--- Lines 610-618
+-- Lines 608-616
 function NetworkManager:send_to_peers_ip_verified(...)
 	if not self._session then
 		PrintError("send_to_peers_ip_verified", ...)
@@ -608,7 +608,7 @@ function NetworkManager:send_to_peers_ip_verified(...)
 	self._session:send_to_peers_ip_verified(...)
 end
 
--- Lines 620-628
+-- Lines 618-626
 function NetworkManager:send_to_peers_except(...)
 	if not self._session then
 		PrintError("send_to_peers_except", ...)
@@ -619,7 +619,7 @@ function NetworkManager:send_to_peers_except(...)
 	self._session:send_to_peers_except(...)
 end
 
--- Lines 630-638
+-- Lines 628-636
 function NetworkManager:send_to_peers_synched(...)
 	if not self._session then
 		PrintError("send_to_peers_synched", ...)
@@ -630,7 +630,7 @@ function NetworkManager:send_to_peers_synched(...)
 	self._session:send_to_peers_synched(...)
 end
 
--- Lines 640-648
+-- Lines 638-646
 function NetworkManager:send_to_peers_synched_except(...)
 	if not self._session then
 		PrintError("send_to_peers_synched_except", ...)
@@ -641,7 +641,7 @@ function NetworkManager:send_to_peers_synched_except(...)
 	self._session:send_to_peers_synched_except(...)
 end
 
--- Lines 650-658
+-- Lines 648-656
 function NetworkManager:send_to_peers_loaded(...)
 	if not self._session then
 		PrintError("send_to_peers_loaded", ...)
@@ -652,7 +652,7 @@ function NetworkManager:send_to_peers_loaded(...)
 	self._session:send_to_peers_loaded(...)
 end
 
--- Lines 660-668
+-- Lines 658-666
 function NetworkManager:send_to_peers_loaded_except(...)
 	if not self._session then
 		PrintError("send_to_peers_loaded_except", ...)
@@ -663,7 +663,7 @@ function NetworkManager:send_to_peers_loaded_except(...)
 	self._session:send_to_peers_loaded_except(...)
 end
 
--- Lines 670-678
+-- Lines 668-676
 function NetworkManager:send_to_peer(...)
 	if not self._session then
 		PrintError("send_to_peer", ...)
@@ -674,7 +674,7 @@ function NetworkManager:send_to_peer(...)
 	self._session:send_to_peer(...)
 end
 
--- Lines 680-688
+-- Lines 678-686
 function NetworkManager:send_to_peer_synched(...)
 	if not self._session then
 		PrintError("send_to_peer_synched", ...)
@@ -685,7 +685,7 @@ function NetworkManager:send_to_peer_synched(...)
 	self._session:send_to_peer_synched(...)
 end
 
--- Lines 690-698
+-- Lines 688-696
 function NetworkManager:send_to_host(...)
 	if not self._session then
 		PrintError("send_to_host", ...)

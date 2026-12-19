@@ -2584,7 +2584,7 @@ end
 
 -- Lines 2687-2693
 function GroupAIStateBesiege:on_enemy_weapons_hot(...)
-	if not self._ai_enabled and not self._enemy_weapons_hot then
+	if self._ai_enabled and not self._enemy_weapons_hot then
 		self._task_data.assault.disabled = nil
 		self._task_data.assault.next_dispatch_t = self._t
 	end

@@ -131,7 +131,7 @@ function CustomSafehouseManager:save(data)
 	data.CustomSafehouseManager = state
 end
 
--- Lines 141-242
+-- Lines 141-258
 function CustomSafehouseManager:load(data, version)
 	local state = data.CustomSafehouseManager
 
@@ -193,7 +193,7 @@ function CustomSafehouseManager:load(data, version)
 	end
 end
 
--- Lines 244-250
+-- Lines 260-266
 function CustomSafehouseManager:reset()
 	managers.mission:remove_global_event_listener("custom_safehouse_enter_safehouse")
 	managers.mission:remove_global_event_listener("custom_safehouse_heist_complete")
@@ -204,37 +204,37 @@ function CustomSafehouseManager:reset()
 	self:_setup()
 end
 
--- Lines 254-260
+-- Lines 270-276
 function CustomSafehouseManager:unlocked()
 	return true
 end
 
--- Lines 264-266
+-- Lines 280-282
 function CustomSafehouseManager:coins()
 	return Application:digest_value(self._global.total, false)
 end
 
--- Lines 268-270
+-- Lines 284-286
 function CustomSafehouseManager:previous_coins()
 	return Application:digest_value(self._global.prev_total, false)
 end
 
--- Lines 272-274
+-- Lines 288-290
 function CustomSafehouseManager:total_coins_earned()
 	return Application:digest_value(self._global.total_collected, false)
 end
 
--- Lines 276-281
+-- Lines 292-297
 function CustomSafehouseManager:update_previous_coins()
 	return
 end
 
--- Lines 283-285
+-- Lines 299-301
 function CustomSafehouseManager:coins_spent()
 	return self:total_coins_earned() - self:coins()
 end
 
--- Lines 287-304
+-- Lines 303-320
 function CustomSafehouseManager:add_coins(amount, reason)
 	if not self:unlocked() then
 		return
@@ -257,7 +257,7 @@ function CustomSafehouseManager:add_coins(amount, reason)
 	end
 end
 
--- Lines 306-326
+-- Lines 322-342
 function CustomSafehouseManager:add_coins_ingore_locked(amount, reason)
 	local need_to_give_inital = self:total_coins_earned() == 0
 
@@ -284,7 +284,7 @@ function CustomSafehouseManager:add_coins_ingore_locked(amount, reason)
 	end
 end
 
--- Lines 329-334
+-- Lines 345-350
 function CustomSafehouseManager:deduct_coins(amount, reason)
 	amount = math.clamp(amount, 0, self:coins())
 	Global.custom_safehouse_manager.total = Application:digest_value(self:coins() - amount, true)
@@ -293,7 +293,7 @@ function CustomSafehouseManager:deduct_coins(amount, reason)
 	Telemetry:send_on_player_economy_event(reason, "coin", amount, "spend")
 end
 
--- Lines 336-345
+-- Lines 352-361
 function CustomSafehouseManager:attempt_give_initial_coins()
 	if not self:unlocked() then
 		return
@@ -305,7 +305,7 @@ function CustomSafehouseManager:attempt_give_initial_coins()
 	end
 end
 
--- Lines 348-354
+-- Lines 364-370
 function CustomSafehouseManager:get_host_room_tier(room_id)
 	if Network:is_server() then
 		return self:get_room_current_tier(room_id)
@@ -314,7 +314,7 @@ function CustomSafehouseManager:get_host_room_tier(room_id)
 	end
 end
 
--- Lines 356-362
+-- Lines 372-378
 function CustomSafehouseManager:set_host_room_tier(room_id, room_tier)
 	if Network:is_server() then
 		debug_pause("Trying to set host room tier on host! This should only happen for the client!")
@@ -323,17 +323,17 @@ function CustomSafehouseManager:set_host_room_tier(room_id, room_tier)
 	end
 end
 
--- Lines 365-384
+-- Lines 381-400
 function CustomSafehouseManager:send_room_tiers(peer)
 	local send_func
 
 	if peer then
-		-- Lines 369-373
+		-- Lines 385-389
 		function send_func(room_name, room_tier)
 			managers.network:session():send_to_peer(peer, "sync_safehouse_room_tier", room_name, room_tier)
 		end
 	else
-		-- Lines 375-378
+		-- Lines 391-394
 		function send_func(room_name, room_tier)
 			managers.network:session():send_to_peers("sync_safehouse_room_tier", room_name, room_tier)
 		end
@@ -344,7 +344,7 @@ function CustomSafehouseManager:send_room_tiers(peer)
 	end
 end
 
--- Lines 386-391
+-- Lines 402-407
 function CustomSafehouseManager:get_room_current_tier(room_id)
 	if self._global.rooms[room_id] then
 		return self._global.rooms[room_id].tier_current
@@ -353,7 +353,7 @@ function CustomSafehouseManager:get_room_current_tier(room_id)
 	return false
 end
 
--- Lines 393-398
+-- Lines 409-414
 function CustomSafehouseManager:get_room_start_tier(room_id)
 	if self._global.rooms[room_id] then
 		return self._global.rooms[room_id].tier_start
@@ -362,7 +362,7 @@ function CustomSafehouseManager:get_room_start_tier(room_id)
 	return false
 end
 
--- Lines 400-405
+-- Lines 416-421
 function CustomSafehouseManager:get_room_max_tier(room_id)
 	if self._global.rooms[room_id] then
 		return self._global.rooms[room_id].tier_max
@@ -371,7 +371,7 @@ function CustomSafehouseManager:get_room_max_tier(room_id)
 	return false
 end
 
--- Lines 407-414
+-- Lines 423-430
 function CustomSafehouseManager:set_room_tier(room_id, tier)
 	if self:is_room_tier_unlocked(room_id, tier) then
 		local room = self._global.rooms[room_id]
@@ -384,7 +384,7 @@ function CustomSafehouseManager:set_room_tier(room_id, tier)
 	return false
 end
 
--- Lines 416-425
+-- Lines 432-441
 function CustomSafehouseManager:is_room_tier_unlocked(room_id, tier)
 	if self._global.rooms[room_id] then
 		for idx, unlocked_tier in ipairs(self._global.rooms[room_id].unlocked_tiers) do
@@ -397,7 +397,7 @@ function CustomSafehouseManager:is_room_tier_unlocked(room_id, tier)
 	return false
 end
 
--- Lines 427-438
+-- Lines 443-454
 function CustomSafehouseManager:purchase_room_tier(room_id, tier)
 	if not self:is_room_tier_unlocked(room_id, tier) then
 		local current_tier = self:get_room_current_tier(room_id)
@@ -415,7 +415,7 @@ function CustomSafehouseManager:purchase_room_tier(room_id, tier)
 	return false
 end
 
--- Lines 440-452
+-- Lines 456-468
 function CustomSafehouseManager:can_afford_room_tier(room_id, tier)
 	local current_tier = self:get_room_current_tier(room_id)
 
@@ -433,7 +433,7 @@ function CustomSafehouseManager:can_afford_room_tier(room_id, tier)
 	end
 end
 
--- Lines 454-460
+-- Lines 470-476
 function CustomSafehouseManager:can_afford_tier(tier)
 	if tier > #tweak_data.safehouse.prices.rooms then
 		return false
@@ -442,7 +442,7 @@ function CustomSafehouseManager:can_afford_tier(tier)
 	end
 end
 
--- Lines 462-473
+-- Lines 478-489
 function CustomSafehouseManager:get_highest_tier_unlocked(room_id)
 	if self._global.rooms[room_id] then
 		local highest_tier = 0
@@ -459,7 +459,7 @@ function CustomSafehouseManager:get_highest_tier_unlocked(room_id)
 	return false
 end
 
--- Lines 475-480
+-- Lines 491-496
 function CustomSafehouseManager:get_next_tier_unlocked(room_id)
 	if self._global.rooms[room_id] then
 		return self:get_highest_tier_unlocked(room_id) + 1
@@ -468,7 +468,7 @@ function CustomSafehouseManager:get_next_tier_unlocked(room_id)
 	return false
 end
 
--- Lines 482-490
+-- Lines 498-506
 function CustomSafehouseManager:get_next_upgrade_cost(room_id)
 	if self._global.rooms[room_id] then
 		local next_tier = self:get_next_tier_unlocked(room_id)
@@ -481,7 +481,7 @@ function CustomSafehouseManager:get_next_upgrade_cost(room_id)
 	return false
 end
 
--- Lines 492-503
+-- Lines 508-519
 function CustomSafehouseManager:get_upgrade_cost(room_id, tier)
 	if self._global.rooms[room_id] then
 		local current_tier = self:get_room_current_tier(room_id)
@@ -498,7 +498,7 @@ function CustomSafehouseManager:get_upgrade_cost(room_id, tier)
 	return false
 end
 
--- Lines 505-519
+-- Lines 521-535
 function CustomSafehouseManager:can_afford_any_upgrade()
 	local prices = tweak_data.safehouse.prices.rooms
 	local cheapest_upgrade = prices[#prices]
@@ -512,7 +512,7 @@ function CustomSafehouseManager:can_afford_any_upgrade()
 	return cheapest_upgrade <= self:coins()
 end
 
--- Lines 522-528
+-- Lines 538-544
 function CustomSafehouseManager:total_room_unlocks()
 	local total = 0
 
@@ -523,7 +523,7 @@ function CustomSafehouseManager:total_room_unlocks()
 	return total
 end
 
--- Lines 530-536
+-- Lines 546-552
 function CustomSafehouseManager:total_room_unlocks_purchased()
 	local total = 0
 
@@ -534,7 +534,7 @@ function CustomSafehouseManager:total_room_unlocks_purchased()
 	return total
 end
 
--- Lines 538-543
+-- Lines 554-559
 function CustomSafehouseManager:avarage_level()
 	local unlocked = self:total_room_unlocks_purchased()
 	local total = self:total_room_unlocks()
@@ -543,22 +543,22 @@ function CustomSafehouseManager:avarage_level()
 	return level
 end
 
--- Lines 546-548
+-- Lines 562-564
 function CustomSafehouseManager:get_coins_income()
 	return math.floor(Application:digest_value(self._global.total, false)) - math.floor(Application:digest_value(self._global.prev_total, false))
 end
 
--- Lines 550-552
+-- Lines 566-568
 function CustomSafehouseManager:give_upgrade_points(exp)
 	self:add_coins(exp / tweak_data.safehouse.rewards.experience_ratio, TelemetryConst.economy_origin.upgrade_points)
 end
 
--- Lines 556-558
+-- Lines 572-574
 function CustomSafehouseManager:trophies()
 	return self._global.trophies
 end
 
--- Lines 560-566
+-- Lines 576-582
 function CustomSafehouseManager:get_trophy(id)
 	for idx, trophy in pairs(self._global.trophies) do
 		if trophy.id == id then
@@ -567,21 +567,21 @@ function CustomSafehouseManager:get_trophy(id)
 	end
 end
 
--- Lines 568-571
+-- Lines 584-587
 function CustomSafehouseManager:is_trophy_unlocked(id)
 	local trophy = self:get_trophy(id)
 
 	return trophy and trophy.completed or false
 end
 
--- Lines 573-576
+-- Lines 589-592
 function CustomSafehouseManager:is_trophy_displayed(id)
 	local trophy = self:get_trophy(id)
 
 	return trophy and trophy.completed and trophy.displayed or false
 end
 
--- Lines 578-586
+-- Lines 594-602
 function CustomSafehouseManager:set_trophy_displayed(id, displayed)
 	if self:is_trophy_unlocked(id) then
 		if displayed == nil then
@@ -594,7 +594,7 @@ function CustomSafehouseManager:set_trophy_displayed(id, displayed)
 	end
 end
 
--- Lines 590-596
+-- Lines 606-612
 function CustomSafehouseManager:get_daily(id)
 	for idx, daily in pairs(tweak_data.safehouse.dailies) do
 		if daily.id == id then
@@ -603,17 +603,17 @@ function CustomSafehouseManager:get_daily(id)
 	end
 end
 
--- Lines 600-602
+-- Lines 616-618
 function CustomSafehouseManager:register_trophy_unlocked_callback(callback, id)
 	self._trophy_unlocked_callbacks[id or callback] = callback
 end
 
--- Lines 604-606
+-- Lines 620-622
 function CustomSafehouseManager:unregister_trophy_unlocked_callback(id_or_function)
 	self._trophy_unlocked_callbacks[id_or_function] = nil
 end
 
--- Lines 608-612
+-- Lines 624-628
 function CustomSafehouseManager:run_trophy_unlocked_callbacks(...)
 	for _, callback in pairs(self._trophy_unlocked_callbacks) do
 		callback(...)
@@ -627,7 +627,7 @@ CustomSafehouseManager._mutator_achievement_categories = {
 	"enemy_melee_hit_achievements"
 }
 
--- Lines 623-652
+-- Lines 639-668
 function CustomSafehouseManager:can_progress_trophies(id)
 	if not self:unlocked() then
 		return false
@@ -652,34 +652,34 @@ function CustomSafehouseManager:can_progress_trophies(id)
 	return true
 end
 
--- Lines 654-657
+-- Lines 670-673
 function CustomSafehouseManager:award(id)
 	self:on_achievement_awarded(id)
 	self:on_achievement_progressed(id, 1)
 end
 
--- Lines 659-662
+-- Lines 675-678
 function CustomSafehouseManager:award_progress(id, amount)
 	amount = amount or 1
 
 	self:on_achievement_progressed(id, amount)
 end
 
--- Lines 664-668
+-- Lines 680-684
 function CustomSafehouseManager:on_achievement_awarded(id)
 	if self:can_progress_trophies(id) then
 		self:update_progress("achievement_id", id)
 	end
 end
 
--- Lines 670-674
+-- Lines 686-690
 function CustomSafehouseManager:on_achievement_progressed(progress_id, amount)
 	if self:can_progress_trophies(progress_id) then
 		self:update_progress("progress_id", progress_id, amount)
 	end
 end
 
--- Lines 676-691
+-- Lines 692-707
 function CustomSafehouseManager:update_progress(key, id, amount)
 	if self:can_progress_trophies(id) then
 		amount = amount or 1
@@ -692,7 +692,7 @@ function CustomSafehouseManager:update_progress(key, id, amount)
 	end
 end
 
--- Lines 693-732
+-- Lines 709-748
 function CustomSafehouseManager:_update_trophy_progress(trophy, key, id, amount, complete_func)
 	if trophy.completed then
 		return
@@ -732,7 +732,7 @@ function CustomSafehouseManager:_update_trophy_progress(trophy, key, id, amount,
 	end
 end
 
--- Lines 734-745
+-- Lines 750-761
 function CustomSafehouseManager:complete_trophy(trophy_or_id)
 	local trophy = type(trophy_or_id) == "table" and trophy_or_id or self:get_trophy(trophy_or_id)
 
@@ -751,7 +751,7 @@ function CustomSafehouseManager:complete_trophy(trophy_or_id)
 	end
 end
 
--- Lines 747-767
+-- Lines 763-783
 function CustomSafehouseManager:add_completed_trophy(trophy, trophy_type)
 	if trophy.hidden_in_list then
 		return
@@ -774,14 +774,14 @@ function CustomSafehouseManager:add_completed_trophy(trophy, trophy_type)
 	table.insert(self._global.completed_trophies, completed_data)
 end
 
--- Lines 769-772
+-- Lines 785-788
 function CustomSafehouseManager:completed_any_trophies()
 	self._completed_trophies = self._completed_trophies or {}
 
 	return #self._global.completed_trophies > 0 or #self._completed_trophies > 0
 end
 
--- Lines 774-782
+-- Lines 790-798
 function CustomSafehouseManager:completed_trophies()
 	self._completed_trophies = self._completed_trophies or {}
 
@@ -794,7 +794,7 @@ function CustomSafehouseManager:completed_trophies()
 	return self._completed_trophies
 end
 
--- Lines 784-786
+-- Lines 800-802
 function CustomSafehouseManager:flush_completed_trophies()
 	self._global.completed_trophies = {}
 end
@@ -808,17 +808,17 @@ CustomSafehouseManager.DAILY_STATES = {
 }
 CustomSafehouseManager.get_timestamp = ChallengeManager.get_timestamp
 
--- Lines 800-802
+-- Lines 816-818
 function CustomSafehouseManager:get_daily_challenge()
 	return self._global.daily
 end
 
--- Lines 804-806
+-- Lines 820-822
 function CustomSafehouseManager:_get_daily_state()
 	return self._global.daily.state
 end
 
--- Lines 808-814
+-- Lines 824-830
 function CustomSafehouseManager:_set_daily_state(new_state)
 	if table.contains(CustomSafehouseManager.DAILY_STATES, new_state) then
 		self._global.daily.state = new_state
@@ -827,17 +827,17 @@ function CustomSafehouseManager:_set_daily_state(new_state)
 	end
 end
 
--- Lines 816-818
+-- Lines 832-834
 function CustomSafehouseManager:is_daily_new()
 	return self:_get_daily_state() == "unstarted"
 end
 
--- Lines 820-822
+-- Lines 836-838
 function CustomSafehouseManager:has_daily_been_accepted_from_heister()
 	return self:_get_daily_state() ~= "unstarted" and self:_get_daily_state() ~= "seen"
 end
 
--- Lines 824-844
+-- Lines 840-860
 function CustomSafehouseManager:has_completed_daily()
 	local complete = self:_get_daily_state() == "completed"
 
@@ -860,7 +860,7 @@ function CustomSafehouseManager:has_completed_daily()
 	return complete
 end
 
--- Lines 846-868
+-- Lines 862-884
 function CustomSafehouseManager:has_rewarded_daily()
 	local is_just_completed = false
 
@@ -873,21 +873,21 @@ function CustomSafehouseManager:has_rewarded_daily()
 	return self:_get_daily_state() == "rewarded" and not is_just_completed
 end
 
--- Lines 870-874
+-- Lines 886-890
 function CustomSafehouseManager:mark_daily_as_seen()
 	if not self:has_daily_been_accepted_from_heister() then
 		self:_set_daily_state("seen")
 	end
 end
 
--- Lines 876-880
+-- Lines 892-896
 function CustomSafehouseManager:accept_daily()
 	if not self:has_daily_been_accepted_from_heister() then
 		self:_set_daily_state("accepted")
 	end
 end
 
--- Lines 882-899
+-- Lines 898-915
 function CustomSafehouseManager:complete_daily()
 	if not self:unlocked() then
 		return
@@ -911,7 +911,7 @@ function CustomSafehouseManager:complete_daily()
 	end
 end
 
--- Lines 901-917
+-- Lines 917-933
 function CustomSafehouseManager:reward_daily()
 	if self._global.daily.trophy.completed and not self._global.daily.trophy.rewarded then
 		self:add_completed_trophy(self._global.daily.trophy, "daily")
@@ -926,7 +926,7 @@ function CustomSafehouseManager:reward_daily()
 	end
 end
 
--- Lines 919-924
+-- Lines 935-940
 function CustomSafehouseManager:complete_and_reward_daily()
 	if not self._global.daily.trophy.completed then
 		self:complete_daily()
@@ -934,7 +934,7 @@ function CustomSafehouseManager:complete_and_reward_daily()
 	end
 end
 
--- Lines 926-952
+-- Lines 942-968
 function CustomSafehouseManager:_get_random_daily()
 	local selector = WeightedSelector:new()
 
@@ -961,7 +961,7 @@ function CustomSafehouseManager:_get_random_daily()
 	return nil, contractor
 end
 
--- Lines 954-977
+-- Lines 970-993
 function CustomSafehouseManager:set_active_daily(id)
 	if tweak_data.safehouse.daily_redirects and tweak_data.safehouse.daily_redirects[id] then
 		id = tweak_data.safehouse.daily_redirects[id]
@@ -974,7 +974,7 @@ function CustomSafehouseManager:set_active_daily(id)
 	end
 end
 
--- Lines 979-1023
+-- Lines 995-1039
 function CustomSafehouseManager:generate_daily(id, tag)
 	local daily, contractor = self:_get_random_daily()
 
@@ -1020,7 +1020,7 @@ function CustomSafehouseManager:generate_daily(id, tag)
 	end
 end
 
--- Lines 1031-1039
+-- Lines 1047-1055
 function CustomSafehouseManager:check_if_new_daily_available()
 	local generate_new = self:get_timestamp() - Global.custom_safehouse_manager.daily.timestamp > self:interval_til_new_daily()
 
@@ -1031,17 +1031,17 @@ function CustomSafehouseManager:check_if_new_daily_available()
 	return generate_new
 end
 
--- Lines 1042-1044
+-- Lines 1058-1060
 function CustomSafehouseManager:daily_challenge_interval()
 	return 23
 end
 
--- Lines 1047-1049
+-- Lines 1063-1065
 function CustomSafehouseManager:interval_til_new_daily()
 	return Global.custom_safehouse_manager.daily.state == "rewarded" and 16 or self:daily_challenge_interval()
 end
 
--- Lines 1053-1061
+-- Lines 1069-1077
 function CustomSafehouseManager:enable_in_game_menu(skip_safehouse_menu)
 	self._should_enable_hud = not Global.hud_disabled
 
@@ -1053,7 +1053,7 @@ function CustomSafehouseManager:enable_in_game_menu(skip_safehouse_menu)
 	end
 end
 
--- Lines 1063-1077
+-- Lines 1079-1093
 function CustomSafehouseManager:disable_in_game_menu()
 	if self._should_enable_hud then
 		managers.hud:set_enabled()
@@ -1068,7 +1068,7 @@ function CustomSafehouseManager:disable_in_game_menu()
 	end
 end
 
--- Lines 1080-1090
+-- Lines 1096-1106
 function CustomSafehouseManager:open_in_game_loadout(category)
 	if not managers.menu:active_menu() or managers.menu:active_menu().name ~= "custom_safehouse_menu" then
 		self:enable_in_game_menu(true)
@@ -1079,24 +1079,24 @@ function CustomSafehouseManager:open_in_game_loadout(category)
 	managers.menu:open_node("loadout_" .. category)
 end
 
--- Lines 1092-1094
+-- Lines 1108-1110
 function CustomSafehouseManager:register_equipped_weapon(data)
 	self._equip_data = data
 end
 
--- Lines 1099-1101
+-- Lines 1115-1117
 function CustomSafehouseManager:_on_enter_safe_house()
 	self._global._has_entered_safehouse = true
 end
 
--- Lines 1113-1119
+-- Lines 1129-1135
 function CustomSafehouseManager:_on_heist_completed(job_id)
 	if job_id == "chill_combat" and (Network:is_server() or Global.game_settings.single_player) then
 		self:_set_safehouse_cooldown()
 	end
 end
 
--- Lines 1121-1130
+-- Lines 1137-1146
 function CustomSafehouseManager:is_being_raided()
 	if not self:unlocked() or not self:has_entered_safehouse() then
 		return false
@@ -1107,7 +1107,7 @@ function CustomSafehouseManager:is_being_raided()
 	return server_time - (self._global._spawn_cooldown or 0) >= self.SPAWN_COOLDOWN
 end
 
--- Lines 1132-1154
+-- Lines 1148-1170
 function CustomSafehouseManager:tick_safehouse_spawn()
 	if not self:unlocked() then
 		return
@@ -1126,22 +1126,22 @@ function CustomSafehouseManager:tick_safehouse_spawn()
 	end
 end
 
--- Lines 1156-1158
+-- Lines 1172-1174
 function CustomSafehouseManager:_base_time()
 	return managers.network.matchmake:server_time()
 end
 
--- Lines 1160-1162
+-- Lines 1176-1178
 function CustomSafehouseManager:on_exit_crimenet()
 	self._has_spawned_safehouse_contract = false
 end
 
--- Lines 1164-1167
+-- Lines 1180-1183
 function CustomSafehouseManager:_set_safehouse_cooldown()
 	self._global._spawn_cooldown = self._base_time()
 end
 
--- Lines 1169-1177
+-- Lines 1185-1193
 function CustomSafehouseManager:ignore_raid()
 	self:remove_combat_contract()
 	self:spawn_safehouse_contract()
@@ -1149,7 +1149,7 @@ function CustomSafehouseManager:ignore_raid()
 	self._global._spawn_cooldown = self._base_time() - (self.SPAWN_COOLDOWN - self.IGNORE_SPAWN_COOLDOWN)
 end
 
--- Lines 1179-1185
+-- Lines 1195-1201
 function CustomSafehouseManager:_get_server_time()
 	self._tick = self._tick and self._tick + 1 or 0
 
@@ -1160,17 +1160,17 @@ function CustomSafehouseManager:_get_server_time()
 	return self._server_time_cache or 0
 end
 
--- Lines 1187-1218
+-- Lines 1203-1234
 function CustomSafehouseManager:spawn_safehouse_contract()
 	self._has_spawned_safehouse_contract = true
 end
 
--- Lines 1220-1251
+-- Lines 1236-1267
 function CustomSafehouseManager:spawn_safehouse_combat_contract()
 	return
 end
 
--- Lines 1253-1258
+-- Lines 1269-1274
 function CustomSafehouseManager:remove_combat_contract()
 	if managers.menu_component._crimenet_gui then
 		managers.menu_component._crimenet_gui:remove_job("safehouse_combat", true)
@@ -1179,17 +1179,17 @@ function CustomSafehouseManager:remove_combat_contract()
 	end
 end
 
--- Lines 1260-1262
+-- Lines 1276-1278
 function CustomSafehouseManager:has_entered_safehouse()
 	return self._global._has_entered_safehouse
 end
 
--- Lines 1264-1266
+-- Lines 1280-1282
 function CustomSafehouseManager:is_new_player()
 	return self._global._new_player
 end
 
--- Lines 1269-1271
+-- Lines 1285-1287
 function CustomSafehouseManager:uno_achievement_challenge()
 	return self._uno_achievement_challenge
 end

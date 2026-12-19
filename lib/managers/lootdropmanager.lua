@@ -796,7 +796,7 @@ function LootDropManager:get_amount_mass_drop(data)
 	return num_rewards
 end
 
--- Lines 989-1021
+-- Lines 989-1019
 function LootDropManager:set_mass_drop(data)
 	if not data or data.coroutine then
 		return false
@@ -831,7 +831,7 @@ function LootDropManager:set_mass_drop(data)
 	return true
 end
 
--- Lines 1024-1053
+-- Lines 1022-1051
 function LootDropManager:fetch_mass_lootdrops(data)
 	if data and data.coroutine then
 		local status = coroutine.status(data.coroutine)

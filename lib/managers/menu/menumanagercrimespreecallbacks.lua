@@ -245,7 +245,7 @@ function MenuCallbackHandler:end_crime_spree(item, node)
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 241-262
+-- Lines 241-260
 function MenuCallbackHandler:_dialog_end_crime_spree_yes()
 	if managers.crime_spree:can_refund_entry_fee() then
 		local cost = managers.crime_spree:get_start_cost(managers.crime_spree:spree_level())
@@ -258,12 +258,12 @@ function MenuCallbackHandler:_dialog_end_crime_spree_yes()
 	MenuCallbackHandler:save_progress()
 end
 
--- Lines 264-266
+-- Lines 262-264
 function MenuCallbackHandler:_dialog_end_crime_spree_no()
 	return
 end
 
--- Lines 270-294
+-- Lines 268-292
 function MenuCallbackHandler:return_to_crime_spree_lobby()
 	if game_state_machine:current_state_name() == "disconnected" then
 		return
@@ -278,7 +278,7 @@ function MenuCallbackHandler:return_to_crime_spree_lobby()
 
 	yes_button.text = managers.localization:text("dialog_yes")
 
-	-- Lines 281-285
+	-- Lines 279-283
 	function yes_button.callback_func()
 		if game_state_machine:current_state_name() ~= "disconnected" then
 			self:load_start_menu_lobby()
@@ -297,7 +297,7 @@ function MenuCallbackHandler:return_to_crime_spree_lobby()
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 298-326
+-- Lines 296-324
 function MenuCallbackHandler:leave_crime_spree_lobby()
 	print("[MenuCallbackHandler] crime_spree leave lobby")
 
@@ -333,7 +333,7 @@ function MenuCallbackHandler:leave_crime_spree_lobby()
 	return true
 end
 
--- Lines 330-360
+-- Lines 328-358
 function MenuCallbackHandler:end_game_crime_spree()
 	local fail_on_quit = true
 
@@ -373,12 +373,12 @@ function MenuCallbackHandler:end_game_crime_spree()
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 362-363
+-- Lines 360-361
 function MenuCallbackHandler:_dialog_end_game_crime_spree_no()
 	return
 end
 
--- Lines 365-398
+-- Lines 363-396
 function MenuCallbackHandler:_dialog_end_game_crime_spree_yes(failed)
 	managers.platform:set_playing(false)
 	managers.job:clear_saved_ghost_bonus()
@@ -414,7 +414,7 @@ function MenuCallbackHandler:_dialog_end_game_crime_spree_yes(failed)
 	setup:load_start_menu()
 end
 
--- Lines 402-495
+-- Lines 400-491
 function MenuCallbackHandler:crime_spree_continue()
 	local cost = managers.crime_spree:get_continue_cost(managers.crime_spree:spree_level())
 	local params = {
@@ -470,7 +470,7 @@ function MenuCallbackHandler:crime_spree_continue()
 	return true
 end
 
--- Lines 497-544
+-- Lines 493-540
 function MenuCallbackHandler:_dialog_crime_spree_continue_yes()
 	print("[MenuCallbackHandler:_dialog_crime_spree_continue_yes]")
 	managers.crime_spree:continue_crime_spree()
@@ -492,12 +492,12 @@ function MenuCallbackHandler:_dialog_crime_spree_continue_yes()
 	end
 end
 
--- Lines 546-548
+-- Lines 542-544
 function MenuCallbackHandler:_dialog_crime_spree_continue_no()
 	return
 end
 
--- Lines 552-572
+-- Lines 548-568
 function MenuCallbackHandler:create_server_left_crime_spree_dialog()
 	local dialog_data = {}
 
@@ -525,12 +525,12 @@ function MenuCallbackHandler:create_server_left_crime_spree_dialog()
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 574-576
+-- Lines 570-572
 function MenuCallbackHandler:_on_server_left_ok_pressed()
 	self:_dialog_end_game_crime_spree_yes(false)
 end
 
--- Lines 580-598
+-- Lines 576-594
 function MenuCallbackHandler:show_peer_kicked_crime_spree_dialog(params)
 	local dialog_data = {}
 
@@ -559,7 +559,7 @@ function MenuCallbackHandler:show_peer_kicked_crime_spree_dialog(params)
 	Global.on_remove_peer_message = nil
 end
 
--- Lines 602-650
+-- Lines 598-644
 function MenuCallbackHandler:crime_spree_reroll()
 	local mission_gui = managers.menu_component:crime_spree_missions_gui()
 
@@ -615,7 +615,7 @@ function MenuCallbackHandler:crime_spree_reroll()
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 652-674
+-- Lines 646-666
 function MenuCallbackHandler:_dialog_crime_spree_reroll_yes()
 	managers.custom_safehouse:deduct_coins(managers.crime_spree:randomization_cost(), TelemetryConst.economy_origin.crime_spree_reroll)
 	managers.crime_spree:randomize_mission_set()
@@ -628,19 +628,19 @@ function MenuCallbackHandler:_dialog_crime_spree_reroll_yes()
 	MenuCallbackHandler:save_progress()
 end
 
--- Lines 676-678
+-- Lines 668-670
 function MenuCallbackHandler:_dialog_crime_spree_reroll_no()
 	return
 end
 
--- Lines 682-686
+-- Lines 674-678
 function MenuCallbackHandler:crime_spree_select_modifier()
 	if self:show_crime_spree_select_modifier() then
 		managers.menu:open_node("crime_spree_select_modifiers", {})
 	end
 end
 
--- Lines 688-694
+-- Lines 680-686
 function MenuCallbackHandler:crime_spree_start_game()
 	if managers.crime_spree:current_mission() == nil then
 		managers.menu:post_event("menu_error")
@@ -649,7 +649,7 @@ function MenuCallbackHandler:crime_spree_start_game()
 	end
 end
 
--- Lines 698-721
+-- Lines 690-713
 function MenuManager:show_confirm_mission_gage_asset_buy(params)
 	local asset_tweak_data = tweak_data.crime_spree.assets[params.asset_id]
 	local dialog_data = {}
@@ -681,7 +681,7 @@ function MenuManager:show_confirm_mission_gage_asset_buy(params)
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 723-743
+-- Lines 715-735
 function MenuManager:show_gage_assets_unlock_prevented(params)
 	local asset_tweak_data = tweak_data.crime_spree.assets[params.asset_id]
 	local dialog_data = {}
@@ -707,7 +707,7 @@ function MenuManager:show_gage_assets_unlock_prevented(params)
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 745-760
+-- Lines 737-752
 function MenuManager:show_gage_asset_desc(params)
 	local asset_tweak_data = tweak_data.crime_spree.assets[params.asset_id]
 	local dialog_data = {}
@@ -727,20 +727,20 @@ function MenuManager:show_gage_asset_desc(params)
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 764-767
+-- Lines 756-759
 function MenuCallbackHandler:choice_spree_difference_filter(item)
 	Global.game_settings.crime_spree_max_lobby_diff = item:value()
 
 	managers.user:set_setting("crime_spree_lobby_diff", item:value())
 end
 
--- Lines 771-774
+-- Lines 763-766
 function MenuCallbackHandler:debug_crime_spree_reset()
 	managers.crime_spree:reset_crime_spree()
 	MenuCallbackHandler:save_progress()
 end
 
--- Lines 777-796
+-- Lines 769-788
 function MenuCallbackHandler:clear_crime_spree_record()
 	local dialog_data = {
 		title = managers.localization:text("dialog_warning_title"),
@@ -764,14 +764,14 @@ function MenuCallbackHandler:clear_crime_spree_record()
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 798-801
+-- Lines 790-793
 function MenuCallbackHandler:_dialog_clear_crime_spree_record_yes()
 	Global.crime_spree.highest_level = nil
 
 	managers.savefile:save_progress()
 end
 
--- Lines 803-804
+-- Lines 795-796
 function MenuCallbackHandler:_dialog_clear_crime_spree_record_no()
 	return
 end

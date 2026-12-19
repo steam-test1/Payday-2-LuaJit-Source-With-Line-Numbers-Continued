@@ -518,7 +518,7 @@ function SavefileManager:_save(slot, cache_only, save_system)
 	end
 end
 
--- Lines 591-695
+-- Lines 591-693
 function SavefileManager:_save_cache(slot)
 	local is_setting_slot = slot == self.SETTING_SLOT
 
@@ -589,7 +589,7 @@ function SavefileManager:_save_cache(slot)
 	return cache
 end
 
--- Lines 697-739
+-- Lines 695-737
 function SavefileManager:_save_done(slot, cache_only, task_data, slot_data, success)
 	if not success then
 		self:_set_cache(slot, nil)
@@ -630,7 +630,7 @@ function SavefileManager:_save_done(slot, cache_only, task_data, slot_data, succ
 	end
 end
 
--- Lines 743-791
+-- Lines 741-789
 function SavefileManager:clbk_result_load_vr_beta_progress(task_data, result_data)
 	if not self:_on_task_completed(task_data) then
 		return
@@ -676,7 +676,7 @@ function SavefileManager:clbk_result_load_vr_beta_progress(task_data, result_dat
 	end
 end
 
--- Lines 793-806
+-- Lines 791-804
 function SavefileManager:load_vr_beta_progress(slot, save_system)
 	local task_data = {
 		queued_in_save_manager = true,
@@ -693,7 +693,7 @@ function SavefileManager:load_vr_beta_progress(slot, save_system)
 	SaveGameManager:load(task_data, load_callback_obj)
 end
 
--- Lines 808-851
+-- Lines 806-849
 function SavefileManager:_save_data_to_slot(target_slot, data, clbk, save_system)
 	local task_data = {
 		date_format = "%c",
@@ -714,7 +714,7 @@ function SavefileManager:_save_data_to_slot(target_slot, data, clbk, save_system
 
 	self:_check_task_save_system(task_data, save_system)
 
-	-- Lines 825-847
+	-- Lines 823-845
 	local function save_callback_obj(task_data, result_data)
 		if not self:_on_task_completed(task_data) then
 			clbk(false)
@@ -745,7 +745,7 @@ function SavefileManager:_save_data_to_slot(target_slot, data, clbk, save_system
 	SaveGameManager:save(task_data, save_callback_obj)
 end
 
--- Lines 853-875
+-- Lines 851-873
 function SavefileManager:clbk_result_load_copy_slot(src_slot, target_slot, task_data, result_data, clbk)
 	if not self:_on_task_completed(task_data) then
 		clbk(false)
@@ -772,7 +772,7 @@ function SavefileManager:clbk_result_load_copy_slot(src_slot, target_slot, task_
 	clbk(false)
 end
 
--- Lines 878-895
+-- Lines 876-893
 function SavefileManager:_copy_slot(src_slot, target_slot, clbk, save_system)
 	local task_data = {
 		queued_in_save_manager = true,
@@ -787,7 +787,7 @@ function SavefileManager:_copy_slot(src_slot, target_slot, clbk, save_system)
 		return
 	end
 
-	-- Lines 889-891
+	-- Lines 887-889
 	local function load_callback_obj(td, rd)
 		self:clbk_result_load_copy_slot(src_slot, target_slot, td, rd, clbk)
 	end
@@ -796,7 +796,7 @@ function SavefileManager:_copy_slot(src_slot, target_slot, clbk, save_system)
 	SaveGameManager:load(task_data, load_callback_obj)
 end
 
--- Lines 899-955
+-- Lines 897-953
 function SavefileManager:_load(slot, cache_only, save_system)
 	local is_setting_slot = slot == self.SETTING_SLOT
 
@@ -848,7 +848,7 @@ function SavefileManager:_load(slot, cache_only, save_system)
 	end
 end
 
--- Lines 957-991
+-- Lines 955-989
 function SavefileManager:_on_task_queued(task_data)
 	if task_data.max_queue_size then
 		local nr_tasks_found = 0
@@ -876,7 +876,7 @@ function SavefileManager:_on_task_queued(task_data)
 	self:update_current_task_type()
 end
 
--- Lines 994-1012
+-- Lines 992-1010
 function SavefileManager:_on_task_completed(task_data)
 	for i, test_task_data in ipairs(self._queued_tasks) do
 		if task_data == test_task_data then
@@ -890,7 +890,7 @@ function SavefileManager:_on_task_completed(task_data)
 	return false
 end
 
--- Lines 1014-1171
+-- Lines 1012-1169
 function SavefileManager:_load_done(slot, cache_only, wrong_user, wrong_version)
 	local is_setting_slot = slot == self.SETTING_SLOT
 	local is_progress_slot = slot == self.PROGRESS_SLOT
@@ -983,18 +983,18 @@ function SavefileManager:_load_done(slot, cache_only, wrong_user, wrong_version)
 				})
 
 				if is_setting_slot then
-					-- Lines 1105-1105
+					-- Lines 1103-1103
 					function yes_button.callback_func()
 						self:load_settings()
 					end
 				elseif is_progress_slot then
-					-- Lines 1107-1107
+					-- Lines 1105-1105
 					function yes_button.callback_func()
 						self:load_progress()
 					end
 				end
 
-				-- Lines 1110-1124
+				-- Lines 1108-1122
 				function no_button.callback_func()
 					if is_progress_slot and self._backup_data then
 						self:_ask_load_backup("progress_" .. error_type_str, false)
@@ -1012,7 +1012,7 @@ function SavefileManager:_load_done(slot, cache_only, wrong_user, wrong_version)
 
 						ok_button.text = managers.localization:text("dialog_ok")
 
-						-- Lines 1120-1120
+						-- Lines 1118-1118
 						function ok_button.callback_func()
 							self:_remove(slot)
 						end
@@ -1036,7 +1036,7 @@ function SavefileManager:_load_done(slot, cache_only, wrong_user, wrong_version)
 				})
 				dialog_data.id = "savefile_new_safefile"
 
-				-- Lines 1136-1136
+				-- Lines 1134-1134
 				function ok_button.callback_func()
 					self:_remove(slot)
 				end
@@ -1075,7 +1075,7 @@ function SavefileManager:_load_done(slot, cache_only, wrong_user, wrong_version)
 	end
 end
 
--- Lines 1173-1187
+-- Lines 1171-1185
 function SavefileManager:_remove(slot, save_system)
 	local task_data = {
 		queued_in_save_manager = true,
@@ -1092,7 +1092,7 @@ function SavefileManager:_remove(slot, save_system)
 	SaveGameManager:remove(task_data, callback(self, self, "clbk_result_remove"))
 end
 
--- Lines 1189-1298
+-- Lines 1187-1294
 function SavefileManager:_load_cache(slot)
 	local meta_data = self:_meta_data(slot)
 	local cache = meta_data.cache
@@ -1159,7 +1159,7 @@ function SavefileManager:_load_cache(slot)
 	end
 end
 
--- Lines 1300-1320
+-- Lines 1296-1316
 function SavefileManager:_meta_data(slot)
 	local meta_data = Global.savefile_manager.meta_data_list[slot]
 
@@ -1176,7 +1176,7 @@ function SavefileManager:_meta_data(slot)
 	return meta_data
 end
 
--- Lines 1322-1386
+-- Lines 1318-1382
 function SavefileManager:_set_current_task_type(task_type)
 	local old_task_type = self._current_task_type
 
@@ -1227,7 +1227,7 @@ function SavefileManager:_set_current_task_type(task_type)
 	end
 end
 
--- Lines 1388-1405
+-- Lines 1384-1401
 function SavefileManager:_set_current_game_cache_slot(current_game_cache_slot)
 	local old_slot = Global.savefile_manager.current_game_cache_slot
 
@@ -1242,7 +1242,7 @@ function SavefileManager:_set_current_game_cache_slot(current_game_cache_slot)
 	Global.savefile_manager.current_game_cache_slot = current_game_cache_slot
 end
 
--- Lines 1407-1417
+-- Lines 1403-1413
 function SavefileManager:_set_corrupt(slot, is_corrupt)
 	local meta_data = self:_meta_data(slot)
 
@@ -1251,7 +1251,7 @@ function SavefileManager:_set_corrupt(slot, is_corrupt)
 	end
 end
 
--- Lines 1462-1472
+-- Lines 1458-1468
 function SavefileManager:_set_synched_cache(slot, is_synched_cache)
 	local meta_data = self:_meta_data(slot)
 
@@ -1260,7 +1260,7 @@ function SavefileManager:_set_synched_cache(slot, is_synched_cache)
 	end
 end
 
--- Lines 1474-1490
+-- Lines 1470-1486
 function SavefileManager:_set_cache(slot, cache, force)
 	local meta_data = self:_meta_data(slot)
 
@@ -1269,14 +1269,14 @@ function SavefileManager:_set_cache(slot, cache, force)
 	end
 end
 
--- Lines 1492-1499
+-- Lines 1488-1495
 function SavefileManager:_set_setting_changed(setting_changed)
 	if not Global.savefile_manager.setting_changed ~= not setting_changed then
 		Global.savefile_manager.setting_changed = setting_changed
 	end
 end
 
--- Lines 1501-1519
+-- Lines 1497-1515
 function SavefileManager:_is_saving_progress_allowed()
 	if not managers.user:is_signed_in(nil) then
 		return false
@@ -1293,7 +1293,7 @@ function SavefileManager:_is_saving_progress_allowed()
 	return true
 end
 
--- Lines 1521-1550
+-- Lines 1517-1546
 function SavefileManager:_is_saving_setting_allowed(is_user_initiated_action)
 	if not managers.user:is_signed_in(nil) then
 		return false
@@ -1318,12 +1318,12 @@ function SavefileManager:_is_saving_setting_allowed(is_user_initiated_action)
 	return true
 end
 
--- Lines 1552-1554
+-- Lines 1548-1550
 function SavefileManager:fetch_savegame_hdd_space_required()
 	return self._savegame_hdd_space_required
 end
 
--- Lines 1557-1589
+-- Lines 1553-1585
 function SavefileManager:_ask_load_vr_progress(has_progress, load_params)
 	local dialog_data = {}
 
@@ -1341,7 +1341,7 @@ function SavefileManager:_ask_load_vr_progress(has_progress, load_params)
 		no_button
 	}
 
-	-- Lines 1567-1572
+	-- Lines 1563-1568
 	function yes_button.callback_func()
 		self._save_slots_to_load[self.PROGRESS_SLOT] = nil
 
@@ -1353,14 +1353,14 @@ function SavefileManager:_ask_load_vr_progress(has_progress, load_params)
 	end
 
 	if has_progress then
-		-- Lines 1575-1578
+		-- Lines 1571-1574
 		function no_button.callback_func()
 			self._vr_progress_data = nil
 
 			self:_load_done(self.PROGRESS_SLOT, unpack(load_params))
 		end
 	else
-		-- Lines 1581-1584
+		-- Lines 1577-1580
 		function no_button.callback_func()
 			self._vr_progress_data = nil
 			self._save_slots_to_load[self.PROGRESS_SLOT] = nil
@@ -1372,7 +1372,7 @@ function SavefileManager:_ask_load_vr_progress(has_progress, load_params)
 	managers.system_menu:show(dialog_data)
 end
 
--- Lines 1592-1637
+-- Lines 1588-1633
 function SavefileManager:_ask_load_backup(reason, dialog_at_init, load_params)
 	dialog_at_init = false
 
@@ -1392,7 +1392,7 @@ function SavefileManager:_ask_load_backup(reason, dialog_at_init, load_params)
 		no_button
 	}
 
-	-- Lines 1603-1608
+	-- Lines 1599-1604
 	function yes_button.callback_func()
 		self._save_slots_to_load[self.PROGRESS_SLOT] = nil
 
@@ -1403,7 +1403,7 @@ function SavefileManager:_ask_load_backup(reason, dialog_at_init, load_params)
 		self:_load_cache(self.PROGRESS_SLOT)
 	end
 
-	-- Lines 1610-1613
+	-- Lines 1606-1609
 	function no_button.callback_func()
 		self._backup_data = nil
 		self._save_slots_to_load[self.PROGRESS_SLOT] = nil
@@ -1413,7 +1413,7 @@ function SavefileManager:_ask_load_backup(reason, dialog_at_init, load_params)
 		dialog_data.text = managers.localization:text("dialog_ask_load_progress_backup_low_lvl")
 
 		if reason == "low_progress" then
-			-- Lines 1618-1621
+			-- Lines 1614-1617
 			function no_button.callback_func()
 				self._backup_data = nil
 
@@ -1423,7 +1423,7 @@ function SavefileManager:_ask_load_backup(reason, dialog_at_init, load_params)
 	elseif reason == "progress_corrupt" or reason == "progress_wrong_version" then
 		dialog_data.text = managers.localization:text("dialog_ask_load_progress_backup_" .. (reason == "progress_corrupt" and "corrupt" or "wrong_version"))
 
-		-- Lines 1625-1628
+		-- Lines 1621-1624
 		function no_button.callback_func()
 			self._backup_data = nil
 
@@ -1438,7 +1438,7 @@ function SavefileManager:_ask_load_backup(reason, dialog_at_init, load_params)
 	end
 end
 
--- Lines 1641-1658
+-- Lines 1637-1654
 function SavefileManager:clbk_result_load_platform_setting_map(task_data, platform_setting_map)
 	if not self:_on_task_completed(task_data) then
 		return
@@ -1454,7 +1454,7 @@ function SavefileManager:clbk_result_load_platform_setting_map(task_data, platfo
 	self:_load_done(self.SETTING_SLOT, false, nil, nil)
 end
 
--- Lines 1662-1710
+-- Lines 1658-1706
 function SavefileManager:clbk_result_load(task_data, result_data)
 	if not self:_on_task_completed(task_data) then
 		return
@@ -1495,7 +1495,7 @@ function SavefileManager:clbk_result_load(task_data, result_data)
 	end
 end
 
--- Lines 1714-1774
+-- Lines 1710-1770
 function SavefileManager:clbk_result_load_backup(task_data, result_data)
 	if not self:_on_task_completed(task_data) then
 		return
@@ -1544,14 +1544,14 @@ function SavefileManager:clbk_result_load_backup(task_data, result_data)
 	end
 end
 
--- Lines 1778-1788
+-- Lines 1774-1784
 function SavefileManager:clbk_result_remove(task_data, result_data)
 	if not self:_on_task_completed(task_data) then
 		return
 	end
 end
 
--- Lines 1792-1845
+-- Lines 1788-1841
 function SavefileManager:clbk_result_iterate_savegame_slots(task_data, result_data)
 	if not self:_on_task_completed(task_data) then
 		return
@@ -1591,7 +1591,7 @@ function SavefileManager:clbk_result_iterate_savegame_slots(task_data, result_da
 	end
 end
 
--- Lines 1849-1876
+-- Lines 1845-1872
 function SavefileManager:clbk_result_save(task_data, result_data)
 	if not self:_on_task_completed(task_data) then
 		return
@@ -1610,7 +1610,7 @@ function SavefileManager:clbk_result_save(task_data, result_data)
 	end
 end
 
--- Lines 1879-1900
+-- Lines 1875-1896
 function SavefileManager:clbk_result_save_platform_setting(task_data, success)
 	if not self:_on_task_completed(task_data) then
 		return
@@ -1624,7 +1624,7 @@ function SavefileManager:clbk_result_save_platform_setting(task_data, success)
 	end
 end
 
--- Lines 1904-1927
+-- Lines 1900-1923
 function SavefileManager:clbk_result_space_required(task_data, result_data)
 	if not self:_on_task_completed(task_data) then
 		return
@@ -1643,18 +1643,18 @@ end
 
 SavefileInfo = SavefileInfo or class()
 
--- Lines 1935-1938
+-- Lines 1931-1934
 function SavefileInfo:init(slot, text)
 	self._slot = slot
 	self._text = text
 end
 
--- Lines 1940-1942
+-- Lines 1936-1938
 function SavefileInfo:slot()
 	return self._slot
 end
 
--- Lines 1944-1946
+-- Lines 1940-1942
 function SavefileInfo:text()
 	return self._text
 end

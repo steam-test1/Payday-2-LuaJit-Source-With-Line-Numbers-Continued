@@ -137,12 +137,12 @@ function StoryMissionsTweakData._sm_1_check(mission_data)
 	level_check("story_basics_lvl10")
 end
 
--- Lines 114-121
+-- Lines 114-119
 function StoryMissionsTweakData._sm_first_safehouse_check()
 	maybe_award("story_first_safehouse", managers.custom_safehouse:unlocked())
 end
 
--- Lines 123-128
+-- Lines 121-126
 function StoryMissionsTweakData._sm_2_check()
 	local slots = managers.player:equipment_slots()
 
@@ -151,17 +151,17 @@ function StoryMissionsTweakData._sm_2_check()
 	maybe_award("story_inv_skillpoints", managers.skilltree:total_points_spent() >= tweak_data.story.sm_2_skillpoints)
 end
 
--- Lines 130-132
+-- Lines 128-130
 function StoryMissionsTweakData._sm_moving_up_check()
 	level_check("story_chill_level")
 end
 
--- Lines 134-136
+-- Lines 132-134
 function StoryMissionsTweakData._sm_13_check()
 	level_check("story_half_lvl")
 end
 
--- Lines 140-831
+-- Lines 138-829
 function StoryMissionsTweakData:_init_missions(tweak_data)
 	self.sm_2_skillpoints = 8
 	self.missions = {

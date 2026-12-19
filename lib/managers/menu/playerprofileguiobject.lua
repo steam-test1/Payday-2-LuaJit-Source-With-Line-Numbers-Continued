@@ -1,6 +1,6 @@
 PlayerProfileGuiObject = PlayerProfileGuiObject or class()
 
--- Lines 3-414
+-- Lines 3-406
 function PlayerProfileGuiObject:init(ws)
 	local panel = ws:panel():panel()
 	local COLOR_TRANSPARENT = Color(180, 255, 255, 255) / 255
@@ -194,11 +194,8 @@ function PlayerProfileGuiObject:init(ws)
 	max_left_len = math.max(max_left_len, total_money_text:w())
 
 	local skillpoint_top = math.round(total_money_text:bottom())
-	local unlocked = false
-	local coins = 0
-
-	unlocked = managers.custom_safehouse:unlocked()
-	coins = managers.custom_safehouse:coins()
+	local unlocked = managers.custom_safehouse:unlocked()
+	local coins = managers.custom_safehouse:coins()
 
 	if unlocked then
 		local coin_text = panel:text({
@@ -271,7 +268,7 @@ function PlayerProfileGuiObject:init(ws)
 	player_level_panel:set_center(exp_ring:center())
 
 	if skill_glow then
-		-- Lines 401-407
+		-- Lines 393-399
 		local function animate_new_skillpoints(o)
 			while true do
 				over(1, function(p)
@@ -288,7 +285,7 @@ function PlayerProfileGuiObject:init(ws)
 	self:_rec_round_object(panel)
 end
 
--- Lines 416-425
+-- Lines 408-417
 function PlayerProfileGuiObject:_rec_round_object(object)
 	local x, y, w, h = object:shape()
 
@@ -301,12 +298,12 @@ function PlayerProfileGuiObject:_rec_round_object(object)
 	end
 end
 
--- Lines 427-429
+-- Lines 419-421
 function PlayerProfileGuiObject:get_text(text, macros)
 	return utf8.to_upper(managers.localization:text(text, macros))
 end
 
--- Lines 431-436
+-- Lines 423-428
 function PlayerProfileGuiObject:_make_fine_text(text)
 	local x, y, w, h = text:text_rect()
 
@@ -314,7 +311,7 @@ function PlayerProfileGuiObject:_make_fine_text(text)
 	text:set_position(math.round(text:x()), math.round(text:y()))
 end
 
--- Lines 438-443
+-- Lines 430-435
 function PlayerProfileGuiObject:close()
 	if self._panel and alive(self._panel) then
 		self._panel:parent():remove(self._panel)

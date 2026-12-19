@@ -325,7 +325,7 @@ HUDStageEndScreen.stages = {
 	}
 }
 
--- Lines 254-576
+-- Lines 252-574
 function HUDStageEndScreen:init(hud, workspace)
 	self._backdrop = MenuBackdropGUI:new(workspace)
 
@@ -912,22 +912,22 @@ function HUDStageEndScreen:init(hud, workspace)
 	self._skip_text:set_bottom(skip_panel:h() - 10)
 end
 
--- Lines 578-580
+-- Lines 576-578
 function HUDStageEndScreen:hide()
 	self._backdrop:hide()
 end
 
--- Lines 582-584
+-- Lines 580-582
 function HUDStageEndScreen:show()
 	self._backdrop:show()
 end
 
--- Lines 586-588
+-- Lines 584-586
 function HUDStageEndScreen:update_layout()
 	self._backdrop:_set_black_borders()
 end
 
--- Lines 590-597
+-- Lines 588-595
 function HUDStageEndScreen:spawn_animation(o, delay, post_event)
 	wait(delay or 0)
 
@@ -940,7 +940,7 @@ function HUDStageEndScreen:spawn_animation(o, delay, post_event)
 	end)
 end
 
--- Lines 599-618
+-- Lines 597-616
 function HUDStageEndScreen:destroy_animation(o, delay, speed)
 	wait(delay or 0)
 
@@ -966,7 +966,7 @@ function HUDStageEndScreen:destroy_animation(o, delay, speed)
 	o = nil
 end
 
--- Lines 620-658
+-- Lines 618-656
 function HUDStageEndScreen:_create_bonus(params)
 	local panel = params.panel
 	local positive_color = params.positive_color
@@ -1024,7 +1024,7 @@ function HUDStageEndScreen:_create_bonus(params)
 	return bonus_panel
 end
 
--- Lines 660-685
+-- Lines 658-683
 function HUDStageEndScreen:bonus_risk(panel, delay, bonus)
 	local risk_text = panel:text({
 		font = tweak_data.menu.pd2_small_font,
@@ -1072,7 +1072,7 @@ function HUDStageEndScreen:bonus_risk(panel, delay, bonus)
 	return delay
 end
 
--- Lines 687-708
+-- Lines 685-706
 function HUDStageEndScreen:bonus_days(panel, delay, bonus)
 	local text = panel:text({
 		font = tweak_data.menu.pd2_small_font,
@@ -1116,7 +1116,7 @@ function HUDStageEndScreen:bonus_days(panel, delay, bonus)
 	return delay + 0
 end
 
--- Lines 710-730
+-- Lines 708-728
 function HUDStageEndScreen:bonus_skill(panel, delay, bonus)
 	local text = panel:text({
 		font = tweak_data.menu.pd2_small_font,
@@ -1160,7 +1160,7 @@ function HUDStageEndScreen:bonus_skill(panel, delay, bonus)
 	return delay + 0
 end
 
--- Lines 732-752
+-- Lines 730-750
 function HUDStageEndScreen:bonus_num_players(panel, delay, bonus)
 	local text = panel:text({
 		font = tweak_data.menu.pd2_small_font,
@@ -1204,7 +1204,7 @@ function HUDStageEndScreen:bonus_num_players(panel, delay, bonus)
 	return delay + 0
 end
 
--- Lines 754-774
+-- Lines 752-772
 function HUDStageEndScreen:bonus_failed(panel, delay, bonus)
 	local text = panel:text({
 		font = tweak_data.menu.pd2_small_font,
@@ -1248,7 +1248,7 @@ function HUDStageEndScreen:bonus_failed(panel, delay, bonus)
 	return delay + 0
 end
 
--- Lines 776-796
+-- Lines 774-794
 function HUDStageEndScreen:in_custody(panel, delay, bonus)
 	local text = panel:text({
 		font = tweak_data.menu.pd2_small_font,
@@ -1292,7 +1292,7 @@ function HUDStageEndScreen:in_custody(panel, delay, bonus)
 	return delay + 0
 end
 
--- Lines 798-823
+-- Lines 796-821
 function HUDStageEndScreen:heat_xp(panel, delay, bonus)
 	local heat = managers.job:last_known_heat() or managers.job:has_active_job() and managers.job:get_job_heat(managers.job:current_job_id()) or 0
 	local heat_color = managers.job:get_heat_color(heat)
@@ -1339,7 +1339,7 @@ function HUDStageEndScreen:heat_xp(panel, delay, bonus)
 	return delay + 0
 end
 
--- Lines 825-845
+-- Lines 823-843
 function HUDStageEndScreen:bonus_low_level(panel, delay, bonus)
 	local text = panel:text({
 		5,
@@ -1384,12 +1384,12 @@ function HUDStageEndScreen:bonus_low_level(panel, delay, bonus)
 	return delay + 0
 end
 
--- Lines 848-850
+-- Lines 846-848
 function HUDStageEndScreen:start_experience_gain()
 	self:reset_stage()
 end
 
--- Lines 852-896
+-- Lines 850-894
 function HUDStageEndScreen:clear_stage()
 	self._wait_t = nil
 	self._csl = nil
@@ -1431,7 +1431,7 @@ function HUDStageEndScreen:clear_stage()
 	WalletGuiObject.hide_wallet()
 end
 
--- Lines 899-911
+-- Lines 897-909
 function HUDStageEndScreen:_update_skirmish_wave()
 	if not managers.skirmish:is_skirmish() then
 		return
@@ -1454,7 +1454,7 @@ function HUDStageEndScreen:_update_skirmish_wave()
 	}
 end
 
--- Lines 914-991
+-- Lines 912-989
 function HUDStageEndScreen:_check_special_packages()
 	local ghost_bonus_mul = self._ghost_bonus
 	local ghost_string
@@ -1548,41 +1548,41 @@ function HUDStageEndScreen:_check_special_packages()
 	end
 end
 
--- Lines 993-997
+-- Lines 991-995
 function HUDStageEndScreen:stop_stage()
 	self:clear_stage()
 
 	self._stage = 0
 end
 
--- Lines 999-1003
+-- Lines 997-1001
 function HUDStageEndScreen:reset_stage()
 	self:clear_stage()
 
 	self._stage = 1
 end
 
--- Lines 1005-1008
+-- Lines 1003-1006
 function HUDStageEndScreen:step_stage_up()
 	self._stage = self._stage + 1
 end
 
--- Lines 1010-1013
+-- Lines 1008-1011
 function HUDStageEndScreen:step_stage_down()
 	self._stage = self._stage - 1
 end
 
--- Lines 1015-1017
+-- Lines 1013-1015
 function HUDStageEndScreen:step_stage_to_start()
 	self._stage = 1
 end
 
--- Lines 1019-1021
+-- Lines 1017-1019
 function HUDStageEndScreen:step_stage_to_end()
 	self._stage = #self.stages
 end
 
--- Lines 1023-1043
+-- Lines 1021-1041
 function HUDStageEndScreen:_wait_for_video()
 	local time = 0
 	local video = self._background_layer_full:child("money_video")
@@ -1610,7 +1610,7 @@ function HUDStageEndScreen:_wait_for_video()
 	end
 end
 
--- Lines 1045-1155
+-- Lines 1043-1153
 function HUDStageEndScreen:stage_money_counter_init(t, dt)
 	WalletGuiObject.refresh()
 	WalletGuiObject.hide_wallet()
@@ -1674,7 +1674,7 @@ function HUDStageEndScreen:stage_money_counter_init(t, dt)
 	local skirmish_payout = payouts.skirmish_payout
 	local mutators_reduction = -payouts.mutators_reduction
 
-	-- Lines 1094-1101
+	-- Lines 1092-1099
 	local function check_if_clear(data)
 		for _, d in ipairs(data) do
 			if d[2] and d[2] > 0 then
@@ -1685,7 +1685,7 @@ function HUDStageEndScreen:stage_money_counter_init(t, dt)
 		return true
 	end
 
-	-- Lines 1103-1106
+	-- Lines 1101-1104
 	local function round_and_fix_precision(x)
 		x = math.round(x)
 
@@ -1781,7 +1781,7 @@ function HUDStageEndScreen:stage_money_counter_init(t, dt)
 	self._debug_m = nil
 end
 
--- Lines 1157-1163
+-- Lines 1155-1161
 function HUDStageEndScreen:set_debug_m(name)
 	do return end
 
@@ -1792,7 +1792,7 @@ function HUDStageEndScreen:set_debug_m(name)
 	end
 end
 
--- Lines 1165-1175
+-- Lines 1163-1173
 function HUDStageEndScreen:stage_money_counter_count(t, dt)
 	if self:perform_income_count(t, dt, self._money_panel, self._money_stage, self._money, self.get_count_speed_fast, self.display_as_cash) then
 		WalletGuiObject.set_objects_visible({
@@ -1807,7 +1807,7 @@ function HUDStageEndScreen:stage_money_counter_count(t, dt)
 	end
 end
 
--- Lines 1177-1187
+-- Lines 1175-1185
 function HUDStageEndScreen:reset_income_count()
 	self._money_text_y = 10
 	self._start_count_money = false
@@ -1817,22 +1817,22 @@ function HUDStageEndScreen:reset_income_count()
 	self._income_index = 0
 end
 
--- Lines 1189-1191
+-- Lines 1187-1189
 function HUDStageEndScreen:get_count_speed_fast(dt, data)
 	return dt * math.max(20000, math.abs(data[2]) / 1.5)
 end
 
--- Lines 1193-1195
+-- Lines 1191-1193
 function HUDStageEndScreen:get_count_speed_slow(dt, data)
 	return dt * math.max(200, math.abs(data[2]) / 1.5)
 end
 
--- Lines 1197-1199
+-- Lines 1195-1197
 function HUDStageEndScreen:display_as_cash(amount)
 	return managers.experience:cash_string(amount)
 end
 
--- Lines 1201-1314
+-- Lines 1199-1312
 function HUDStageEndScreen:perform_income_count(t, dt, parent_panel, stage_table, income_table, count_func, display_func)
 	local income_stage = stage_table[self._income_stage_index]
 
@@ -1946,7 +1946,7 @@ function HUDStageEndScreen:perform_income_count(t, dt, parent_panel, stage_table
 	return true
 end
 
--- Lines 1316-1336
+-- Lines 1314-1334
 function HUDStageEndScreen:stage_money_counter_hide(t, dt)
 	Application:debug("HUDStageEndScreen:stage_money_counter_hide")
 
@@ -1959,11 +1959,9 @@ function HUDStageEndScreen:stage_money_counter_hide(t, dt)
 	self:step_stage_up()
 end
 
--- Lines 1339-1478
+-- Lines 1337-1470
 function HUDStageEndScreen:safehouse_currency_init(t, dt)
-	local safehouse_manager
-
-	safehouse_manager = managers.custom_safehouse
+	local safehouse_manager = managers.custom_safehouse
 
 	if not safehouse_manager:unlocked() then
 		self._wait_t = 0
@@ -2078,7 +2076,7 @@ function HUDStageEndScreen:safehouse_currency_init(t, dt)
 	self:step_stage_up()
 end
 
--- Lines 1480-1494
+-- Lines 1472-1486
 function HUDStageEndScreen:set_coin_text(coins)
 	self._coins_text:set_text(managers.experience:cash_string(math.floor(coins), ""))
 
@@ -2095,13 +2093,13 @@ function HUDStageEndScreen:set_coin_text(coins)
 	self._coins_text:set_font_size(fs)
 end
 
--- Lines 1496-1588
+-- Lines 1488-1580
 function HUDStageEndScreen:coin_up(new_coins, alpha_multi)
 	if alpha_multi == nil then
 		alpha_multi = 1
 	end
 
-	-- Lines 1502-1510
+	-- Lines 1494-1502
 	local function level_text_func(o, ding_scale, new_coins_text)
 		local center_x, center_y = o:center()
 		local size = tweak_data.menu.pd2_massive_font_size
@@ -2111,7 +2109,7 @@ function HUDStageEndScreen:coin_up(new_coins, alpha_multi)
 		o:set_text(new_coins_text)
 	end
 
-	-- Lines 1512-1530
+	-- Lines 1504-1522
 	local function text_ding_func(o)
 		local TOTAL_T = 0.4
 		local t = TOTAL_T
@@ -2135,7 +2133,7 @@ function HUDStageEndScreen:coin_up(new_coins, alpha_multi)
 		o:parent():remove(o)
 	end
 
-	-- Lines 1532-1551
+	-- Lines 1524-1543
 	local function circle_ding_func(o)
 		wait(0.15)
 
@@ -2200,11 +2198,9 @@ function HUDStageEndScreen:coin_up(new_coins, alpha_multi)
 	self._coins_text:animate(level_text_func, 1, managers.experience:cash_string(math.floor(new_coins)))
 end
 
--- Lines 1590-1621
+-- Lines 1582-1607
 function HUDStageEndScreen:safehouse_currency_fade_in(t, dt)
-	local safehouse_manager
-
-	safehouse_manager = managers.custom_safehouse
+	local safehouse_manager = managers.custom_safehouse
 
 	if not safehouse_manager:unlocked() or not self._safehouse_data then
 		self:step_stage_up()
@@ -2233,12 +2229,9 @@ function HUDStageEndScreen:safehouse_currency_fade_in(t, dt)
 	self:step_stage_up()
 end
 
--- Lines 1623-1711
+-- Lines 1609-1691
 function HUDStageEndScreen:safehouse_currency_count(t, dt)
-	local safehouse_manager
-
-	safehouse_manager = managers.custom_safehouse
-
+	local safehouse_manager = managers.custom_safehouse
 	local data = self._safehouse_data
 
 	if not safehouse_manager:unlocked() or not data then
@@ -2320,7 +2313,7 @@ function HUDStageEndScreen:safehouse_currency_count(t, dt)
 	end
 end
 
--- Lines 1713-1718
+-- Lines 1693-1698
 function HUDStageEndScreen:_end_count_up_sound()
 	if self._playing_sound then
 		managers.menu_component:post_event("count_1_finished")
@@ -2329,7 +2322,7 @@ function HUDStageEndScreen:_end_count_up_sound()
 	end
 end
 
--- Lines 1721-1785
+-- Lines 1701-1765
 function HUDStageEndScreen:safehouse_currency_trophies(t, dt)
 	if not managers.custom_safehouse:unlocked() or not self._safehouse_data then
 		self:step_stage_up()
@@ -2394,11 +2387,9 @@ function HUDStageEndScreen:safehouse_currency_trophies(t, dt)
 	self:step_stage_up()
 end
 
--- Lines 1788-1828
+-- Lines 1768-1803
 function HUDStageEndScreen:safehouse_currency_hide(t, dt)
-	local safehouse_manager
-
-	safehouse_manager = managers.custom_safehouse
+	local safehouse_manager = managers.custom_safehouse
 
 	if not safehouse_manager:unlocked() or not self._safehouse_data then
 		self:step_stage_up()
@@ -2437,12 +2428,12 @@ function HUDStageEndScreen:safehouse_currency_hide(t, dt)
 	self:step_stage_up()
 end
 
--- Lines 1830-1832
+-- Lines 1805-1807
 function HUDStageEndScreen:display_as_coins(amount)
 	return managers.experience:cash_string(math.floor(amount), "")
 end
 
--- Lines 1835-1992
+-- Lines 1810-1967
 function HUDStageEndScreen:stage_experience_init(t, dt)
 	local data = self._data
 
@@ -2652,7 +2643,7 @@ function HUDStageEndScreen:stage_experience_init(t, dt)
 	self:step_stage_up()
 end
 
--- Lines 1994-2039
+-- Lines 1969-2014
 function HUDStageEndScreen:anim_count_experience(o, stat)
 	self._anim_exp_bonus = true
 
@@ -2722,7 +2713,7 @@ function HUDStageEndScreen:anim_count_experience(o, stat)
 	o:parent():remove(o)
 end
 
--- Lines 2041-2080
+-- Lines 2016-2055
 function HUDStageEndScreen:stage_experience_count_exp(t, dt)
 	local data = self._data
 
@@ -2766,7 +2757,7 @@ function HUDStageEndScreen:stage_experience_count_exp(t, dt)
 	self:step_stage_up()
 end
 
--- Lines 2082-2149
+-- Lines 2057-2124
 function HUDStageEndScreen:stage_experience_spin_up(t, dt)
 	local data = self._data
 
@@ -2820,7 +2811,7 @@ function HUDStageEndScreen:stage_experience_spin_up(t, dt)
 	self:step_stage_up()
 end
 
--- Lines 2151-2165
+-- Lines 2126-2140
 function HUDStageEndScreen:stage_experience_show_all(t, dt)
 	local start_max_level = data.start_t.level == managers.experience:level_cap()
 
@@ -2834,7 +2825,7 @@ function HUDStageEndScreen:stage_experience_show_all(t, dt)
 	self:step_stage_up()
 end
 
--- Lines 2167-2243
+-- Lines 2142-2218
 function HUDStageEndScreen:stage_experience_spin_levels(t, dt)
 	local data = self._data
 
@@ -2921,7 +2912,7 @@ function HUDStageEndScreen:stage_experience_spin_levels(t, dt)
 	end
 end
 
--- Lines 2245-2336
+-- Lines 2220-2311
 function HUDStageEndScreen:stage_experience_spin_slowdown(t, dt)
 	local data = self._data
 	local level_cap = data.end_t.level == managers.experience:level_cap()
@@ -3011,7 +3002,7 @@ function HUDStageEndScreen:stage_experience_spin_slowdown(t, dt)
 	end
 end
 
--- Lines 2338-2368
+-- Lines 2313-2343
 function HUDStageEndScreen:stage_experience_end(t, dt)
 	local data = self._data
 	local ratio = data.end_t.current / data.end_t.total
@@ -3039,7 +3030,7 @@ function HUDStageEndScreen:stage_experience_end(t, dt)
 	self:step_stage_up()
 end
 
--- Lines 2370-2385
+-- Lines 2345-2360
 function HUDStageEndScreen:stage_done(t, dt)
 	if self._all_done then
 		return
@@ -3054,9 +3045,9 @@ function HUDStageEndScreen:stage_done(t, dt)
 	end
 end
 
--- Lines 2387-2510
+-- Lines 2362-2485
 function HUDStageEndScreen:level_up(level)
-	-- Lines 2388-2397
+	-- Lines 2363-2372
 	local function level_text_func(o, ding_scale, level)
 		local center_x, center_y = o:center()
 		local size = tweak_data.menu.pd2_massive_font_size
@@ -3067,7 +3058,7 @@ function HUDStageEndScreen:level_up(level)
 		self:give_skill_points(1)
 	end
 
-	-- Lines 2399-2417
+	-- Lines 2374-2392
 	local function text_ding_func(o)
 		local TOTAL_T = 0.4
 		local t = TOTAL_T
@@ -3091,7 +3082,7 @@ function HUDStageEndScreen:level_up(level)
 		o:parent():remove(o)
 	end
 
-	-- Lines 2419-2438
+	-- Lines 2394-2413
 	local function circle_ding_func(o)
 		wait(0.15)
 
@@ -3119,7 +3110,7 @@ function HUDStageEndScreen:level_up(level)
 		o:parent():remove(o)
 	end
 
-	-- Lines 2440-2488
+	-- Lines 2415-2463
 	local function package_func(o, data)
 		local start_alpha = o:alpha()
 
@@ -3233,30 +3224,30 @@ function HUDStageEndScreen:level_up(level)
 	return package_unlocked
 end
 
--- Lines 2512-2514
+-- Lines 2487-2489
 function HUDStageEndScreen:reset_skill_points()
 	self:give_skill_points(-self._num_skill_points_gained)
 end
 
--- Lines 2516-2519
+-- Lines 2491-2494
 function HUDStageEndScreen:give_skill_points(points)
 	self._num_skill_points_gained = self._num_skill_points_gained + points
 	self._update_skill_points = true
 end
 
--- Lines 2521-2524
+-- Lines 2496-2499
 function HUDStageEndScreen:stage_debug_loop(t, dt)
 	self:reset_stage()
 
 	self._wait_t = 3
 end
 
--- Lines 2526-2528
+-- Lines 2501-2503
 function HUDStageEndScreen:set_speed_up(multiplier)
 	self._speed_up = multiplier
 end
 
--- Lines 2532-2618
+-- Lines 2507-2593
 function HUDStageEndScreen:update(t, dt)
 	local stage = self._stage and self.stages[self._stage]
 	local ddt = dt * math.clamp(self._speed_up or 1, 1, stage and stage[2] or 5)
@@ -3274,7 +3265,7 @@ function HUDStageEndScreen:update(t, dt)
 	if self._update_skill_points then
 		self._update_skill_points = nil
 
-		-- Lines 2549-2577
+		-- Lines 2524-2552
 		local function skill_point_text_func(o, text)
 			local center_x, center_y = o:center()
 			local content_font_size = tweak_data.menu.pd2_small_font_size
@@ -3310,7 +3301,7 @@ function HUDStageEndScreen:update(t, dt)
 			end
 		end
 
-		-- Lines 2578-2584
+		-- Lines 2553-2559
 		local function animate_new_skillpoints(o)
 			while true do
 				over(1, function(p)
@@ -3361,14 +3352,14 @@ function HUDStageEndScreen:update(t, dt)
 	end
 end
 
--- Lines 2620-2623
+-- Lines 2595-2598
 function HUDStageEndScreen:set_continue_button_text(text)
 	print("HUDStageEndScreen:set_continue_button_text( text )", text)
 
 	self._button_text = text
 end
 
--- Lines 2625-2633
+-- Lines 2600-2608
 function HUDStageEndScreen:set_success(success, server_left)
 	print("HUDStageEndScreen:set_success( success, server_left )", success, server_left)
 
@@ -3381,7 +3372,7 @@ function HUDStageEndScreen:set_success(success, server_left)
 	self._background_layer_full:child("stage_text"):set_text(self._stage_name .. ": " .. stage_status)
 end
 
--- Lines 2635-2644
+-- Lines 2610-2619
 function HUDStageEndScreen:set_special_packages(params)
 	self._challenge_completed = params.challenge_completed
 	self._gage_assignment = params.gage_assignment
@@ -3391,7 +3382,7 @@ function HUDStageEndScreen:set_special_packages(params)
 	self:_check_special_packages()
 end
 
--- Lines 2646-2654
+-- Lines 2621-2629
 function HUDStageEndScreen:set_statistics(criminals_completed, success)
 	print("HUDStageEndScreen:set_statistics( criminals_completed, success )", criminals_completed, success)
 
@@ -3404,11 +3395,11 @@ function HUDStageEndScreen:set_statistics(criminals_completed, success)
 	self._background_layer_full:child("stage_text"):set_text(self._stage_name .. ": " .. stage_status)
 end
 
--- Lines 2656-2911
+-- Lines 2631-2886
 function HUDStageEndScreen:animate_level_progress(o, data)
-	-- Lines 2657-2908
+	-- Lines 2632-2883
 	local function animate_func(o, self, data)
-		-- Lines 2658-2695
+		-- Lines 2633-2670
 		local function spin_func(self, o, xp, end_xp, total_xp, current_xp, gained_xp, speed, breaks)
 			local dt = 0
 			local ratio = xp / total_xp
@@ -3445,7 +3436,7 @@ function HUDStageEndScreen:animate_level_progress(o, data)
 			end
 		end
 
-		-- Lines 2698-2713
+		-- Lines 2673-2688
 		local function wait_func(self, o, wait_time)
 			local dt = 0
 			local time = wait_time
@@ -3468,7 +3459,7 @@ function HUDStageEndScreen:animate_level_progress(o, data)
 
 		local base_font_size = self._lp_text:font_size()
 
-		-- Lines 2716-2729
+		-- Lines 2691-2704
 		local function ding_func(o, font_size, ding_size, level)
 			local center_x, center_y = o:center()
 			local size = font_size
@@ -3485,7 +3476,7 @@ function HUDStageEndScreen:animate_level_progress(o, data)
 			end)
 		end
 
-		-- Lines 2731-2816
+		-- Lines 2706-2791
 		local function package_func(o, data)
 			local start_alpha = o:alpha()
 
@@ -3676,7 +3667,7 @@ function HUDStageEndScreen:animate_level_progress(o, data)
 	o:animate(animate_func, self, data)
 end
 
--- Lines 2913-2920
+-- Lines 2888-2895
 function HUDStageEndScreen:send_xp_data(data, done_clbk)
 	self._data = data
 	self._done_clbk = done_clbk
@@ -3685,7 +3676,7 @@ function HUDStageEndScreen:send_xp_data(data, done_clbk)
 	self:start_experience_gain()
 end
 
--- Lines 2923-2936
+-- Lines 2898-2911
 function HUDStageEndScreen:set_group_statistics(best_kills, best_kills_score, best_special_kills, best_special_kills_score, best_accuracy, best_accuracy_score, most_downs, most_downs_score, total_kills, total_specials_kills, total_head_shots, group_accuracy, group_downs)
 	print("HUDStageEndScreen:set_group_statistics( best_kills, best_kills_score, best_special_kills, best_special_kills_score, best_accuracy, best_accuracy_score, most_downs, most_downs_score, total_kills, total_specials_kills, total_head_shots, group_accuracy, group_downs )", best_kills, best_kills_score, best_special_kills, best_special_kills_score, best_accuracy, best_accuracy_score, most_downs, most_downs_score, total_kills, total_specials_kills, total_head_shots, group_accuracy, group_downs)
 
@@ -3706,7 +3697,7 @@ function HUDStageEndScreen:set_group_statistics(best_kills, best_kills_score, be
 	}
 end
 
--- Lines 2938-2943
+-- Lines 2913-2918
 function HUDStageEndScreen:reload()
 	self._backdrop:close()
 

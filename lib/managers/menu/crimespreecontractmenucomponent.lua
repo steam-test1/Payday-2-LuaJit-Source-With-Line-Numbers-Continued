@@ -179,7 +179,7 @@ function CrimeSpreeContractMenuComponent:_setup()
 	end
 end
 
--- Lines 164-352
+-- Lines 164-348
 function CrimeSpreeContractMenuComponent:_setup_new_crime_spree(text_w, text_h)
 	local padding = tweak_data.gui.crime_net.contract_gui.padding
 
@@ -360,7 +360,7 @@ function CrimeSpreeContractMenuComponent:_setup_new_crime_spree(text_w, text_h)
 	end
 end
 
--- Lines 356-362
+-- Lines 352-358
 function CrimeSpreeContractMenuComponent:_setup_continue_crime_spree(text_w, text_h)
 	if self:_is_host() then
 		self:_setup_continue_host(text_w, text_h)
@@ -369,7 +369,7 @@ function CrimeSpreeContractMenuComponent:_setup_continue_crime_spree(text_w, tex
 	end
 end
 
--- Lines 364-422
+-- Lines 360-418
 function CrimeSpreeContractMenuComponent:_setup_continue_host(text_w, text_h)
 	local padding = tweak_data.gui.crime_net.contract_gui.padding
 	local modifiers = managers.crime_spree:active_modifiers()
@@ -428,7 +428,7 @@ function CrimeSpreeContractMenuComponent:_setup_continue_host(text_w, text_h)
 	self._scroll:update_canvas_size()
 end
 
--- Lines 424-496
+-- Lines 420-492
 function CrimeSpreeContractMenuComponent:_setup_continue_client(text_w, text_h)
 	local padding = tweak_data.gui.crime_net.contract_gui.padding
 
@@ -504,7 +504,7 @@ function CrimeSpreeContractMenuComponent:_setup_continue_client(text_w, text_h)
 	end
 end
 
--- Lines 500-507
+-- Lines 496-503
 function CrimeSpreeContractMenuComponent:_get_button_index(button)
 	for idx, btn in ipairs(self._buttons) do
 		if button == btn then
@@ -515,7 +515,7 @@ function CrimeSpreeContractMenuComponent:_get_button_index(button)
 	return 1
 end
 
--- Lines 510-521
+-- Lines 506-517
 function CrimeSpreeContractMenuComponent:set_active_starting_level(btn)
 	if btn:can_activate() then
 		for idx, btn in ipairs(self._buttons) do
@@ -531,7 +531,7 @@ function CrimeSpreeContractMenuComponent:set_active_starting_level(btn)
 	end
 end
 
--- Lines 525-537
+-- Lines 521-533
 function CrimeSpreeContractMenuComponent:mouse_moved(o, x, y)
 	local used, pointer
 
@@ -546,7 +546,7 @@ function CrimeSpreeContractMenuComponent:mouse_moved(o, x, y)
 	return used, pointer
 end
 
--- Lines 539-549
+-- Lines 535-545
 function CrimeSpreeContractMenuComponent:mouse_pressed(o, button, x, y)
 	for idx, btn in ipairs(self._buttons) do
 		if btn:is_selected() and btn:callback() then
@@ -557,21 +557,21 @@ function CrimeSpreeContractMenuComponent:mouse_pressed(o, button, x, y)
 	end
 end
 
--- Lines 551-555
+-- Lines 547-551
 function CrimeSpreeContractMenuComponent:mouse_wheel_up(x, y)
 	if alive(self._scroll) then
 		self._scroll:scroll(x, y, 1)
 	end
 end
 
--- Lines 557-561
+-- Lines 553-557
 function CrimeSpreeContractMenuComponent:mouse_wheel_down(x, y)
 	if alive(self._scroll) then
 		self._scroll:scroll(x, y, -1)
 	end
 end
 
--- Lines 563-588
+-- Lines 559-584
 function CrimeSpreeContractMenuComponent:special_btn_pressed(button)
 	local change = 0
 
@@ -600,7 +600,7 @@ function CrimeSpreeContractMenuComponent:special_btn_pressed(button)
 	end
 end
 
--- Lines 590-597
+-- Lines 586-593
 function CrimeSpreeContractMenuComponent:_setup_controller_input()
 	self._gui = {}
 	self._gui._left_axis_vector = Vector3()
@@ -610,7 +610,7 @@ function CrimeSpreeContractMenuComponent:_setup_controller_input()
 	self._panel:axis_move(callback(self, self, "_axis_move"))
 end
 
--- Lines 599-605
+-- Lines 595-601
 function CrimeSpreeContractMenuComponent:_axis_move(o, axis_name, axis_vector, controller)
 	if axis_name == Idstring("left") then
 		mvector3.set(self._gui._left_axis_vector, axis_vector)
@@ -619,7 +619,7 @@ function CrimeSpreeContractMenuComponent:_axis_move(o, axis_name, axis_vector, c
 	end
 end
 
--- Lines 607-618
+-- Lines 603-614
 function CrimeSpreeContractMenuComponent:update(t, dt)
 	if not managers.menu:is_pc_controller() and self._gui and self._gui._right_axis_vector and alive(self._scroll) and not mvector3.is_zero(self._gui._right_axis_vector) then
 		local x = mvector3.x(self._gui._right_axis_vector)
@@ -634,7 +634,7 @@ CrimeSpreeStartingLevelItem.size = {
 	h = 140
 }
 
--- Lines 627-751
+-- Lines 623-745
 function CrimeSpreeStartingLevelItem:init(parent, data)
 	local padding = tweak_data.gui.crime_net.contract_gui.padding
 
@@ -766,7 +766,7 @@ function CrimeSpreeStartingLevelItem:init(parent, data)
 	self:refresh()
 end
 
--- Lines 753-775
+-- Lines 747-767
 function CrimeSpreeStartingLevelItem:refresh()
 	self._bg:set_visible(not self:is_selected())
 	self._highlight:set_visible(not self:is_active() and self:is_selected())
@@ -786,39 +786,39 @@ function CrimeSpreeStartingLevelItem:refresh()
 	end
 end
 
--- Lines 777-783
+-- Lines 769-773
 function CrimeSpreeStartingLevelItem:can_activate()
 	return managers.custom_safehouse:coins() >= self._start_cost
 end
 
--- Lines 785-787
+-- Lines 775-777
 function CrimeSpreeStartingLevelItem:inside(x, y)
 	return self._panel:inside(x, y)
 end
 
--- Lines 789-791
+-- Lines 779-781
 function CrimeSpreeStartingLevelItem:callback()
 	return self._callback
 end
 
--- Lines 793-795
+-- Lines 783-785
 function CrimeSpreeStartingLevelItem:set_callback(clbk)
 	self._callback = clbk
 end
 
--- Lines 797-799
+-- Lines 787-789
 function CrimeSpreeStartingLevelItem:level()
 	return self._level
 end
 
--- Lines 801-803
+-- Lines 791-793
 function CrimeSpreeStartingLevelItem:panel()
 	return self._panel
 end
 
 MenuCrimeNetCrimeSpreeContractInitiator = MenuCrimeNetCrimeSpreeContractInitiator or class()
 
--- Lines 808-866
+-- Lines 798-856
 function MenuCrimeNetCrimeSpreeContractInitiator:modify_node(original_node, data)
 	local node = deep_clone(original_node)
 

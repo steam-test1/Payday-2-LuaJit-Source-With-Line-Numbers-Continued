@@ -5,7 +5,7 @@ function WalletGuiObject:init(panel)
 	WalletGuiObject.set_wallet(panel)
 end
 
--- Lines 7-76
+-- Lines 7-68
 function WalletGuiObject.set_wallet(panel, layer)
 	WalletGuiObject.remove_wallet()
 
@@ -57,12 +57,8 @@ function WalletGuiObject.set_wallet(panel, layer)
 	money_text:set_y(math.round(money_text:y()))
 
 	local max_w = money_text:right()
-	local unlocked = false
-	local coins = 0
-
-	unlocked = managers.custom_safehouse:unlocked()
-	coins = managers.custom_safehouse:coins()
-
+	local unlocked = managers.custom_safehouse:unlocked()
+	local coins = managers.custom_safehouse:coins()
 	local coins_icon = Global.wallet_panel:bitmap({
 		name = "wallet_coins_icon",
 		texture = "guis/dlcs/chill/textures/pd2/safehouse/continental_coins_symbol"
@@ -109,7 +105,7 @@ function WalletGuiObject.set_wallet(panel, layer)
 	WalletGuiObject.refresh()
 end
 
--- Lines 78-152
+-- Lines 70-136
 function WalletGuiObject.refresh()
 	if Global.wallet_panel then
 		local money_icon = Global.wallet_panel:child("wallet_money_icon")
@@ -127,12 +123,8 @@ function WalletGuiObject.refresh()
 		money_text:set_y(math.round(money_text:y()))
 
 		local max_w = money_text:right()
-		local unlocked = false
-		local coins = 0
-
-		unlocked = managers.custom_safehouse:unlocked()
-		coins = managers.custom_safehouse:coins()
-
+		local unlocked = managers.custom_safehouse:unlocked()
+		local coins = managers.custom_safehouse:coins()
 		local coins_icon = Global.wallet_panel:child("wallet_coins_icon")
 		local coins_text = Global.wallet_panel:child("wallet_coins_text")
 
@@ -171,7 +163,7 @@ function WalletGuiObject.refresh()
 	end
 end
 
--- Lines 154-180
+-- Lines 138-164
 function WalletGuiObject.hide_wallet()
 	local money_icon = Global.wallet_panel:child("wallet_money_icon")
 	local level_icon = Global.wallet_panel:child("wallet_level_icon")
@@ -195,7 +187,7 @@ function WalletGuiObject.hide_wallet()
 	WalletGuiObject.refresh_blur()
 end
 
--- Lines 182-188
+-- Lines 166-172
 function WalletGuiObject.make_fine_text(text)
 	local x, y, w, h = text:text_rect()
 
@@ -205,7 +197,7 @@ function WalletGuiObject.make_fine_text(text)
 	return w, h
 end
 
--- Lines 190-196
+-- Lines 174-180
 function WalletGuiObject.set_layer(layer)
 	if not alive(Global.wallet_panel) then
 		return
@@ -214,7 +206,7 @@ function WalletGuiObject.set_layer(layer)
 	Global.wallet_panel:set_layer(layer)
 end
 
--- Lines 198-203
+-- Lines 182-187
 function WalletGuiObject.move_wallet(mx, my)
 	if not alive(Global.wallet_panel) then
 		return
@@ -223,7 +215,7 @@ function WalletGuiObject.move_wallet(mx, my)
 	Global.wallet_panel:move(mx, my)
 end
 
--- Lines 205-215
+-- Lines 189-199
 function WalletGuiObject.set_wallet_pos(mx, my)
 	if not alive(Global.wallet_panel) then
 		return
@@ -238,7 +230,7 @@ function WalletGuiObject.set_wallet_pos(mx, my)
 	end
 end
 
--- Lines 217-225
+-- Lines 201-209
 function WalletGuiObject.set_object_visible(object, visible)
 	if not alive(Global.wallet_panel) then
 		return
@@ -248,7 +240,7 @@ function WalletGuiObject.set_object_visible(object, visible)
 	WalletGuiObject.refresh_blur()
 end
 
--- Lines 227-237
+-- Lines 211-221
 function WalletGuiObject.set_objects_visible(objects, visible)
 	if not alive(Global.wallet_panel) then
 		return
@@ -261,7 +253,7 @@ function WalletGuiObject.set_objects_visible(objects, visible)
 	WalletGuiObject.refresh_blur()
 end
 
--- Lines 239-261
+-- Lines 223-245
 function WalletGuiObject.refresh_blur()
 	if not alive(Global.wallet_panel) then
 		return
@@ -289,7 +281,7 @@ function WalletGuiObject.refresh_blur()
 	end
 end
 
--- Lines 263-271
+-- Lines 247-255
 function WalletGuiObject.remove_wallet()
 	if not alive(Global.wallet_panel) or not alive(Global.wallet_panel:parent()) then
 		Global.wallet_panel = nil
@@ -302,7 +294,7 @@ function WalletGuiObject.remove_wallet()
 	Global.wallet_panel = nil
 end
 
--- Lines 273-285
+-- Lines 257-269
 function WalletGuiObject.close_wallet(panel)
 	if not alive(Global.wallet_panel) or not alive(Global.wallet_panel:parent()) then
 		Global.wallet_panel = nil

@@ -327,7 +327,7 @@ function SideJobGenericDLCManager:claim_reward(challenge_id, reward_id)
 	end
 end
 
--- Lines 347-363
+-- Lines 347-361
 function SideJobGenericDLCManager:_award_reward(reward)
 	if reward.item_entry then
 		local entry = tweak_data:get_raw_value("blackmarket", reward.type_items, reward.item_entry)
@@ -344,7 +344,7 @@ function SideJobGenericDLCManager:_award_reward(reward)
 	end
 end
 
--- Lines 365-386
+-- Lines 363-384
 function SideJobGenericDLCManager:has_completed_and_claimed_rewards(challenge_id)
 	local challenge = self:get_challenge(challenge_id)
 
@@ -367,7 +367,7 @@ function SideJobGenericDLCManager:has_completed_and_claimed_rewards(challenge_id
 	return true
 end
 
--- Lines 389-391
+-- Lines 387-389
 function SideJobGenericDLCManager:any_challenge_completed()
 	return self._has_completed_mission
 end

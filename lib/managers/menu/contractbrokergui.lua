@@ -172,7 +172,7 @@ function ContractBrokerGui:_setup_change_search()
 	self:refresh()
 end
 
--- Lines 165-239
+-- Lines 165-236
 function ContractBrokerGui:_create_job_data()
 	local jobs = {}
 	local contacts = {}
@@ -196,13 +196,13 @@ function ContractBrokerGui:_create_job_data()
 			include_job = self._job_filter(job_id, contact, job_tweak, contact_tweak)
 		else
 			include_job = not tweak_data.narrative:is_wrapped_to_job(job_id) and not job_tweak.variation
-			include_job = include_job and contact_tweak and not contact_tweak.hidden and not job_tweak.variation
+			include_job = include_job and contact_tweak and not contact_tweak.hidden
 		end
 
 		dlc = not job_tweak.dlc or managers.dlc:is_dlc_unlocked(job_tweak.dlc)
 
-		if not dlc then
-			include_job = not managers.dlc:should_hide_unavailable(job_tweak.dlc)
+		if not dlc and managers.dlc:should_hide_unavailable(job_tweak.dlc) then
+			include_job = false
 		end
 
 		if include_job then
@@ -229,7 +229,7 @@ function ContractBrokerGui:_create_job_data()
 	self._contact_data = contacts
 end
 
--- Lines 241-257
+-- Lines 238-254
 function ContractBrokerGui:_create_background()
 	self._fullscreen_panel:rect({
 		alpha = 0.6,
@@ -248,7 +248,7 @@ function ContractBrokerGui:_create_background()
 	})
 end
 
--- Lines 259-274
+-- Lines 256-271
 function ContractBrokerGui:_create_title()
 	local title = self._panel:text({
 		align = "left",
@@ -265,7 +265,7 @@ function ContractBrokerGui:_create_title()
 	title:set_left(padding)
 end
 
--- Lines 276-317
+-- Lines 273-314
 function ContractBrokerGui:_create_panels()
 	local main_panel = self._panel:panel({
 		w = self._panel:w() * 0.55,
@@ -322,7 +322,7 @@ function ContractBrokerGui:_create_panels()
 	}
 end
 
--- Lines 319-344
+-- Lines 316-341
 function ContractBrokerGui:_create_back_button()
 	local back_panel = self._panel:panel({
 		w = self._panels.main:w(),
@@ -348,7 +348,7 @@ function ContractBrokerGui:_create_back_button()
 	end
 end
 
--- Lines 346-408
+-- Lines 343-405
 function ContractBrokerGui:_create_legend()
 	if not managers.menu:is_pc_controller() then
 		local legend_items = {
@@ -425,7 +425,7 @@ function ContractBrokerGui:_create_legend()
 	end
 end
 
--- Lines 411-480
+-- Lines 408-477
 function ContractBrokerGui:_setup_tabs()
 	local last_x = 0
 
@@ -500,7 +500,7 @@ function ContractBrokerGui:_setup_tabs()
 	end
 end
 
--- Lines 482-640
+-- Lines 479-637
 function ContractBrokerGui:_setup_filters()
 	for _, btn in ipairs(self._filter_buttons) do
 		self._panels.filters:remove(btn)
@@ -663,7 +663,7 @@ function ContractBrokerGui:_setup_filters()
 	end
 end
 
--- Lines 642-695
+-- Lines 639-692
 function ContractBrokerGui:_add_filter_button(text_id, y, params)
 	local filter_button_panel = self._panels.filters:panel({
 		h = tweak_data.menu.pd2_small_font_size + (params and params.extra_h or 0)
@@ -725,12 +725,12 @@ function ContractBrokerGui:_add_filter_button(text_id, y, params)
 	return filter_button_panel
 end
 
--- Lines 697-699
+-- Lines 694-696
 function ContractBrokerGui:_setup_filter_none()
 	return
 end
 
--- Lines 701-753
+-- Lines 698-750
 function ContractBrokerGui:_setup_filter_contact()
 	local contacts = {}
 	local filters = {}
@@ -782,7 +782,7 @@ function ContractBrokerGui:_setup_filter_contact()
 	self:set_sorting_function(ContractBrokerGui.perform_standard_sort)
 end
 
--- Lines 755-776
+-- Lines 752-773
 function ContractBrokerGui:_setup_filter_time()
 	local times = {
 		{
@@ -816,7 +816,7 @@ function ContractBrokerGui:_setup_filter_time()
 	self:set_sorting_function(ContractBrokerGui.perform_standard_sort)
 end
 
--- Lines 778-801
+-- Lines 775-798
 function ContractBrokerGui:_setup_filter_tactic()
 	local tactics = {
 		{
@@ -853,7 +853,7 @@ function ContractBrokerGui:_setup_filter_tactic()
 	self:set_sorting_function(ContractBrokerGui.perform_standard_sort)
 end
 
--- Lines 803-818
+-- Lines 800-815
 function ContractBrokerGui:_setup_filter_most_played()
 	local played = {
 		{
@@ -874,7 +874,7 @@ function ContractBrokerGui:_setup_filter_most_played()
 	self:set_sorting_function(ContractBrokerGui.perform_most_played_sort)
 end
 
--- Lines 820-829
+-- Lines 817-826
 function ContractBrokerGui:_setup_filter_favourite()
 	self._favourite_jobs = managers.crimenet:get_favourite_jobs()
 
@@ -882,31 +882,31 @@ function ContractBrokerGui:_setup_filter_favourite()
 	self:set_sorting_function(ContractBrokerGui.perform_standard_sort)
 end
 
--- Lines 831-835
+-- Lines 828-832
 function ContractBrokerGui:_setup_filter_skirmish()
 	self:_add_filter_button("menu_skirmish_selected", 0)
 	self:add_filter("contact", ContractBrokerGui.perform_filter_skirmish)
 	self:set_sorting_function(ContractBrokerGui.perform_standard_sort)
 end
 
--- Lines 837-839
+-- Lines 834-836
 function ContractBrokerGui:perform_filter_skirmish(value)
 	return value == "skirmish"
 end
 
--- Lines 841-843
+-- Lines 838-840
 function ContractBrokerGui:perform_job_filter_skirmish(job_id, contact, job_tweak, contact_tweak)
 	return self:perform_filter_skirmish(contact)
 end
 
--- Lines 912-915
+-- Lines 909-912
 function ContractBrokerGui:perform_filter_contact(value, optional_contact_filter)
 	local contact_filter = optional_contact_filter or self._contact_filter_list[self._current_filter] or self._contact_filter_list[1] or {}
 
 	return value == contact_filter.id
 end
 
--- Lines 917-926
+-- Lines 914-923
 function ContractBrokerGui:perform_filter_time(value, optional_current_filter)
 	local current_filter = optional_current_filter or self._current_filter or 1
 	local job_tweak = tweak_data.narrative:job_data(value)
@@ -920,7 +920,7 @@ function ContractBrokerGui:perform_filter_time(value, optional_current_filter)
 	end
 end
 
--- Lines 928-951
+-- Lines 925-948
 function ContractBrokerGui:perform_filter_tactic(job_tweak, wrapped_tweak, optional_current_filter)
 	local current_filter = optional_current_filter or self._current_filter or 1
 	local allow = false
@@ -945,14 +945,14 @@ function ContractBrokerGui:perform_filter_tactic(job_tweak, wrapped_tweak, optio
 	return allow
 end
 
--- Lines 953-956
+-- Lines 950-953
 function ContractBrokerGui:perform_filter_favourites(value, optional_favorite_jobs)
 	local favourite_jobs = optional_favorite_jobs or self._favourite_jobs
 
 	return favourite_jobs[value] == true
 end
 
--- Lines 958-983
+-- Lines 955-980
 function ContractBrokerGui:perform_filter_search(job_tweak, optional_search_text)
 	local search_text = optional_search_text or self._search and alive(self._search.text) and string.lower(self._search.text:text())
 
@@ -979,7 +979,7 @@ function ContractBrokerGui:perform_filter_search(job_tweak, optional_search_text
 	return true
 end
 
--- Lines 985-1018
+-- Lines 982-1015
 function ContractBrokerGui.perform_standard_sort(x, y)
 	if x.enabled ~= y.enabled then
 		return x.enabled
@@ -1013,7 +1013,7 @@ function ContractBrokerGui.perform_standard_sort(x, y)
 	return false
 end
 
--- Lines 1020-1035
+-- Lines 1017-1032
 function ContractBrokerGui.perform_most_played_sort(x, y)
 	local x_played = managers.crimenet:get_job_times_played(x.job_id)
 	local y_played = managers.crimenet:get_job_times_played(y.job_id)
@@ -1029,7 +1029,7 @@ function ContractBrokerGui.perform_most_played_sort(x, y)
 	end
 end
 
--- Lines 1039-1081
+-- Lines 1036-1078
 function ContractBrokerGui:filter_job_data(key, filter, optional_filter_param)
 	local jobs = {}
 
@@ -1073,28 +1073,28 @@ function ContractBrokerGui:filter_job_data(key, filter, optional_filter_param)
 	return jobs
 end
 
--- Lines 1085-1088
+-- Lines 1082-1085
 function ContractBrokerGui:clear_filters()
 	self._active_filters = {}
 	self._current_filter = 1
 end
 
--- Lines 1090-1092
+-- Lines 1087-1089
 function ContractBrokerGui:add_filter(key, pass_func)
 	self._active_filters[key] = pass_func
 end
 
--- Lines 1094-1096
+-- Lines 1091-1093
 function ContractBrokerGui:remove_filter(key)
 	self._active_filters[key] = nil
 end
 
--- Lines 1098-1100
+-- Lines 1095-1097
 function ContractBrokerGui:set_sorting_function(sort_func)
 	self._sorting_func = sort_func
 end
 
--- Lines 1102-1192
+-- Lines 1099-1189
 function ContractBrokerGui:_setup_jobs()
 	if alive(self._jobs_spacer) then
 		self._panels.canvas:remove(self._jobs_spacer)
@@ -1178,7 +1178,7 @@ function ContractBrokerGui:_setup_jobs()
 	self._panels.scroll:update_canvas_size()
 end
 
--- Lines 1196-1203
+-- Lines 1193-1200
 function ContractBrokerGui:update(t, dt)
 	local cx, cy = managers.menu_component:get_right_controller_axis()
 
@@ -1187,7 +1187,7 @@ function ContractBrokerGui:update(t, dt)
 	end
 end
 
--- Lines 1205-1234
+-- Lines 1202-1231
 function ContractBrokerGui:refresh()
 	self._panels.filters:set_visible(not self._hide_filters)
 
@@ -1221,13 +1221,13 @@ function ContractBrokerGui:refresh()
 	end
 end
 
--- Lines 1236-1239
+-- Lines 1233-1236
 function ContractBrokerGui:_move_selection(dir)
 	self:_set_selection((self._current_selection or 0) + dir)
 	self:disconnect_search_input()
 end
 
--- Lines 1241-1273
+-- Lines 1238-1270
 function ContractBrokerGui:_set_selection(idx)
 	local last_selection = self._current_selection
 
@@ -1259,7 +1259,7 @@ function ContractBrokerGui:_set_selection(idx)
 	end
 end
 
--- Lines 1275-1375
+-- Lines 1272-1372
 function ContractBrokerGui:mouse_moved(button, x, y)
 	local used, pointer
 
@@ -1363,7 +1363,7 @@ function ContractBrokerGui:mouse_moved(button, x, y)
 	return used, pointer
 end
 
--- Lines 1377-1439
+-- Lines 1374-1436
 function ContractBrokerGui:mouse_clicked(o, button, x, y)
 	self:disconnect_search_input()
 
@@ -1424,7 +1424,7 @@ function ContractBrokerGui:mouse_clicked(o, button, x, y)
 	end
 end
 
--- Lines 1441-1446
+-- Lines 1438-1443
 function ContractBrokerGui:mouse_pressed(button, x, y)
 	if self._panels.scroll:mouse_pressed(button, x, y) then
 		self._scroll_event = true
@@ -1433,7 +1433,7 @@ function ContractBrokerGui:mouse_pressed(button, x, y)
 	end
 end
 
--- Lines 1448-1453
+-- Lines 1445-1450
 function ContractBrokerGui:mouse_released(button, x, y)
 	if self._panels.scroll:mouse_released(button, x, y) then
 		self._scroll_event = true
@@ -1442,7 +1442,7 @@ function ContractBrokerGui:mouse_released(button, x, y)
 	end
 end
 
--- Lines 1455-1463
+-- Lines 1452-1460
 function ContractBrokerGui:confirm_pressed()
 	if self._search_focus then
 		return
@@ -1455,7 +1455,7 @@ function ContractBrokerGui:confirm_pressed()
 	end
 end
 
--- Lines 1465-1470
+-- Lines 1462-1467
 function ContractBrokerGui:back_pressed()
 	if self._search_focus then
 		return
@@ -1469,7 +1469,7 @@ local ids_favourite = Idstring("menu_toggle_legends")
 local ids_trigger_left = Idstring("trigger_left")
 local ids_trigger_right = Idstring("trigger_right")
 
--- Lines 1477-1516
+-- Lines 1474-1513
 function ContractBrokerGui:special_btn_pressed(button)
 	if self._search_focus then
 		return
@@ -1512,17 +1512,17 @@ function ContractBrokerGui:special_btn_pressed(button)
 	end
 end
 
--- Lines 1518-1520
+-- Lines 1515-1517
 function ContractBrokerGui:move_up()
 	self:_move_selection(-1)
 end
 
--- Lines 1522-1524
+-- Lines 1519-1521
 function ContractBrokerGui:move_down()
 	self:_move_selection(1)
 end
 
--- Lines 1526-1536
+-- Lines 1523-1533
 function ContractBrokerGui:next_page()
 	if #self._tab_buttons == 1 then
 		return
@@ -1538,7 +1538,7 @@ function ContractBrokerGui:next_page()
 	managers.menu:post_event("menu_enter")
 end
 
--- Lines 1538-1548
+-- Lines 1535-1545
 function ContractBrokerGui:previous_page()
 	if #self._tab_buttons == 1 then
 		return
@@ -1554,22 +1554,22 @@ function ContractBrokerGui:previous_page()
 	managers.menu:post_event("menu_enter")
 end
 
--- Lines 1550-1552
+-- Lines 1547-1549
 function ContractBrokerGui:mouse_wheel_up(x, y)
 	self._panels.scroll:scroll(x, y, 1)
 end
 
--- Lines 1554-1556
+-- Lines 1551-1553
 function ContractBrokerGui:mouse_wheel_down(x, y)
 	self._panels.scroll:scroll(x, y, -1)
 end
 
--- Lines 1558-1560
+-- Lines 1555-1557
 function ContractBrokerGui:input_focus()
 	return 1
 end
 
--- Lines 1562-1567
+-- Lines 1559-1564
 function ContractBrokerGui:save_temporary_data(job_id)
 	Global.contract_broker = {}
 	Global.contract_broker.filter = self._current_filter
@@ -1577,7 +1577,7 @@ function ContractBrokerGui:save_temporary_data(job_id)
 	Global.contract_broker.job_id = job_id
 end
 
--- Lines 1571-1594
+-- Lines 1568-1591
 function ContractBrokerGui:connect_search_input()
 	if not self._search_focus then
 		self._ws:connect_keyboard(Input:keyboard())
@@ -1598,7 +1598,7 @@ function ContractBrokerGui:connect_search_input()
 	end
 end
 
--- Lines 1596-1611
+-- Lines 1593-1608
 function ContractBrokerGui:disconnect_search_input()
 	if self._search_focus then
 		self._ws:disconnect_keyboard()
@@ -1612,7 +1612,7 @@ function ContractBrokerGui:disconnect_search_input()
 	end
 end
 
--- Lines 1613-1643
+-- Lines 1610-1640
 function ContractBrokerGui:search_key_press(o, k)
 	if self._skip_first then
 		self._skip_first = false
@@ -1643,7 +1643,7 @@ function ContractBrokerGui:search_key_press(o, k)
 	self:update_caret()
 end
 
--- Lines 1645-1651
+-- Lines 1642-1648
 function ContractBrokerGui:search_key_release(o, k)
 	if self._key_pressed == k then
 		self._key_pressed = false
@@ -1654,7 +1654,7 @@ function ContractBrokerGui:search_key_release(o, k)
 	self:update_caret()
 end
 
--- Lines 1653-1665
+-- Lines 1650-1662
 function ContractBrokerGui:update_key_down(o, k)
 	wait(0.6)
 
@@ -1667,7 +1667,7 @@ function ContractBrokerGui:update_key_down(o, k)
 	end
 end
 
--- Lines 1667-1700
+-- Lines 1664-1697
 function ContractBrokerGui:enter_text(o, s)
 	if self._skip_first then
 		self._skip_first = false
@@ -1699,17 +1699,17 @@ function ContractBrokerGui:enter_text(o, s)
 	self:_setup_change_search()
 end
 
--- Lines 1702-1704
+-- Lines 1699-1701
 function ContractBrokerGui:enter_key_callback()
 	self:_setup_change_search()
 end
 
--- Lines 1706-1708
+-- Lines 1703-1705
 function ContractBrokerGui:esc_key_callback()
 	self:disconnect_search_input()
 end
 
--- Lines 1710-1717
+-- Lines 1707-1714
 function ContractBrokerGui.blink(o)
 	while true do
 		o:set_color(Color(0, 1, 1, 1))
@@ -1719,7 +1719,7 @@ function ContractBrokerGui.blink(o)
 	end
 end
 
--- Lines 1719-1733
+-- Lines 1716-1730
 function ContractBrokerGui:set_blinking(b)
 	local caret = self._search.caret
 
@@ -1740,7 +1740,7 @@ function ContractBrokerGui:set_blinking(b)
 	end
 end
 
--- Lines 1735-1738
+-- Lines 1732-1735
 function ContractBrokerGui:update_caret()
 	local blink = InputUtils.common_text_input_update_caret(self._search.text, self._search.caret, self._focus, self._search.placeholder)
 

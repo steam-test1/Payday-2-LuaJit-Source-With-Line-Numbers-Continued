@@ -437,7 +437,7 @@ function AchievmentManager:get_recent_milestones(dont_update_shown)
 	return rtn
 end
 
--- Lines 421-455
+-- Lines 421-453
 function AchievmentManager:_update_current_milestone()
 	local current_count = self:total_unlocked()
 	local check_drops = false
@@ -473,12 +473,12 @@ function AchievmentManager:_update_current_milestone()
 	end
 end
 
--- Lines 485-487
+-- Lines 483-485
 function AchievmentManager:award_data(t, name)
 	return self:_award_achievement(t, name)
 end
 
--- Lines 491-551
+-- Lines 489-549
 function AchievmentManager:award(id)
 	if not self:exists(id) then
 		Application:error("[AchievmentManager:award] Awarding non-existing achievement", "id", id)
@@ -517,7 +517,7 @@ function AchievmentManager:award(id)
 	managers.mission:call_global_event(Message.OnAchievement, id)
 end
 
--- Lines 554-561
+-- Lines 552-559
 function AchievmentManager:award_enemy_kill_achievement(id)
 	for achievement_id, achievement_data in pairs(tweak_data.achievement.enemy_kill_achievements) do
 		if achievement_id == id then
@@ -528,7 +528,7 @@ function AchievmentManager:award_enemy_kill_achievement(id)
 	end
 end
 
--- Lines 565-599
+-- Lines 563-597
 function AchievmentManager:update()
 	local cur
 
@@ -574,7 +574,7 @@ function AchievmentManager:update()
 	end
 end
 
--- Lines 601-622
+-- Lines 599-620
 function AchievmentManager:force_track(id, state)
 	local data = self:get_info(id)
 
@@ -604,12 +604,12 @@ function AchievmentManager:force_track(id, state)
 	return data.forced
 end
 
--- Lines 624-626
+-- Lines 622-624
 function AchievmentManager:get_force_tracked()
 	return self._forced
 end
 
--- Lines 628-658
+-- Lines 626-656
 function AchievmentManager:get_tracked_fill(max)
 	max = max or self.MAX_TRACKED
 
@@ -643,7 +643,7 @@ function AchievmentManager:get_tracked_fill(max)
 	return list
 end
 
--- Lines 660-676
+-- Lines 658-674
 function AchievmentManager:track(id, state)
 	local data = self:get_info(id)
 
@@ -664,24 +664,24 @@ function AchievmentManager:track(id, state)
 	return data.tracked
 end
 
--- Lines 678-680
+-- Lines 676-678
 function AchievmentManager:get_friends_with_achievement(id, callback)
 	return self.handler:friends_with_achievement(id, callback)
 end
 
--- Lines 682-684
+-- Lines 680-682
 function AchievmentManager:get_global_achieved_percent(id)
 	return self.handler:achievement_achieved_percent(id)
 end
 
--- Lines 687-691
+-- Lines 685-689
 function AchievmentManager:set_recent_time(time)
 	time = time or os.time()
 	self._recent_data = self._recent_data or {}
 	self._recent_data.time = time >= 0 and time or os.time() + time
 end
 
--- Lines 693-711
+-- Lines 691-709
 function AchievmentManager:get_recent_achievements(params)
 	params = params or {}
 
@@ -703,7 +703,7 @@ function AchievmentManager:get_recent_achievements(params)
 	return rtn
 end
 
--- Lines 714-736
+-- Lines 712-734
 function AchievmentManager:_give_reward(id, skip_exp)
 	print("[AchievmentManager] give_reward", id)
 
@@ -723,7 +723,7 @@ function AchievmentManager:_give_reward(id, skip_exp)
 	self:_update_current_milestone()
 end
 
--- Lines 738-809
+-- Lines 736-807
 function AchievmentManager:award_progress(stat, value)
 	if Application:editor() then
 		return
@@ -783,7 +783,7 @@ function AchievmentManager:award_progress(stat, value)
 	end
 end
 
--- Lines 813-818
+-- Lines 811-816
 function AchievmentManager:get_stat(stat)
 	if IS_WIN32 then
 		return managers.network.account:get_stat(stat)
@@ -792,12 +792,12 @@ function AchievmentManager:get_stat(stat)
 	return false
 end
 
--- Lines 822-824
+-- Lines 820-822
 function AchievmentManager:award_none(id)
 	print("[AchievmentManager] award_none Awarded achievment", id)
 end
 
--- Lines 828-842
+-- Lines 826-840
 function AchievmentManager:award_steam(id)
 	print("[AchievmentManager] award_steam Awarded Steam achievment", id)
 	self.handler:achievement_store_callback(AchievmentManager.steam_unlock_result)
@@ -813,7 +813,7 @@ function AchievmentManager:award_steam(id)
 	end
 end
 
--- Lines 844-850
+-- Lines 842-848
 function AchievmentManager:award_epic(id)
 	print("[AchievmentManager] award_epic Awarded Epic achievment", id)
 	self.handler:achievement_store_callback(AchievmentManager.epic_unlock_result)
@@ -821,7 +821,7 @@ function AchievmentManager:award_epic(id)
 	self.handler:store_data()
 end
 
--- Lines 854-864
+-- Lines 852-862
 function AchievmentManager:clear_steam(id)
 	print("[AchievmentManager:clear_steam]", id)
 
@@ -835,7 +835,7 @@ function AchievmentManager:clear_steam(id)
 	self.handler:store_data()
 end
 
--- Lines 868-884
+-- Lines 866-882
 function AchievmentManager:clear_all_steam()
 	print("[AchievmentManager:clear_all_steam]")
 
@@ -849,7 +849,7 @@ function AchievmentManager:clear_all_steam()
 	self.handler:store_data()
 end
 
--- Lines 888-897
+-- Lines 886-895
 function AchievmentManager.steam_unlock_result(achievment)
 	print("[AchievmentManager:steam_unlock_result] Awarded Steam achievment", achievment)
 
@@ -862,7 +862,7 @@ function AchievmentManager.steam_unlock_result(achievment)
 	end
 end
 
--- Lines 901-910
+-- Lines 899-908
 function AchievmentManager.epic_unlock_result(achievment)
 	print("[AchievmentManager:epic_unlock_result] Awarded Epic achievment", achievment)
 
@@ -875,11 +875,11 @@ function AchievmentManager.epic_unlock_result(achievment)
 	end
 end
 
--- Lines 913-929
+-- Lines 911-927
 function AchievmentManager:award_x360(id)
 	print("[AchievmentManager:award_x360] Awarded X360 achievment", id)
 
-	-- Lines 921-926
+	-- Lines 919-924
 	local function x360_unlock_result(result)
 		print("result", result)
 	end
@@ -887,7 +887,7 @@ function AchievmentManager:award_x360(id)
 	XboxLive:award_achievement(managers.user:get_platform_id(), self:get_info(id).id, x360_unlock_result)
 end
 
--- Lines 933-944
+-- Lines 931-942
 function AchievmentManager:award_psn(id)
 	print("[AchievmentManager:award] Awarded PSN achievment", id, self:get_info(id).id)
 
@@ -902,7 +902,7 @@ function AchievmentManager:award_psn(id)
 	Global.achievment_manager.trophy_requests[request] = id
 end
 
--- Lines 946-954
+-- Lines 944-952
 function AchievmentManager.psn_unlock_result(request, error_str)
 	print("[AchievmentManager:psn_unlock_result] Awarded PSN achievment", request, error_str)
 
@@ -915,7 +915,7 @@ function AchievmentManager.psn_unlock_result(request, error_str)
 	end
 end
 
--- Lines 958-968
+-- Lines 956-966
 function AchievmentManager:chk_install_trophies()
 	if Trophies:is_installed() then
 		print("[AchievmentManager:chk_install_trophies] Already installed")
@@ -930,7 +930,7 @@ function AchievmentManager:chk_install_trophies()
 	end
 end
 
--- Lines 972-978
+-- Lines 970-976
 function AchievmentManager:clbk_install_trophies(result)
 	print("[AchievmentManager:clbk_install_trophies]", result)
 
@@ -941,7 +941,7 @@ function AchievmentManager:clbk_install_trophies(result)
 	end
 end
 
--- Lines 982-1032
+-- Lines 980-1030
 function AchievmentManager:check_complete_heist_stats_achivements()
 	local job
 
@@ -1000,7 +1000,7 @@ function AchievmentManager:check_complete_heist_stats_achivements()
 	end
 end
 
--- Lines 1036-1044
+-- Lines 1034-1042
 function AchievmentManager:check_autounlock_achievements()
 	if IS_WIN32 then
 		self:_check_autounlock_complete_heist()
@@ -1010,7 +1010,7 @@ function AchievmentManager:check_autounlock_achievements()
 	self:_check_autounlock_infamy()
 end
 
--- Lines 1047-1089
+-- Lines 1045-1087
 function AchievmentManager:_check_autounlock_complete_heist()
 	local condition_whitelist = {
 		"award",
@@ -1020,7 +1020,7 @@ function AchievmentManager:_check_autounlock_complete_heist()
 		"jobs"
 	}
 
-	-- Lines 1057-1072
+	-- Lines 1055-1070
 	local function eligible_for_autounlock(achievement_data)
 		local has_award = achievement_data.award
 		local has_difficulty = achievement_data.difficulty
@@ -1060,17 +1060,17 @@ function AchievmentManager:_check_autounlock_complete_heist()
 	end
 end
 
--- Lines 1092-1094
+-- Lines 1090-1092
 function AchievmentManager:_check_autounlock_difficulties()
 	self:check_complete_heist_stats_achivements()
 end
 
--- Lines 1097-1099
+-- Lines 1095-1097
 function AchievmentManager:_check_autounlock_infamy()
 	managers.experience:_check_achievements()
 end
 
--- Lines 1101-1132
+-- Lines 1099-1130
 function AchievmentManager:_award_achievement(t, name)
 	if name then
 		print("[AchievmentManager] awarding: ", name)

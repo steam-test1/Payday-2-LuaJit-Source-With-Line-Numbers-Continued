@@ -10,7 +10,7 @@ end
 
 ContractBrokerHeistItem = ContractBrokerHeistItem or class()
 
--- Lines 11-318
+-- Lines 11-316
 function ContractBrokerHeistItem:init(parent_panel, job_data, idx)
 	self._parent = parent_panel
 	self._job_data = job_data
@@ -309,22 +309,22 @@ function ContractBrokerHeistItem:init(parent_panel, job_data, idx)
 	self:refresh()
 end
 
--- Lines 320-322
+-- Lines 318-320
 function ContractBrokerHeistItem:destroy()
 	self._parent:remove(self._panel)
 end
 
--- Lines 324-326
+-- Lines 322-324
 function ContractBrokerHeistItem:top()
 	return self._panel:top()
 end
 
--- Lines 328-330
+-- Lines 326-328
 function ContractBrokerHeistItem:bottom()
 	return self._panel:bottom()
 end
 
--- Lines 332-362
+-- Lines 330-360
 function ContractBrokerHeistItem:get_last_played_text()
 	local current_date = DateTime:new("now")
 	local last_played_date = managers.crimenet:get_last_played_job(self._job_data.job_id)
@@ -369,7 +369,7 @@ function ContractBrokerHeistItem:get_last_played_text()
 	})
 end
 
--- Lines 364-396
+-- Lines 362-394
 function ContractBrokerHeistItem:get_dlc_name_and_color(job_tweak)
 	local dlc_name = ""
 	local dlc_color = Color(1, 0, 1)
@@ -400,7 +400,7 @@ function ContractBrokerHeistItem:get_dlc_name_and_color(job_tweak)
 	return dlc_name, dlc_color
 end
 
--- Lines 398-415
+-- Lines 396-413
 function ContractBrokerHeistItem:is_stealthable()
 	local job_tweak = tweak_data.narrative:job_data(self._job_data.job_id)
 
@@ -421,14 +421,14 @@ function ContractBrokerHeistItem:is_stealthable()
 	return false
 end
 
--- Lines 417-421
+-- Lines 415-419
 function ContractBrokerHeistItem:is_holiday_event()
 	local is_xmas = managers.perpetual_event:get_holiday_tactics() == "BTN_XMAS"
 
 	return is_xmas and managers.job:is_christmas_job(self._job_data.job_id)
 end
 
--- Lines 423-431
+-- Lines 421-429
 function ContractBrokerHeistItem:_job_num_days()
 	local job_tweak = tweak_data.narrative:job_data(self._job_data.job_id)
 
@@ -441,7 +441,7 @@ function ContractBrokerHeistItem:_job_num_days()
 	end
 end
 
--- Lines 433-440
+-- Lines 431-438
 function ContractBrokerHeistItem:get_heist_day_text()
 	local days = self:_job_num_days()
 
@@ -456,7 +456,7 @@ function ContractBrokerHeistItem:get_heist_day_text()
 	end
 end
 
--- Lines 442-451
+-- Lines 440-449
 function ContractBrokerHeistItem:get_heist_day_icon()
 	local days = self:_job_num_days()
 
@@ -469,12 +469,12 @@ function ContractBrokerHeistItem:get_heist_day_icon()
 	end
 end
 
--- Lines 455-457
+-- Lines 453-455
 function ContractBrokerHeistItem:refresh()
 	self._favourite:set_color(managers.crimenet:is_job_favourite(self._job_data.job_id) and Color.yellow or Color.white)
 end
 
--- Lines 459-468
+-- Lines 457-466
 function ContractBrokerHeistItem:select()
 	if not self._selected then
 		self._selected = true
@@ -489,7 +489,7 @@ function ContractBrokerHeistItem:select()
 	end
 end
 
--- Lines 470-478
+-- Lines 468-476
 function ContractBrokerHeistItem:deselect()
 	if self._selected then
 		self._selected = false
@@ -502,7 +502,7 @@ function ContractBrokerHeistItem:deselect()
 	end
 end
 
--- Lines 480-507
+-- Lines 478-505
 function ContractBrokerHeistItem:mouse_moved(button, x, y, used)
 	local used, pointer = used
 
@@ -533,7 +533,7 @@ function ContractBrokerHeistItem:mouse_moved(button, x, y, used)
 	return used, pointer
 end
 
--- Lines 509-519
+-- Lines 507-517
 function ContractBrokerHeistItem:mouse_clicked(o, button, x, y)
 	if self._favourite:inside(x, y) then
 		self:toggle_favourite()
@@ -548,7 +548,7 @@ function ContractBrokerHeistItem:mouse_clicked(o, button, x, y)
 	end
 end
 
--- Lines 521-583
+-- Lines 519-581
 function ContractBrokerHeistItem:trigger()
 	if self._job_data and not self._job_data.enabled then
 		local store_page_opened = self:trigger_open_store_page()
@@ -599,7 +599,7 @@ function ContractBrokerHeistItem:trigger()
 	})
 end
 
--- Lines 585-594
+-- Lines 583-592
 function ContractBrokerHeistItem:trigger_open_store_page()
 	local job_tweak = self._job_data and tweak_data.narrative.jobs[self._job_data.job_id]
 	local dlc = job_tweak and job_tweak.dlc
@@ -611,7 +611,7 @@ function ContractBrokerHeistItem:trigger_open_store_page()
 	return false
 end
 
--- Lines 596-601
+-- Lines 594-599
 function ContractBrokerHeistItem:toggle_favourite()
 	local is_fav = managers.crimenet:is_job_favourite(self._job_data.job_id)
 

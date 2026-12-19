@@ -895,7 +895,7 @@ function MissionEndState:set_completion_bonus_done(done)
 	self:_set_continue_button_text()
 end
 
--- Lines 903-967
+-- Lines 903-965
 function MissionEndState:update(t, dt)
 	managers.hud:update_endscreen_hud(t, dt)
 
@@ -960,27 +960,27 @@ function MissionEndState:update(t, dt)
 	self._in_focus = in_focus
 end
 
--- Lines 969-971
+-- Lines 967-969
 function MissionEndState:game_ended()
 	return true
 end
 
--- Lines 973-975
+-- Lines 971-973
 function MissionEndState:on_server_left()
 	IngameCleanState.on_server_left(self)
 end
 
--- Lines 977-979
+-- Lines 975-977
 function MissionEndState:on_kicked()
 	IngameCleanState.on_kicked(self)
 end
 
--- Lines 981-983
+-- Lines 979-981
 function MissionEndState:on_disconnected()
 	IngameCleanState.on_disconnected(self)
 end
 
--- Lines 986-1762
+-- Lines 984-1760
 function MissionEndState:chk_complete_heist_achievements()
 	local player = managers.player:player_unit()
 	local total_killed = managers.statistics:session_total_killed()

@@ -144,7 +144,7 @@ _next_update_funcs = _next_update_funcs or {}
 
 local next_update_funcs_busy = false
 
--- Lines 249-256
+-- Lines 247-254
 function call_on_next_update(func, optional_key)
 	if not optional_key then
 		table.insert(_next_update_funcs, func)
@@ -155,7 +155,7 @@ function call_on_next_update(func, optional_key)
 	end
 end
 
--- Lines 258-267
+-- Lines 256-265
 function call_next_update_functions()
 	local current = _next_update_funcs
 
@@ -169,12 +169,12 @@ function call_next_update_functions()
 	next_update_funcs_busy = false
 end
 
--- Lines 269-271
+-- Lines 267-269
 function is_next_update_funcs_busy()
 	return next_update_funcs_busy
 end
 
--- Lines 276-326
+-- Lines 274-324
 function Setup:init_category_print()
 	CoreSetup.CoreSetup.init_category_print(self)
 
@@ -216,7 +216,7 @@ function Setup:init_category_print()
 	catprint_load()
 end
 
--- Lines 328-349
+-- Lines 326-347
 function Setup:load_packages()
 	PackageManager:set_resource_loaded_clbk(IDS_UNIT, nil)
 	TextureCache:set_streaming_enabled(true)
@@ -239,7 +239,7 @@ function Setup:load_packages()
 	end
 end
 
--- Lines 351-508
+-- Lines 349-504
 function Setup:init_managers(managers)
 	Global.game_settings = Global.game_settings or {
 		allow_modded_players = true,
@@ -333,7 +333,7 @@ function Setup:init_managers(managers)
 	game_state_machine = GameStateMachine:new()
 end
 
--- Lines 510-522
+-- Lines 506-518
 function Setup:start_boot_loading_screen()
 	if _G.IS_VR then
 		VRManager:fade_to_color(0, Color(1, 0, 0, 0), false)
@@ -348,12 +348,12 @@ function Setup:start_boot_loading_screen()
 	self:_start_loading_screen()
 end
 
--- Lines 524-526
+-- Lines 520-522
 function Setup:start_loading_screen()
 	self:_start_loading_screen()
 end
 
--- Lines 528-543
+-- Lines 524-539
 function Setup:stop_loading_screen()
 	if Global.is_loading then
 		cat_print("loading_environment", "[LoadingEnvironment] Stop.")
@@ -372,7 +372,7 @@ function Setup:stop_loading_screen()
 	end
 end
 
--- Lines 545-735
+-- Lines 541-731
 function Setup:_start_loading_screen()
 	if Global.is_loading then
 		Application:stack_dump_error("[LoadingEnvironment] Tried to start loading screen when it was already started.")
@@ -500,7 +500,7 @@ function Setup:_start_loading_screen()
 	Global.is_loading = true
 end
 
--- Lines 737-822
+-- Lines 733-818
 function Setup:_setup_loading_environment()
 	local env_map = {
 		deferred = {
@@ -540,7 +540,7 @@ function Setup:_setup_loading_environment()
 	Application:destroy_viewport(dummy_vp)
 end
 
--- Lines 824-837
+-- Lines 820-833
 function Setup:init_game()
 	if not Global.initialized then
 		Global.level_data = {}
@@ -557,7 +557,7 @@ function Setup:init_game()
 	return game_state_machine
 end
 
--- Lines 839-871
+-- Lines 835-867
 function Setup:init_finalize()
 	print("[Setup:init_finalize]")
 	Setup.super.init_finalize(self)
@@ -590,7 +590,7 @@ function Setup:init_finalize()
 	managers.perpetual_event:init_finalize()
 end
 
--- Lines 873-930
+-- Lines 869-926
 function Setup:update(t, dt)
 	local main_t, main_dt = TimerManager:main():time(), TimerManager:main():delta_time()
 
@@ -634,7 +634,7 @@ function Setup:update(t, dt)
 	HttpRequest:update(t, dt)
 end
 
--- Lines 932-954
+-- Lines 928-950
 function Setup:paused_update(t, dt)
 	self:_upd_unload_packages()
 
@@ -659,7 +659,7 @@ function Setup:paused_update(t, dt)
 	TestAPIHelper.update(t, dt)
 end
 
--- Lines 956-966
+-- Lines 952-962
 function Setup:end_update(t, dt)
 	if _G.IS_VR then
 		managers.vr:end_update(t, dt)
@@ -672,7 +672,7 @@ function Setup:end_update(t, dt)
 	end
 end
 
--- Lines 968-978
+-- Lines 964-974
 function Setup:paused_end_update(t, dt)
 	if _G.IS_VR then
 		managers.vr:end_update(t, dt)
@@ -685,46 +685,46 @@ function Setup:paused_end_update(t, dt)
 	end
 end
 
--- Lines 980-984
+-- Lines 976-980
 function Setup:pre_render()
 	if _G.IS_VR then
 		managers.vr:pre_render()
 	end
 end
 
--- Lines 986-990
+-- Lines 982-986
 function Setup:render()
 	if _G.IS_VR then
 		managers.vr:render()
 	end
 end
 
--- Lines 993-997
+-- Lines 989-993
 function Setup:end_frame(t, dt)
 	while self._end_frame_callbacks and #self._end_frame_callbacks > 0 do
 		table.remove(self._end_frame_callbacks)()
 	end
 end
 
--- Lines 1000-1003
+-- Lines 996-999
 function Setup:add_end_frame_callback(callback)
 	self._end_frame_callbacks = self._end_frame_callbacks or {}
 
 	table.insert(self._end_frame_callbacks, callback)
 end
 
--- Lines 1005-1007
+-- Lines 1001-1003
 function Setup:add_end_frame_clbk(func)
 	table.insert(self._end_frame_clbks, func)
 end
 
--- Lines 1009-1012
+-- Lines 1005-1008
 function Setup:on_tweak_data_reloaded()
 	managers.dlc:on_tweak_data_reloaded()
 	managers.weapon_factory:on_tweak_data_reloaded()
 end
 
--- Lines 1014-1027
+-- Lines 1010-1023
 function Setup:destroy()
 	if _G.IS_VR then
 		managers.vr:destroy()
@@ -740,7 +740,7 @@ function Setup:destroy()
 	end
 end
 
--- Lines 1029-1052
+-- Lines 1025-1048
 function Setup:load_level(level, mission, world_setting, level_class_name, level_id)
 	if _G.IS_VR then
 		managers.vr:start_loading()
@@ -763,14 +763,14 @@ function Setup:load_level(level, mission, world_setting, level_class_name, level
 	self:exec(level)
 end
 
--- Lines 1054-1057
+-- Lines 1050-1053
 function Setup:load_start_menu_lobby()
 	self:load_start_menu()
 
 	Global.load_start_menu_lobby = true
 end
 
--- Lines 1059-1093
+-- Lines 1055-1089
 function Setup:load_start_menu()
 	if _G.IS_VR then
 		self:set_main_thread_loading_screen_visible(true)
@@ -803,7 +803,7 @@ function Setup:load_start_menu()
 	managers.butler_mirroring = ButlerMirroringManager:new()
 end
 
--- Lines 1095-1115
+-- Lines 1091-1111
 function Setup:exec(context)
 	if managers.network then
 		print("SETTING BLACK LOADING SCREEN")
@@ -830,7 +830,7 @@ function Setup:exec(context)
 	CoreSetup.CoreSetup.exec(self, context)
 end
 
--- Lines 1117-1124
+-- Lines 1113-1120
 function Setup:quit()
 	CoreSetup.CoreSetup.quit(self)
 
@@ -840,7 +840,7 @@ function Setup:quit()
 	end
 end
 
--- Lines 1126-1133
+-- Lines 1122-1129
 function Setup:restart()
 	local data = Global.level_data
 
@@ -851,7 +851,7 @@ function Setup:restart()
 	end
 end
 
--- Lines 1135-1247
+-- Lines 1131-1243
 function Setup:block_exec()
 	if not self._main_thread_loading_screen_gui_visible then
 		self:set_main_thread_loading_screen_visible(true)
@@ -898,12 +898,12 @@ function Setup:block_exec()
 	return result
 end
 
--- Lines 1249-1251
+-- Lines 1245-1247
 function Setup:block_quit()
 	return self:block_exec()
 end
 
--- Lines 1253-1259
+-- Lines 1249-1255
 function Setup:set_main_thread_loading_screen_visible(visible)
 	if not self._main_thread_loading_screen_gui_visible ~= not visible then
 		cat_print("loading_environment", "[LoadingEnvironment] Main thread loading screen visible: " .. tostring(visible))
@@ -913,14 +913,14 @@ function Setup:set_main_thread_loading_screen_visible(visible)
 	end
 end
 
--- Lines 1261-1265
+-- Lines 1257-1261
 function Setup:set_fps_cap(value)
 	if not self._framerate_low then
 		Application:cap_framerate(value)
 	end
 end
 
--- Lines 1267-1277
+-- Lines 1263-1273
 function Setup:_upd_unload_packages()
 	if self._packages_to_unload then
 		local package_name = table.remove(self._packages_to_unload)
@@ -935,7 +935,7 @@ function Setup:_upd_unload_packages()
 	end
 end
 
--- Lines 1280-1282
+-- Lines 1276-1278
 function Setup:is_unloading()
 	return self._started_unloading_packages and true
 end

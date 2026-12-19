@@ -58,7 +58,7 @@ function UnoDeviceBase:show_text(text)
 	end)
 end
 
--- Lines 63-80
+-- Lines 63-78
 function UnoDeviceBase:cycle_hints()
 	local uno_challenge
 
@@ -77,14 +77,14 @@ function UnoDeviceBase:cycle_hints()
 	end
 end
 
--- Lines 82-92
+-- Lines 80-90
 function UnoDeviceBase:show_hint(achievement_id)
 	local hint_text = managers.localization:text("uno_device_hint_" .. Idstring(achievement_id):key())
 
 	self:show_text(hint_text)
 end
 
--- Lines 94-105
+-- Lines 92-101
 function UnoDeviceBase:generate_challenge()
 	local uno_challenge
 
@@ -97,7 +97,7 @@ function UnoDeviceBase:generate_challenge()
 	end
 end
 
--- Lines 107-115
+-- Lines 103-111
 function UnoDeviceBase:destroy(unit)
 	UnoDeviceBase.super.destroy(self, unit)
 

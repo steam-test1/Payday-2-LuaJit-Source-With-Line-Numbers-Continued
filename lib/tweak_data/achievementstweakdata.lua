@@ -54,7 +54,7 @@ end
 
 AchievementsTweakData = AchievementsTweakData or class()
 
--- Lines 73-3354
+-- Lines 73-3387
 function AchievementsTweakData:init(tweak_data)
 	local normal_and_above = {
 		"normal",
@@ -581,10 +581,7 @@ function AchievementsTweakData:init(tweak_data)
 		},
 		cg22_personal_1 = {
 			grenade_type = "xmas_snowball",
-			stat = "cg22_personal_1",
-			mutators = {
-				"MutatorCG22"
-			}
+			stat = "cg22_personal_1"
 		}
 	}
 	self.shotgun_single_shot_kills = {
@@ -1028,18 +1025,12 @@ function AchievementsTweakData:init(tweak_data)
 		},
 		cg22_personal_2 = {
 			stat = "cg22_personal_2",
-			mutators = {
-				"MutatorCG22"
-			},
 			weapons = {
 				"victor"
 			}
 		},
 		cg22_personal_3 = {
 			stat = "cg22_personal_3",
-			mutators = {
-				"MutatorCG22"
-			},
 			weapons = {
 				"victor"
 			},
@@ -7600,7 +7591,7 @@ function AchievementsTweakData:init(tweak_data)
 	available_jobs.dream = nil
 	available_jobs.lucid = nil
 
-	-- Lines 2807-2828
+	-- Lines 2840-2861
 	local function check_job(job_id, contact)
 		local job_data = tweak_data.narrative:job_data(job_id)
 
@@ -8866,7 +8857,7 @@ local tracking = {
 	second = "second"
 }
 
--- Lines 3373-3415
+-- Lines 3406-3448
 local function from_complete_heist_stats_item(self, item)
 	local heists
 
@@ -8878,7 +8869,7 @@ local function from_complete_heist_stats_item(self, item)
 		heists = table.list_copy(self.job_list[item.contact])
 	end
 
-	-- Lines 3382-3402
+	-- Lines 3415-3435
 	local function get_todo()
 		local res = table.list_to_set(heists)
 
@@ -8914,7 +8905,7 @@ local function from_complete_heist_stats_item(self, item)
 	}
 end
 
--- Lines 3417-3422
+-- Lines 3450-3455
 local function from_crimespree_item(item)
 	return {
 		get = function()
@@ -8927,7 +8918,7 @@ local function from_crimespree_item(item)
 	}
 end
 
--- Lines 3424-3432
+-- Lines 3457-3465
 local function from_level(level)
 	if not level then
 		error()
@@ -8943,7 +8934,7 @@ local function from_level(level)
 	}
 end
 
--- Lines 3434-3442
+-- Lines 3467-3475
 local function from_owned_weapons(num)
 	if not num then
 		error()
@@ -8959,7 +8950,7 @@ local function from_owned_weapons(num)
 	}
 end
 
--- Lines 3444-3455
+-- Lines 3477-3488
 local function from_timed_memory(item, memory_name, count_name)
 	count_name = count_name or "count"
 
@@ -8981,7 +8972,7 @@ local function from_timed_memory(item, memory_name, count_name)
 	}
 end
 
--- Lines 3460-3692
+-- Lines 3493-3725
 function AchievementsTweakData:_init_visual(tweak_data)
 	self.tags = {
 		progress = {
@@ -9139,7 +9130,7 @@ function AchievementsTweakData:_init_visual(tweak_data)
 	end
 end
 
--- Lines 3727-3873
+-- Lines 3760-3906
 function AchievementsTweakData:_init_non_auto_generated(tweak_data)
 	self.visual.bulldog_1.unlock_icons = {
 		{
@@ -9340,7 +9331,7 @@ function AchievementsTweakData:_init_non_auto_generated(tweak_data)
 		max = self.spend_money_to_make_money
 	}
 
-	-- Lines 3851-3851
+	-- Lines 3884-3884
 	local function dummy_progress()
 		return 0
 	end

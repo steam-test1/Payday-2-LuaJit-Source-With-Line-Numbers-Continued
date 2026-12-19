@@ -30248,7 +30248,7 @@ function WeaponTweakData:_init_perry(weapon_data)
 	}
 end
 
--- Lines 37896-38411
+-- Lines 37895-38410
 function WeaponTweakData:_create_table_structure()
 	self.c45_npc = {
 		usage = "is_pistol",
@@ -31911,7 +31911,7 @@ function WeaponTweakData:_create_table_structure()
 	}
 end
 
--- Lines 38414-38502
+-- Lines 38413-38501
 function WeaponTweakData:_init_ranc_heavy_machine_gun()
 	self.ranc_heavy_machine_gun.categories = clone(self.new_m4.categories)
 	self.ranc_heavy_machine_gun.sounds = {}
@@ -31990,12 +31990,12 @@ function WeaponTweakData:_init_ranc_heavy_machine_gun()
 	self.ranc_heavy_machine_gun.armor_piercing_chance = 1
 end
 
--- Lines 38507-38508
+-- Lines 38506-38507
 function WeaponTweakData:_precalculate_values_wip()
 	return
 end
 
--- Lines 38510-38526
+-- Lines 38509-38525
 function WeaponTweakData:_precalculate_values()
 	for k, v in pairs(self) do
 		if v.CLIP_AMMO_MAX and v.NR_CLIPS_MAX and not v.AMMO_MAX then
@@ -32004,7 +32004,7 @@ function WeaponTweakData:_precalculate_values()
 	end
 end
 
--- Lines 38529-38635
+-- Lines 38528-38634
 function WeaponTweakData:get_akimbo_mappings()
 	return {
 		akmsu = "x_akmsu",
@@ -32069,7 +32069,7 @@ function WeaponTweakData:get_akimbo_mappings()
 	}
 end
 
--- Lines 38638-38659
+-- Lines 38637-38658
 function WeaponTweakData:get_npc_mappings()
 	local npc_mappings = {
 		b92fs = "beretta92_crew",
